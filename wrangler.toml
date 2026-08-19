@@ -1,0 +1,21 @@
+name = "khub-api"
+main = "worker/index.js"
+compatibility_date = "2026-08-09"
+account_id = "e86299bf709f164c49c7743f56829687"
+workers_dev = true
+
+[vars]
+FRONTEND_URL = "https://knowledgehubmm.z.com"
+CORS_ORIGINS = "https://knowledgehubmm.z.com"
+JWT_EXPIRES_IN = "15m"
+JWT_REFRESH_EXPIRES_IN = "7d"
+BCRYPT_ROUNDS = "12"
+AUTH_COOKIE_SECURE = "true"
+AUTH_COOKIE_SAME_SITE = "None"
+AUTH_COOKIE_PATH = "/"
+LEGACY_BACKEND_URL = ""
+
+[[d1_databases]]
+binding = "KHUB_DB"
+database_name = "khub"
+database_id = "31607932-ab93-4309-a539-ac297a6ea620"

@@ -1,0 +1,17 @@
+name = "khub-worker"
+compatibility_date = "2026-08-19"
+account_id = "YOUR_ACCOUNT_ID"
+workers_dev = false
+route = "https://api.domain.com/*"
+zone_id = "YOUR_ZONE_ID"
+
+[[d1_databases]]
+binding = "KHUB_DB"
+database_name = "KHUB_D1"
+
+[[r2_buckets]]
+binding = "KHUB_UPLOADS"
+bucket_name = "KHUB_UPLOADS_BUCKET"
+
+[vars]
+FRONTEND_ORIGIN = "https://domain.com"
