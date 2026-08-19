@@ -20,4 +20,4 @@ Cloudflare account ID : e86299bf709f164c49c7743f56829687 .
  D1 database name : khub . 
  D1 database ID : 31607932-ab93-4309-a539-ac297a6ea620 . 
  Frontend URL : https://knowledgehubmm.z.com . Backend URL (Worker) : https://khub-api.kaungsethmue2001.workers.dev/ . 
- Backend type : Worker.
+ Backend type : Worker.# khub
