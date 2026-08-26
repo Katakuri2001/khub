@@ -19,7 +19,7 @@ async function submitTeacherApplication(payload) {
 }
 
 const inputClass =
-  'khub-input text-[#2F327D] placeholder-gray-400 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 transition-all duration-300';
+  'khub-input text-white placeholder-gray-400 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 transition-all duration-300';
 
 export default function TeacherApplication() {
   const navigate = useNavigate();
@@ -131,10 +131,10 @@ export default function TeacherApplication() {
   };
 
   return (
-    <div className="min-h-screen bg-animated text-[#2F327D]">
+    <div className="min-h-screen bg-animated text-white">
       <Navbar />
       <main className="flex-1 w-full max-w-4xl mx-auto py-12 px-4">
-        <div className="bg-white border border-[#2F327D]/10 shadow-[var(--khub-shadow-lg)] rounded-3xl p-8">
+        <div className="bg-white/[0.06] border border-white/10 shadow-[var(--khub-shadow-lg)] rounded-3xl p-8">
           <div className="flex items-center gap-3 mb-8">
             <button
               onClick={() => navigate('/')}
@@ -153,7 +153,7 @@ export default function TeacherApplication() {
                 <h4 className="text-lg font-semibold text-[#00CBB8] mb-6">Personal Information</h4>
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-sm font-medium text-[#696984] mb-2">Email</label>
+                    <label className="block text-sm font-medium text-slate-300 mb-2">Email</label>
                     <input
                       name="email"
                       value={form.email}
@@ -164,7 +164,7 @@ export default function TeacherApplication() {
                     {errors.email && <p className="text-red-400 text-sm mt-1">{errors.email}</p>}
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-[#696984] mb-2">Full Name</label>
+                    <label className="block text-sm font-medium text-slate-300 mb-2">Full Name</label>
                     <input
                       name="name"
                       value={form.name}
@@ -176,7 +176,7 @@ export default function TeacherApplication() {
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-medium text-[#696984] mb-2">Phone</label>
+                      <label className="block text-sm font-medium text-slate-300 mb-2">Phone</label>
                       <input
                         name="phone"
                         value={form.phone}
@@ -186,7 +186,7 @@ export default function TeacherApplication() {
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-[#696984] mb-2">Country</label>
+                      <label className="block text-sm font-medium text-slate-300 mb-2">Country</label>
                       <input
                         name="country"
                         value={form.country}
@@ -204,7 +204,7 @@ export default function TeacherApplication() {
                 </h4>
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-sm font-medium text-[#696984] mb-2">
+                    <label className="block text-sm font-medium text-slate-300 mb-2">
                       Field of Profession
                     </label>
                     <input
@@ -220,7 +220,7 @@ export default function TeacherApplication() {
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-medium text-[#696984] mb-2">
+                      <label className="block text-sm font-medium text-slate-300 mb-2">
                         Years of Experience
                       </label>
                       <input
@@ -233,7 +233,7 @@ export default function TeacherApplication() {
                       {errors.years && <p className="text-red-400 text-sm mt-1">{errors.years}</p>}
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-[#696984] mb-2">
+                      <label className="block text-sm font-medium text-slate-300 mb-2">
                         Current Job/Title
                       </label>
                       <input
@@ -246,7 +246,7 @@ export default function TeacherApplication() {
                     </div>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-[#696984] mb-2">
+                    <label className="block text-sm font-medium text-slate-300 mb-2">
                       University / Major
                     </label>
                     <input
@@ -264,7 +264,7 @@ export default function TeacherApplication() {
               <h4 className="text-lg font-semibold text-[#00CBB8] mb-6">Additional Information</h4>
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-[#696984] mb-2">
+                  <label className="block text-sm font-medium text-slate-300 mb-2">
                     Social Media
                   </label>
                   <input
@@ -276,7 +276,7 @@ export default function TeacherApplication() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#696984] mb-2">
+                  <label className="block text-sm font-medium text-slate-300 mb-2">
                     Other Platforms
                   </label>
                   <textarea
@@ -289,7 +289,7 @@ export default function TeacherApplication() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#696984] mb-3">
+                  <label className="block text-sm font-medium text-slate-300 mb-3">
                     Preferred Class Types
                   </label>
                   <div className="flex items-center gap-6">
@@ -299,9 +299,9 @@ export default function TeacherApplication() {
                         name="classes"
                         value="zoom"
                         onChange={handleChange}
-                        className="w-4 h-4 rounded border-[#2F327D]/25 text-[#00CBB8] focus:ring-[#00CBB8]/30 accent-[#00CBB8]"
+                        className="w-4 h-4 rounded border-white/20 text-[#00CBB8] focus:ring-[#00CBB8]/30 accent-[#00CBB8]"
                       />
-                      <span className="text-[#696984]">Zoom class</span>
+                      <span className="text-slate-300">Zoom class</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <input
@@ -309,31 +309,31 @@ export default function TeacherApplication() {
                         name="classes"
                         value="video"
                         onChange={handleChange}
-                        className="w-4 h-4 rounded border-[#2F327D]/25 text-[#00CBB8] focus:ring-[#00CBB8]/30 accent-[#00CBB8]"
+                        className="w-4 h-4 rounded border-white/20 text-[#00CBB8] focus:ring-[#00CBB8]/30 accent-[#00CBB8]"
                       />
-                      <span className="text-[#696984]">Video class</span>
+                      <span className="text-slate-300">Video class</span>
                     </div>
                   </div>
                 </div>
                 <div>
-                  <label className="flex items-center gap-2 text-sm font-medium text-[#696984] mb-3">
+                  <label className="flex items-center gap-2 text-sm font-medium text-slate-300 mb-3">
                     <input
                       type="checkbox"
                       name="cv"
                       checked={form.cv}
                       onChange={handleChange}
-                      className="w-4 h-4 rounded border-[#2F327D]/25 text-[#00CBB8] focus:ring-[#00CBB8]/30 accent-[#00CBB8]"
+                      className="w-4 h-4 rounded border-white/20 text-[#00CBB8] focus:ring-[#00CBB8]/30 accent-[#00CBB8]"
                     />
                     Has CV/Portfolio
                   </label>
                   {form.cv && (
                     <div>
-                      <label className="block text-sm text-[#696984]/90 mb-2">Upload CV (PDF/DOC)</label>
+                      <label className="block text-sm text-slate-400 mb-2">Upload CV (PDF/DOC)</label>
                       <input
                         type="file"
                         accept=".pdf,.doc,.docx"
                         onChange={handleCvFile}
-                        className="block w-full text-sm text-[#696984]/90 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:bg-gradient-to-r file:from-cyan-500 file:to-blue-500 file:text-white file:cursor-pointer hover:file:from-cyan-600 hover:file:to-blue-600 transition-all duration-300"
+                        className="block w-full text-sm text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:bg-gradient-to-r file:from-cyan-500 file:to-blue-500 file:text-white file:cursor-pointer hover:file:from-cyan-600 hover:file:to-blue-600 transition-all duration-300"
                       />
                       {form.cvFile && (
                         <p className="text-[#00CBB8] text-sm mt-2">Selected: {form.cvFile.name}</p>
@@ -353,7 +353,7 @@ export default function TeacherApplication() {
                 {submitting ? (
                   <span className="flex items-center">
                     <svg
-                      className="animate-spin -ml-1 mr-3 h-5 w-5 text-[#2F327D]"
+                      className="animate-spin -ml-1 mr-3 h-5 w-5 text-white"
                       xmlns="http://www.w3.org/2000/svg"
                       fill="none"
                       viewBox="0 0 24 24"

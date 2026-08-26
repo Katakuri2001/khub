@@ -66,15 +66,15 @@ export default function Blog() {
         <header className="mb-10">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-4xl md:text-5xl font-extrabold text-[#2F327D] tracking-tight font-Lexend">
+              <h1 className="text-4xl md:text-5xl font-extrabold text-white tracking-tight font-Lexend">
                 Knowledge Hub mm — Insights
               </h1>
-              <p className="mt-2 text-[#696984] max-w-xl font-Poppins">
+              <p className="mt-2 text-slate-300 max-w-xl font-Poppins">
                 Articles, tutorials and product updates — designed with a modern, futuristic look.
               </p>
             </div>
             <div className="hidden md:block text-right">
-              <span className="text-sm text-[#696984]">Stay updated</span>
+              <span className="text-sm text-slate-300">Stay updated</span>
               <div className="mt-2 flex items-center gap-3">
                 <input
                   value={search}
@@ -95,7 +95,7 @@ export default function Blog() {
             <button
               onClick={() => setActiveTag('')}
               className={`px-3 py-1 rounded-full text-sm ${
-                activeTag === '' ? 'btn-neon text-white' : 'bg-transparent border border-[#2F327D]/15 text-[#696984] hover:border-[#00CBB8]'
+                activeTag === '' ? 'btn-neon text-white' : 'bg-transparent border border-white/15 text-slate-300 hover:border-[#00CBB8]'
               }`}
             >
               All
@@ -107,7 +107,7 @@ export default function Blog() {
                 className={`px-3 py-1 rounded-full text-sm ${
                   activeTag === tag
                     ? 'btn-neon text-white'
-                    : 'bg-transparent border border-[#2F327D]/15 text-[#696984] hover:border-[#00CBB8]'
+                    : 'bg-transparent border border-white/15 text-slate-300 hover:border-[#00CBB8]'
                 }`}
               >
                 {tag}
@@ -117,7 +117,7 @@ export default function Blog() {
         </header>
 
         {loading && (
-          <div className="text-center py-16 text-[#696984] font-Poppins">
+          <div className="text-center py-16 text-slate-300 font-Poppins">
             <div className="animate-spin w-8 h-8 border-2 border-[#00CBB8] border-t-transparent rounded-full mx-auto mb-4" />
             Loading articles...
           </div>
@@ -133,30 +133,30 @@ export default function Blog() {
             {currentPosts.map((post) => (
               <article
                 key={post.id}
-                className="group bg-white border border-[#2F327D]/10 shadow-[var(--khub-shadow-sm)] rounded-2xl p-6 hover:border-[#00CBB8]/50 hover:shadow-[var(--khub-shadow-lg)] transition"
+                className="group bg-white/[0.06] border border-white/10 shadow-[var(--khub-shadow-sm)] rounded-2xl p-6 hover:border-[#00CBB8]/50 hover:shadow-[var(--khub-shadow-lg)] transition"
               >
                 <div className="flex items-start justify-between">
                   <div>
-                    <h2 className="text-2xl font-semibold text-[#2F327D] group-hover:text-[#00CBB8] font-Poppins">
+                    <h2 className="text-2xl font-semibold text-white group-hover:text-[#00CBB8] font-Poppins">
                       <Link to={`/blog/${post.id}`}>{post.title}</Link>
                     </h2>
-                    <p className="mt-2 text-[#696984]">{post.excerpt}</p>
-                    <div className="mt-4 flex items-center gap-3 text-sm text-[#696984]/80">
+                    <p className="mt-2 text-slate-300">{post.excerpt}</p>
+                    <div className="mt-4 flex items-center gap-3 text-sm text-slate-400">
                       <span>{post.author_name || post.author || 'Admin'}</span>
                       <span>•</span>
                       <time>{post.created_at ? new Date(post.created_at).toLocaleDateString() : ''}</time>
                     </div>
                   </div>
                   <div className="ml-4 flex-shrink-0">
-                    <div className="w-28 h-20 rounded-lg bg-gradient-to-tr from-[#eef1f7] to-[#e2e8f0] border border-[#2F327D]/10 flex items-center justify-center text-xs text-[#696984]">
+                    <div className="w-28 h-20 rounded-lg bg-gradient-to-tr from-[#eef1f7] to-[#e2e8f0] border border-white/10 flex items-center justify-center text-xs text-slate-300">
                       {(post.tags || '').split(',')[0] || ''}
                     </div>
                   </div>
                 </div>
                 <div className="mt-4 flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <button className="px-3 py-1 text-sm rounded-full text-[#696984]">Read</button>
-                    <button className="px-3 py-1 text-sm rounded-full text-[#696984]">Save</button>
+                    <button className="px-3 py-1 text-sm rounded-full text-slate-300">Read</button>
+                    <button className="px-3 py-1 text-sm rounded-full text-slate-300">Save</button>
                   </div>
                   <Link to={`/blog/${post.id}`} className="text-sm text-[#00CBB8]">
                     Read more →
@@ -165,11 +165,11 @@ export default function Blog() {
               </article>
             ))}
             {filtered.length === 0 && !loading && (
-              <div className="bg-white border border-[#2F327D]/10 rounded-2xl p-6 text-[#696984]">No articles found.</div>
+              <div className="bg-white/[0.06] border border-white/10 rounded-2xl p-6 text-slate-300">No articles found.</div>
             )}
             {totalPages > 1 && (
               <div className="flex justify-center mt-6">
-                <nav className="inline-flex bg-white/5 border border-[#2F327D]/10 rounded-full p-1 items-center gap-1">
+                <nav className="inline-flex bg-white/5 border border-white/10 rounded-full p-1 items-center gap-1">
                   <button
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
                     disabled={current === 1}
@@ -184,7 +184,7 @@ export default function Blog() {
                       className={`px-3 py-1 rounded-full mx-0.5 ${
                         n === current
                           ? 'btn-neon text-white'
-                          : 'text-[#696984]'
+                          : 'text-slate-300'
                       }`}
                     >
                       {n}
@@ -203,30 +203,30 @@ export default function Blog() {
           </section>
 
           <aside className="space-y-6">
-            <div className="bg-white border border-[#2F327D]/10 rounded-2xl p-4">
-              <h3 className="text-lg font-semibold text-[#2F327D] mb-3 font-Poppins">About Knowledge Hub mm</h3>
-              <p className="text-[#696984] text-sm">
+            <div className="bg-white/[0.06] border border-white/10 rounded-2xl p-4">
+              <h3 className="text-lg font-semibold text-white mb-3 font-Poppins">About Knowledge Hub mm</h3>
+              <p className="text-slate-300 text-sm">
                 Knowledge Hub mm is a learning platform with modern courses, curated content, and a care-driven
                 support team.
               </p>
             </div>
-            <div className="bg-white border border-[#2F327D]/10 rounded-2xl p-4">
-              <h4 className="text-sm font-semibold text-[#2F327D] mb-2 font-Poppins">Popular Tags</h4>
+            <div className="bg-white/[0.06] border border-white/10 rounded-2xl p-4">
+              <h4 className="text-sm font-semibold text-white mb-2 font-Poppins">Popular Tags</h4>
               <div className="flex flex-wrap gap-2">
                 {tags.map((tag) => (
                   <button
                     key={tag}
                     onClick={() => setActiveTag(tag)}
-                    className="px-3 py-1 bg-[#f6f8fc] border border-[#2F327D]/10 rounded-full text-[#696984] hover:border-[#00CBB8] hover:text-[#00CBB8] transition-colors text-sm"
+                    className="px-3 py-1 bg-white/[0.05] border border-white/10 rounded-full text-slate-300 hover:border-[#00CBB8] hover:text-[#00CBB8] transition-colors text-sm"
                   >
                     {tag}
                   </button>
                 ))}
               </div>
             </div>
-            <div className="bg-white border border-[#2F327D]/10 rounded-2xl p-4">
-              <h4 className="text-sm font-semibold text-[#2F327D] mb-2 font-Poppins">Subscribe</h4>
-              <p className="text-[#696984] text-sm mb-3">Get the latest articles via email.</p>
+            <div className="bg-white/[0.06] border border-white/10 rounded-2xl p-4">
+              <h4 className="text-sm font-semibold text-white mb-2 font-Poppins">Subscribe</h4>
+              <p className="text-slate-300 text-sm mb-3">Get the latest articles via email.</p>
               <div className="flex gap-2">
                 <input
                   placeholder="you@domain.com"

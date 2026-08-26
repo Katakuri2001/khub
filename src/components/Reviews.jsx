@@ -158,11 +158,11 @@ export default function Reviews({ courseId = null }) {
           <h2 className="text-4xl font-bold mb-4 gradient-text">
             Student Reviews
           </h2>
-          <p className="text-[#696984] text-lg font-Poppins">See what our learners are saying about this course</p>
+          <p className="text-slate-300 text-lg font-Poppins">See what our learners are saying about this course</p>
         </div>
         
         {error && (
-          <div className="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-xl text-red-600 font-medium text-center">
+          <div className="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-xl text-red-400 font-medium text-center">
             {error}
           </div>
         )}
@@ -175,7 +175,7 @@ export default function Reviews({ courseId = null }) {
         
         {/* Rating Summary */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-12">
-          <div className="bg-[#f6f8fc] border border-[#2F327D]/10 rounded-2xl p-8 text-center">
+          <div className="bg-white/[0.05] border border-white/10 rounded-2xl p-8 text-center">
             <div className="text-6xl font-bold gradient-text mb-4">
               {avg ? avg.toFixed(1) : '\u2014'}
             </div>
@@ -184,7 +184,7 @@ export default function Reviews({ courseId = null }) {
                 <IconStar key={i} className={`text-base ${i < Math.round(avg) ? 'text-amber-400' : 'text-gray-300'}`} />
               ))}
             </div>
-            <div className="text-[#696984]">
+            <div className="text-slate-300">
               Based on {totalReviews} review{totalReviews !== 1 ? 's' : ''}
             </div>
           </div>
@@ -192,17 +192,17 @@ export default function Reviews({ courseId = null }) {
             {breakdown.map(({ stars, count, percentage }) => (
               <div key={stars} className="flex items-center gap-4">
                 <div className="flex items-center gap-2 w-20">
-                  <span className="text-[#2F327D]">{stars}</span>
+                  <span className="text-white">{stars}</span>
                   <IconStar className="text-yellow-400 text-sm" />
-                  <span className="text-[#696984] text-sm">({count})</span>
+                  <span className="text-slate-300 text-sm">({count})</span>
                 </div>
-                <div className="flex-1 bg-[#eef1f7] rounded-full h-3 overflow-hidden">
+                <div className="flex-1 bg-white/10 rounded-full h-3 overflow-hidden">
                   <div
                     className="bg-gradient-to-r from-[#00CBB8] to-[#5B72EE] h-full rounded-full transition-all duration-500"
                     style={{ width: `${percentage}%` }}
                   />
                 </div>
-                <span className="text-[#696984] text-sm w-12 text-right">{Math.round(percentage)}%</span>
+                <span className="text-slate-300 text-sm w-12 text-right">{Math.round(percentage)}%</span>
               </div>
             ))}
           </div>
@@ -211,22 +211,22 @@ export default function Reviews({ courseId = null }) {
         {/* Reviews List and Form */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           <div className="space-y-6">
-            <h3 className="font-Poppins text-2xl font-bold"><span className="text-[#2F327D]">Recent </span><span className="text-[#00CBB8]">Reviews</span></h3>
+            <h3 className="font-Poppins text-2xl font-bold"><span className="text-white">Recent </span><span className="text-[#00CBB8]">Reviews</span></h3>
             {loading ? (
               <div className="text-center py-12 glass-morphism rounded-xl">
                 <div className="w-12 h-12 border-4 border-[#00CBB8]/20 border-t-[#00CBB8] rounded-full animate-spin mx-auto mb-4"></div>
-                <p className="text-[#696984]">Loading reviews...</p>
+                <p className="text-slate-300">Loading reviews...</p>
               </div>
             ) : reviews.length === 0 ? (
               <div className="text-center py-12 glass-morphism rounded-xl">
-                <IconComment className="text-2xl text-[#2F327D]/40 mx-auto mb-4" />
-                <p className="text-[#696984]">No reviews yet — be the first to share your experience!</p>
+                <IconComment className="text-2xl text-white/40 mx-auto mb-4" />
+                <p className="text-slate-300">No reviews yet — be the first to share your experience!</p>
               </div>
             ) : (
               reviews.slice(0, 5).map((review) => (
                 <div
                   key={review.id}
-                  className="bg-white rounded-xl p-6 border border-[#2F327D]/10 shadow-[var(--khub-shadow-sm)] hover-lift"
+                  className="bg-white/[0.06] rounded-xl p-6 border border-white/10 shadow-[var(--khub-shadow-sm)] hover-lift"
                 >
                   <div className="flex items-start justify-between mb-4">
                     <div className="flex items-center gap-4">
@@ -234,7 +234,7 @@ export default function Reviews({ courseId = null }) {
                         {(review.username || review.email || 'U').charAt(0).toUpperCase()}
                       </div>
                       <div>
-                        <div className="font-semibold text-[#2F327D] text-lg">{review.username || review.email || 'Anonymous'}</div>
+                        <div className="font-semibold text-white text-lg">{review.username || review.email || 'Anonymous'}</div>
                         <div className="flex items-center gap-1 text-yellow-400 mt-1">
                           {Array.from({ length: 5 }).map((_, i) => (
                             <IconStar
@@ -248,7 +248,7 @@ export default function Reviews({ courseId = null }) {
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => startEdit(review)}
-                        className="p-2 text-[#00CBB8] hover:text-[#2F327D] transition-colors"
+                        className="p-2 text-[#00CBB8] hover:text-white transition-colors"
                         title="Edit review"
                       >
                         <IconEdit className="text-base" />
@@ -262,8 +262,8 @@ export default function Reviews({ courseId = null }) {
                       </button>
                     </div>
                   </div>
-                  <p className="text-[#696984] leading-relaxed">{review.comment}</p>
-                  <div className="text-xs text-[#696984]/70 mt-4">
+                  <p className="text-slate-300 leading-relaxed">{review.comment}</p>
+                  <div className="text-xs text-slate-500 mt-4">
                     {new Date(review.createdAt || review.created_at).toLocaleDateString('en-US', {
                       year: 'numeric',
                       month: 'long',
@@ -278,12 +278,12 @@ export default function Reviews({ courseId = null }) {
           {/* Review Form */}
           <div>
             <div className="glass-morphism rounded-xl p-6">
-              <h3 className="font-Poppins text-2xl font-bold mb-6 text-[#2F327D]">
+              <h3 className="font-Poppins text-2xl font-bold mb-6 text-white">
                 {editing ? 'Edit Your Review' : 'Write a Review'}
               </h3>
               {!user ? (
                 <div className="text-center py-8">
-                  <p className="text-[#696984] mb-4">Please login to submit a review</p>
+                  <p className="text-slate-300 mb-4">Please login to submit a review</p>
                   <button 
                     onClick={() => window.location.href = '/login'}
                     className="btn-neon px-6 py-2 text-white font-semibold rounded-xl"
@@ -306,7 +306,7 @@ export default function Reviews({ courseId = null }) {
                           <IconStar className={`text-lg ${i < rating ? 'text-amber-400' : 'text-gray-300'}`} />
                         </button>
                       ))}
-                      <span className="text-[#2F327D] ml-2">{rating} out of 5</span>
+                      <span className="text-white ml-2">{rating} out of 5</span>
                     </div>
                   </div>
                   <div>

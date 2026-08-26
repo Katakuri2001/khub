@@ -67,7 +67,7 @@ export default function AdminSubscriptions() {
   }
 
   return (
-    <div className="bg-[#f6f8fc] border border-[#2F327D]/10 rounded-xl p-6">
+    <div className="bg-white/[0.05] border border-white/10 rounded-xl p-6">
       <h3 className="text-lg font-semibold mb-4">Create Course Bundle</h3>
       {error && <div className="mb-3 text-sm text-yellow-300">{error}</div>}
       <form onSubmit={handleSubmit} className="space-y-4">
@@ -76,7 +76,7 @@ export default function AdminSubscriptions() {
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="w-full px-3 py-2 rounded bg-[#f6f8fc]"
+            className="w-full px-3 py-2 rounded bg-white/[0.05]"
           />
         </div>
         <div>
@@ -85,7 +85,7 @@ export default function AdminSubscriptions() {
             type="number"
             value={discount}
             onChange={(e) => setDiscount(e.target.value)}
-            className="w-32 px-3 py-2 rounded bg-[#f6f8fc]"
+            className="w-32 px-3 py-2 rounded bg-white/[0.05]"
           />
         </div>
         <div>
@@ -100,7 +100,7 @@ export default function AdminSubscriptions() {
                 />
                 <div>
                   <div className="font-medium">{course.title || course.name || course.username}</div>
-                  <div className="text-sm text-[#696984]">Price: {course.price ?? 'N/A'}</div>
+                  <div className="text-sm text-slate-300">Price: {course.price ?? 'N/A'}</div>
                 </div>
               </label>
             ))}
@@ -140,19 +140,19 @@ function CourseEnrollments({ courseId }) {
   }, [courseId]);
 
   return (
-    <div className="bg-[#f6f8fc] border border-[#2F327D]/10 rounded-xl p-6">
+    <div className="bg-white/[0.05] border border-white/10 rounded-xl p-6">
       <h3 className="text-lg font-semibold mb-4">Course Enrollments</h3>
       {loading ? (
-        <div className="text-[#696984]/90">Loading...</div>
+        <div className="text-slate-400">Loading...</div>
       ) : students.length === 0 ? (
-        <div className="text-[#696984]/90">No enrollments for this course.</div>
+        <div className="text-slate-400">No enrollments for this course.</div>
       ) : (
         <div className="space-y-3">
           {students.map((s) => (
             <div key={s.id} className="flex items-center justify-between gap-3 bg-white/3 p-3 rounded">
               <div>
                 <div className="font-medium">{s.userEmail}</div>
-                <div className="text-sm text-[#696984]">
+                <div className="text-sm text-slate-300">
                   {s.paymentPlan} • {new Date(s.createdAt).toLocaleString()}
                 </div>
               </div>

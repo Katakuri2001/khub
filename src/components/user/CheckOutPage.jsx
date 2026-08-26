@@ -70,7 +70,7 @@ const CheckOutPage = () => {
                 <ClientNav />
             </div>
             <section className="flex justify-evenly items-center bg-linear-to-b from-[#283342] to-[#47566a] py-[50px]">
-                <div className="w-[700px] auto bg-white rounded-2xl py-[50px] px-[30px]">
+                <div className="w-[700px] auto bg-white/[0.06] rounded-2xl py-[50px] px-[30px]">
                     <div>
                         <h1 className="text-black font-semibold text-[30px] font-Lexend">Checkout</h1>
                         <p className="text-[20px] text-[#676767] font-Lexend ">Payment Method</p>
@@ -102,7 +102,7 @@ const CheckOutPage = () => {
                                 </div>
                                 <div>
                                     <h1>{course?.title || 'Course Title'}</h1>
-                                    <p className="text-[#696984]">{course?.description ? (course.description.slice(0, 60) + (course.description.length>60? '...':'')) : 'Course description'}</p>
+                                    <p className="text-slate-300">{course?.description ? (course.description.slice(0, 60) + (course.description.length>60? '...':'')) : 'Course description'}</p>
                                     <h1 className="">{course?.price ? `$${course.price}` : '$80.00'}</h1>
                                 </div>
                             </div>
@@ -133,7 +133,7 @@ const CheckOutPage = () => {
                         </div>
                     </div>
                     <div className=" mt-[30px] flex gap-x-[20px] items-end">
-                        <div className="w-[200px] h-[200px] rounded-2xl bg-white flex justify-center items-center">
+                        <div className="w-[200px] h-[200px] rounded-2xl bg-white/[0.06] flex justify-center items-center">
                             <h1 className="text-white p-[5px_10px] cursor-pointer rounded-2xl bg-[#099CE0] text-[15px]">Upload Screenshot </h1>
                         </div>
                         <div className="flex gap-x-[20px]">

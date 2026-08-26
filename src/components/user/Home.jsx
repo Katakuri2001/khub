@@ -72,34 +72,34 @@ export const Home = () => {
             <section className="mt-[40px] w-full h-auto p-[20px_20px]">
                 <div className="md:w-[800px] w-full m-auto mb-[90px]">
                     <div className="font-bold mb-[20px]">
-                        <h1 className="text-center font-Poppins text-[30px] text-[#2F327D]">All-In-One <span className="text-center font-Poppins text-[30px] text-[#00CBB8]">Learning Space & Virtual Campus</span></h1>
+                        <h1 className="text-center font-Poppins text-[30px] text-white">All-In-One <span className="text-center font-Poppins text-[30px] text-[#00CBB8]">Learning Space & Virtual Campus</span></h1>
                     </div>
                     <div className="">
-                        <p className="text-center font-Poppins text-[#696984] ">TAKUMI is Virtual Campus where students can learn everything they want based on their interest, professional and available time offering both online classes and Face-to-Face Zoom Classes.</p>
+                        <p className="text-center font-Poppins text-slate-300 ">TAKUMI is Virtual Campus where students can learn everything they want based on their interest, professional and available time offering both online classes and Face-to-Face Zoom Classes.</p>
                     </div>
                 </div>
                 <div className="w-full h-auto flex justify-center items-center flex-col lg:flex-row gap-y-[100px] lg:gap-y-0 gap-x-[50px] relative mb-[40px]">
-                    <div className="w-[300px] p-[20px] rounded-[10px] bg-white shadow-[1px_1px_8px_#c3c3c381] h-[320px] relative flex justify-center items-center cursor-pointer hover:bg-[#222222] transition-all duration-150 group">
+                    <div className="w-[300px] p-[20px] rounded-[10px] bg-white/[0.06] shadow-[1px_1px_8px_#c3c3c381] h-[320px] relative flex justify-center items-center cursor-pointer hover:bg-[#222222] transition-all duration-150 group">
                         <div className="w-[190px] mt-[50px]">
-                            <h1 className="text-center mb-4 font-Poppins text-[17px] group-hover:text-white transition-all duration-150 font-semibold text-[#2F327D]">Wide Variety of Classes to choose</h1>
+                            <h1 className="text-center mb-4 font-Poppins text-[17px] group-hover:text-white transition-all duration-150 font-semibold text-white">Wide Variety of Classes to choose</h1>
                             <p className="text-center group-hover:text-gray-400 transition-all duration-150 ">Over 20+ course related to Engineering softwares and Languages.</p>
                         </div>
                         <div className="w-[75px] h-[75px] absolute transformXCenter top-[-35px] rounded-[50%] bg-[#5B72EE] flex justify-center items-center group-hover:bg-black transition-all duration-150">
                             <FaClipboardList className="text-white text-[30px]" />
                         </div>
                     </div>
-                    <div className="w-[300px] p-[20px] rounded-[10px] bg-white shadow-[1px_1px_8px_#c3c3c381] h-[320px] relative flex justify-center items-center cursor-pointer hover:bg-[#222222] transition-all duration-150 group">
+                    <div className="w-[300px] p-[20px] rounded-[10px] bg-white/[0.06] shadow-[1px_1px_8px_#c3c3c381] h-[320px] relative flex justify-center items-center cursor-pointer hover:bg-[#222222] transition-all duration-150 group">
                         <div className="w-[230px] mt-[50px]">
-                            <h1 className="text-center mb-4 font-Poppins text-[17px] group-hover:text-white transition-all duration-150 font-semibold text-[#2F327D]">Can choose based on your schedules</h1>
+                            <h1 className="text-center mb-4 font-Poppins text-[17px] group-hover:text-white transition-all duration-150 font-semibold text-white">Can choose based on your schedules</h1>
                             <p className="text-center group-hover:text-gray-400 transition-all duration-150 ">Offers classes on Weekdays or Weekends allowing students to learn new skills without impacting daily life schedules.</p>
                         </div>
                         <div className="w-[75px] h-[75px] absolute transformXCenter top-[-35px] rounded-[50%] bg-[#00CBB8] flex justify-center items-center group-hover:bg-black transition-all duration-150">
                             <MdOutlineDateRange className="text-white text-[30px]" />
                         </div>
                     </div>
-                    <div className="w-[300px] p-[20px] rounded-[10px] bg-white shadow-[1px_1px_8px_#c3c3c381] h-[320px] relative flex justify-center items-center cursor-pointer hover:bg-[#222222] transition-all duration-150 group">
+                    <div className="w-[300px] p-[20px] rounded-[10px] bg-white/[0.06] shadow-[1px_1px_8px_#c3c3c381] h-[320px] relative flex justify-center items-center cursor-pointer hover:bg-[#222222] transition-all duration-150 group">
                         <div className="w-[230px] mt-[50px]">
-                            <h1 className="text-center mb-4 font-Poppins text-[17px] group-hover:text-white transition-all duration-150 font-semibold text-[#2F327D]">Create Community</h1>
+                            <h1 className="text-center mb-4 font-Poppins text-[17px] group-hover:text-white transition-all duration-150 font-semibold text-white">Create Community</h1>
                             <p className="text-center group-hover:text-gray-400 transition-all duration-150 ">Allowing students to discuss with each other not only encourage brainstorming but also create Community.</p>
                         </div>
                         <div className="w-[75px] h-[75px] absolute transformXCenter top-[-35px] rounded-[50%] bg-[#29B9E7] flex justify-center items-center group-hover:bg-black transition-all duration-150">
@@ -116,7 +116,7 @@ export const Home = () => {
             <section className="w-full h-auto py-[40px] px-[20px] flex justify-center items-center mb-[40px]">
                 <div className="flex justify-center flex-col gap-y-[40px] items-center">
                     <div className="w-full lg:w-[800px]">
-                        <h1 className="text-center font-Poppins text-[33px] font-semibold text-[#2F327D]">What is K-Hub?</h1>
+                        <h1 className="text-center font-Poppins text-[33px] font-semibold text-white">What is K-Hub?</h1>
                         <p className="text-center mt-[20px] font-Poppins">K-Hub is a platform that allows educators to create online classes whereby they can store the course materials online; manage assignments, quizzes and exams; monitor due dates; grade results and provide students with feedback all in one place.</p>
                     </div>
                     <div className="w-full justify-evenly flex lg:flex-row flex-col gap-x-[60px]">
@@ -155,10 +155,10 @@ export const Home = () => {
             <section className="w-full h-auto lg:h-[480px] px-[30px] py-[30px] flex flex-col lg:flex-row justify-between items-center gap-x-[50px] gap-y-[60px] lg:gap-y-0">
                 <div className="w-full lg:w-[50%]">
                     <div className="mb-[30px]">
-                        <h1 className="font-Poppins text-center lg:text-start text-[#2F327D] lg:text-[36px] font-semibold text-[29px]">Everything you can do in a physical classroom,<span className="text-[#00CBB8] ">you can do with K-Hub</span></h1>
+                        <h1 className="font-Poppins text-center lg:text-start text-white lg:text-[36px] font-semibold text-[29px]">Everything you can do in a physical classroom,<span className="text-[#00CBB8] ">you can do with K-Hub</span></h1>
                     </div>
                     <div className="mb-[30px]">
-                        <p className="font-Poppins text-[18px] lg:text-[20px] text-center lg:text-start text-[#696984] leading-[33px]">K-Hub’s school management software helps traditional and online schools manage scheduling, attendance, payments and virtual classrooms all in one secure cloud-based system.</p>
+                        <p className="font-Poppins text-[18px] lg:text-[20px] text-center lg:text-start text-slate-300 leading-[33px]">K-Hub’s school management software helps traditional and online schools manage scheduling, attendance, payments and virtual classrooms all in one secure cloud-based system.</p>
                     </div>
                     <div>
                         {/* <p className="cursor-pointer text-center lg:text-start">Learn more</p> */}
@@ -177,30 +177,30 @@ export const Home = () => {
             {/* Section 6 */}
             <section className="Section6 mt-[80px] w-full h-auto">
                 <div className="m-auto w-full lg:w-[550px] mb-[40px] lg:mb-[80px]">
-                    <h1 className="text-center mb-[20px] font-Poppins text-[#2F327D] font-semibold lg:text-[36px] text-[29px]">Our <span className="text-[#00CBB8]">Features</span></h1>
-                    <p className="text-center font-Poppins text-[#696984]">This very extraordinary feature,can make learning activites more efficient</p>
+                    <h1 className="text-center mb-[20px] font-Poppins text-white font-semibold lg:text-[36px] text-[29px]">Our <span className="text-[#00CBB8]">Features</span></h1>
+                    <p className="text-center font-Poppins text-slate-300">This very extraordinary feature,can make learning activites more efficient</p>
                 </div>
                 <div className="w-full h-auto lg:h-[480px] px-[30px] py-[30px] flex flex-col lg:flex-row justify-between items-center gap-x-[50px] gap-y-[60px] lg:gap-y-0">
                     <div className="w-full lg:w-[50%] lg:h-full h-[400px] group overflow-hidden rounded-2xl cursor-pointer">
                         <img src={onlineZoom} alt="" className="w-full h-full object-cover  group-hover:scale-[1.1] transition-all duration-150" />
                     </div>
                     <div className="w-full lg:w-[40%] h-auto">
-                        <h1 className="text-[#2F327D] mb-[20px] font-semibold font-Poppins text-[29px] lg:text-[30px]">A <span className="text-[#00CBB8]">Casual Zoom Meeting</span> With Students</h1>
+                        <h1 className="text-white mb-[20px] font-semibold font-Poppins text-[29px] lg:text-[30px]">A <span className="text-[#00CBB8]">Casual Zoom Meeting</span> With Students</h1>
                         <div className="flex flex-col gap-y-[20px] w-full">
                             <div className="mt-[25px] flex gap-x-[20px] items-center group cursor-pointer">
                                 <div className="w-[40px] h-[40px] rounded-[50%] cursor-pointer group-hover:bg-gray-400 transition-all duration-150 flex justify-center items-center shadow-[1px_0px_10px_gray]">
                                     <img src={DashIcon} alt="" className="w-[22px] h-[22px]" />
                                 </div>
-                                <p className="font-Poppins text-[#696984]">Casual Zoom meetings with Students</p>
+                                <p className="font-Poppins text-slate-300">Casual Zoom meetings with Students</p>
                             </div>
                             <div className="mt-[25px] flex gap-x-[20px] items-center group cursor-pointer">
                                 <div className="w-[40px] h-[40px] rounded-[50%] cursor-pointer group-hover:bg-gray-400 transition-all duration-150 flex justify-center items-center shadow-[1px_0px_10px_gray]">
                                     <img src={advice} alt="" className="w-[22px] h-[22px]" />
                                 </div>
-                                <p className="font-Poppins text-[#696984]">Can Discuss and Ask for Advice</p>
+                                <p className="font-Poppins text-slate-300">Can Discuss and Ask for Advice</p>
                             </div>
                             <div className="mt-[25px] flex gap-x-[20px]  items-center group cursor-pointer ">
-                                <p className="font-Poppins text-[#696984]">Teachers can easily see all students and class data at one time.</p>
+                                <p className="font-Poppins text-slate-300">Teachers can easily see all students and class data at one time.</p>
                             </div>
                         </div>
                     </div>
@@ -210,10 +210,10 @@ export const Home = () => {
             <section className="w-full h-auto lg:h-[480px] px-[30px] py-[30px] flex flex-col lg:flex-row justify-between items-center gap-x-[50px] gap-y-[90px] lg:gap-y-0 mt-[90px] mb-[90px]">
                 <div className="w-full lg:w-[45%]">
                     <div className="mb-[30px]">
-                        <h1 className="font-Poppins text-center lg:text-start text-[#00CBB8] lg:text-[36px] font-semibold text-[29px]">Tools <span className="text-[#2F327D] ">For Teachers And Learners</span></h1>
+                        <h1 className="font-Poppins text-center lg:text-start text-[#00CBB8] lg:text-[36px] font-semibold text-[29px]">Tools <span className="text-white ">For Teachers And Learners</span></h1>
                     </div>
                     <div className="mb-[30px]">
-                        <p className="font-Poppins text-[18px] lg:text-[20px] text-center lg:text-start text-[#696984] leading-[33px]">Class has a dynamic set of teaching tools built to be deployed and used during class.
+                        <p className="font-Poppins text-[18px] lg:text-[20px] text-center lg:text-start text-slate-300 leading-[33px]">Class has a dynamic set of teaching tools built to be deployed and used during class.
                             Teachers can handout assignments in real-time for students to complete and submit.</p>
                     </div>
                 </div>
@@ -232,10 +232,10 @@ export const Home = () => {
                 </div>
                 <div className="w-full lg:w-[45%]">
                     <div className="mb-[30px]">
-                        <h1 className="font-Poppins lg:text-start text-[#2F327D] lg:text-[36px] font-semibold text-[29px]">Assessments,  <span className="text-[#00CBB8] ">Quizzes</span>, Tests</h1>
+                        <h1 className="font-Poppins lg:text-start text-white lg:text-[36px] font-semibold text-[29px]">Assessments,  <span className="text-[#00CBB8] ">Quizzes</span>, Tests</h1>
                     </div>
                     <div className="mb-[30px]">
-                        <p className="font-Poppins text-[18px] lg:text-[20px] text-center lg:text-start text-[#696984] leading-[33px]">Easily launch live assignments, quizzes, and tests.
+                        <p className="font-Poppins text-[18px] lg:text-[20px] text-center lg:text-start text-slate-300 leading-[33px]">Easily launch live assignments, quizzes, and tests.
                             Student results are automatically entered in the online gradebook.</p>
                     </div>
                 </div>
@@ -244,10 +244,10 @@ export const Home = () => {
             <section className="w-full h-auto lg:h-[480px] px-[30px] py-[30px] flex flex-col lg:flex-row justify-between items-center gap-x-[50px] gap-y-[70px] lg:gap-y-0 mt-[90px] mb-[90px]">
                 <div className="w-full lg:w-[45%]">
                     <div className="mb-[30px]">
-                        <h1 className="font-Poppins text-center lg:text-start text-[#00CBB8] lg:text-[36px] font-semibold text-[29px]">Class Management <span className="text-[#2F327D] inline-block">Tools for Educators</span></h1>
+                        <h1 className="font-Poppins text-center lg:text-start text-[#00CBB8] lg:text-[36px] font-semibold text-[29px]">Class Management <span className="text-white inline-block">Tools for Educators</span></h1>
                     </div>
                     <div className="mb-[30px]">
-                        <p className="font-Poppins text-[18px] lg:text-[20px] text-center lg:text-start text-[#696984] leading-[33px]">Class has a dynamic set of teaching tools built to be deployed and used during class.
+                        <p className="font-Poppins text-[18px] lg:text-[20px] text-center lg:text-start text-slate-300 leading-[33px]">Class has a dynamic set of teaching tools built to be deployed and used during class.
                             Teachers can handout assignments in real-time for students to complete and submit.</p>
                     </div>
                 </div>
@@ -266,10 +266,10 @@ export const Home = () => {
                 </div>
                 <div className="w-full lg:w-[45%]">
                     <div className="mb-[30px]">
-                        <h1 className="font-Poppins text-center lg:text-start text-[#2F327D] lg:text-[36px] font-semibold text-[29px]">One-on-One <span className="text-[#00CBB8] ">Discussions</span>, Tests</h1>
+                        <h1 className="font-Poppins text-center lg:text-start text-white lg:text-[36px] font-semibold text-[29px]">One-on-One <span className="text-[#00CBB8] ">Discussions</span>, Tests</h1>
                     </div>
                     <div className="mb-[30px]">
-                        <p className="font-Poppins text-[18px] lg:text-[20px] text-center lg:text-start text-[#696984] leading-[33px]">Teachers and teacher assistants can talk with students privately without leaving the Zoom environment.</p>
+                        <p className="font-Poppins text-[18px] lg:text-[20px] text-center lg:text-start text-slate-300 leading-[33px]">Teachers and teacher assistants can talk with students privately without leaving the Zoom environment.</p>
                     </div>
                 </div>
             </section>

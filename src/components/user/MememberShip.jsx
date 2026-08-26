@@ -19,7 +19,7 @@ const MememberShip = () => {
                         <h1 className="text-black font-Lexend text-center font-semibold text-[40px] mb-[30px]">Affordable pricing</h1>
                         <div className="flex gap-x-[60px]">
                             <div className="flex gap-x-[30px] justify-center items-start cursor-pointer group">
-                                <div className="w-[400px] h-[500px] bg-white shadow-[1px_1px_5px_#5f5f5f] rounded-2xl px-[20px] py-[30px]">
+                                <div className="w-[400px] h-[500px] bg-white/[0.06] shadow-[1px_1px_5px_#5f5f5f] rounded-2xl px-[20px] py-[30px]">
                                     <p className="font-bold text-[#49BBBD] font">Starter</p>
                                     <h1 className=" mt-[20px] text-[40px] font-bold font-Lexend">Free <span className="uppdercase text-[20px] font-semibold">/ Forever</span></h1>
                                     <div className="flex items-center gap-x-[20px] mt-[30px]">
@@ -46,7 +46,7 @@ const MememberShip = () => {
                                 </div>
                             </div>
                             <div className="flex gap-x-[30px] justify-center items-start cursor-pointer group">
-                                <div className="w-[400px] h-[500px] bg-white shadow-[1px_1px_5px_#5f5f5f] rounded-2xl px-[20px] py-[30px]">
+                                <div className="w-[400px] h-[500px] bg-white/[0.06] shadow-[1px_1px_5px_#5f5f5f] rounded-2xl px-[20px] py-[30px]">
                                     <p className="font-bold text-[#49BBBD] font">Starter</p>
                                     <h1 className=" mt-[20px] text-[40px] font-bold font-Lexend">Free <span className="uppdercase text-[20px] font-semibold">/ Forever</span></h1>
                                     <div className="flex items-center gap-x-[20px] mt-[30px]">

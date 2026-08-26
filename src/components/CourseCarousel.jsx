@@ -90,9 +90,9 @@ export default function CourseCarousel({ limit = 8, interval = 5000, category = 
   if (!items || items.length === 0) {
     return (
       <div className="w-full flex items-center justify-center p-6">
-        <div className="text-center bg-[#f6f8fc] border border-[#2F327D]/10 p-6 rounded-2xl max-w-md">
-          <div className="text-lg font-semibold text-[#2F327D]">No courses available</div>
-          <div className="text-sm text-[#696984] mt-2">Check back later or add some courses.</div>
+        <div className="text-center bg-white/[0.05] border border-white/10 p-6 rounded-2xl max-w-md">
+          <div className="text-lg font-semibold text-white">No courses available</div>
+          <div className="text-sm text-slate-300 mt-2">Check back later or add some courses.</div>
         </div>
       </div>
     );

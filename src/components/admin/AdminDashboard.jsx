@@ -38,7 +38,7 @@ export default function AdminDashboard({ user }) {
         <div className="relative">
           <button onClick={()=>setMenuOpen(s=>!s)} className="px-3 py-2 bg-white/5 text-white rounded">Account</button>
           {menuOpen && (
-            <div className="absolute right-0 mt-2 w-64 bg-white rounded shadow p-3 text-black">
+            <div className="absolute right-0 mt-2 w-64 bg-white/[0.06] rounded shadow p-3 text-black">
               <div className="mb-2 font-medium">Edit Account</div>
               <input className="w-full mb-2 p-2 border" value={me?.username||''} onChange={(e)=>setMe({...me, username: e.target.value})} placeholder="Username" />
               <input className="w-full mb-2 p-2 border" value={me?.photo||''} onChange={(e)=>setMe({...me, photo: e.target.value})} placeholder="Photo URL" />

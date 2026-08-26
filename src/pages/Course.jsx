@@ -116,7 +116,7 @@ export default function Course() {
           <div className="container mx-auto px-4 sm:px-6 lg:px-12 pt-32 pb-12">
             <div className="text-center">
               <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-[#00CBB8]" />
-              <p className="mt-4 text-[#696984] font-Poppins">Loading courses...</p>
+              <p className="mt-4 text-slate-300 font-Poppins">Loading courses...</p>
             </div>
           </div>
         </div>
@@ -134,13 +134,13 @@ export default function Course() {
             <h1 className="font-Lexend text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight gradient-text mb-4">
               Discover Your Learning Journey
             </h1>
-            <p className="text-lg text-[#696984] max-w-2xl mx-auto font-Poppins">
+            <p className="text-lg text-slate-300 max-w-2xl mx-auto font-Poppins">
               Choose from our curated selection of courses and start your path to mastery today.
             </p>
           </div>
 
           {error && (
-            <div className="mb-8 max-w-2xl mx-auto rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-amber-700 text-sm text-center font-medium">
+            <div className="mb-8 max-w-2xl mx-auto rounded-xl border border-amber-300 bg-amber-500/10 px-4 py-3 text-amber-400 text-sm text-center font-medium">
               {error}
             </div>
           )}
@@ -148,22 +148,22 @@ export default function Course() {
           {featured.length > 0 && current && (
             <div className="mb-16 fade-in-up">
               <div className="text-center mb-8">
-                <h2 className="font-Poppins text-2xl font-semibold mb-2"><span className="text-[#2F327D]">Featured </span><span className="text-[#00CBB8]">Course</span></h2>
-                <p className="text-[#696984] font-Poppins">Handpicked courses to accelerate your learning</p>
+                <h2 className="font-Poppins text-2xl font-semibold mb-2"><span className="text-white">Featured </span><span className="text-[#00CBB8]">Course</span></h2>
+                <p className="text-slate-300 font-Poppins">Handpicked courses to accelerate your learning</p>
               </div>
               <div className="relative max-w-4xl mx-auto">
-                <div className="bg-white rounded-2xl border border-[#2F327D]/10 shadow-[var(--khub-shadow-md)] overflow-hidden">
+                <div className="bg-white/[0.06] rounded-2xl border border-white/10 shadow-[var(--khub-shadow-md)] overflow-hidden">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 lg:gap-8 p-4 sm:p-6 lg:p-8">
                     <div className="space-y-4">
                       <div className="flex items-center gap-3">
                         <div className="p-2 rounded-full pulse-glow bg-gradient-to-br from-[#5B72EE] to-[#29B9E7]">
                           <CategoryIcon name={current.category?.name} />
                         </div>
-                        <span className="text-sm text-[#696984]">{current.category?.name}</span>
+                        <span className="text-sm text-slate-300">{current.category?.name}</span>
                       </div>
-                      <h3 className="text-2xl font-bold text-[#2F327D] font-Poppins">{current.title}</h3>
-                      <p className="text-[#696984] line-clamp-3">{current.description}</p>
-                      <div className="flex flex-wrap items-center gap-2 sm:gap-4 text-sm text-[#696984]">
+                      <h3 className="text-2xl font-bold text-white font-Poppins">{current.title}</h3>
+                      <p className="text-slate-300 line-clamp-3">{current.description}</p>
+                      <div className="flex flex-wrap items-center gap-2 sm:gap-4 text-sm text-slate-300">
                         <div className="flex items-center gap-2">
                           <IconClock />
                           <span>{current.duration_hours} hours</span>
@@ -179,7 +179,7 @@ export default function Course() {
                           {current.discount_price ? (
                             <div className="flex items-center gap-2">
                               <span className="text-2xl font-bold gradient-text">${current.discount_price}</span>
-                              <span className="text-lg text-[#696984]/70 line-through">${current.price}</span>
+                              <span className="text-lg text-slate-500 line-through">${current.price}</span>
                             </div>
                           ) : (
                             <span className="text-2xl font-bold gradient-text">${current.price}</span>
@@ -212,17 +212,17 @@ export default function Course() {
                   <div className="flex justify-center gap-4 mt-6">
                     <button
                       onClick={prevFeature}
-                      className="p-3 rounded-full bg-white border border-[#2F327D]/15 shadow-sm hover:border-[#00CBB8] transition-colors"
+                      className="p-3 rounded-full bg-white/[0.06] border border-white/15 shadow-sm hover:border-[#00CBB8] transition-colors"
                       aria-label="Previous featured course"
                     >
-                      <IconChevronLeft className="text-[#2F327D] text-xl" />
+                      <IconChevronLeft className="text-white text-xl" />
                     </button>
                     <button
                       onClick={nextFeature}
-                      className="p-3 rounded-full bg-white border border-[#2F327D]/15 shadow-sm hover:border-[#00CBB8] transition-colors"
+                      className="p-3 rounded-full bg-white/[0.06] border border-white/15 shadow-sm hover:border-[#00CBB8] transition-colors"
                       aria-label="Next featured course"
                     >
-                      <IconChevronRight className="text-[#2F327D] text-xl" />
+                      <IconChevronRight className="text-white text-xl" />
                     </button>
                   </div>
                 )}
@@ -250,7 +250,7 @@ export default function Course() {
                 className={`px-6 py-3 rounded-full transition ${
                   activeCategory === null
                     ? 'btn-neon text-white font-semibold'
-                    : 'glass-morphism text-[#696984] hover:bg-[#f6f8fc]'
+                    : 'glass-morphism text-slate-300 hover:bg-white/5'
                 }`}
               >
                 All Courses
@@ -262,7 +262,7 @@ export default function Course() {
                   className={`px-6 py-3 rounded-full transition flex items-center gap-2 ${
                     activeCategory === cat.name
                       ? 'btn-neon text-white font-semibold'
-                      : 'glass-morphism text-[#696984] hover:bg-[#f6f8fc]'
+                      : 'glass-morphism text-slate-300 hover:bg-white/5'
                   }`}
                 >
                   {cat.icon ? <span>{cat.icon}</span> : null}
@@ -298,12 +298,12 @@ export default function Course() {
                     <div className="p-2 rounded-full pulse-glow bg-gradient-to-br from-[#5B72EE] to-[#29B9E7]">
                       <CategoryIcon name={course.category?.name} />
                     </div>
-                    <span className="text-sm text-[#696984]">{course.category?.name}</span>
+                    <span className="text-sm text-slate-300">{course.category?.name}</span>
                   </div>
-                  <h3 className="text-xl font-bold text-[#2F327D] mb-2 font-Poppins">{course.title}</h3>
-                  <p className="text-[#696984] text-sm mb-4 line-clamp-2">{course.description}</p>
+                  <h3 className="text-xl font-bold text-white mb-2 font-Poppins">{course.title}</h3>
+                  <p className="text-slate-300 text-sm mb-4 line-clamp-2">{course.description}</p>
                   <div className="flex items-center justify-between mb-4">
-                    <div className="flex flex-wrap items-center gap-3 text-sm text-[#696984]">
+                    <div className="flex flex-wrap items-center gap-3 text-sm text-slate-300">
                       <div className="flex items-center gap-1">
                         <IconClock />
                         <span>{course.duration_hours}h</span>
@@ -319,7 +319,7 @@ export default function Course() {
                       {course.discount_price ? (
                         <div className="flex items-center gap-2">
                           <span className="text-xl font-bold gradient-text">${course.discount_price}</span>
-                          <span className="text-sm text-[#696984]/70 line-through">${course.price}</span>
+                          <span className="text-sm text-slate-500 line-through">${course.price}</span>
                         </div>
                       ) : (
                         <span className="text-xl font-bold gradient-text">${course.price}</span>
@@ -340,7 +340,7 @@ export default function Course() {
 
           {filtered.length === 0 && (
             <div className="text-center py-12">
-              <div className="text-[#696984] text-lg font-Poppins">No courses match your filters.</div>
+              <div className="text-slate-300 text-lg font-Poppins">No courses match your filters.</div>
               <button
                 type="button"
                 onClick={() => {

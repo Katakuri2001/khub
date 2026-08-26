@@ -6,16 +6,16 @@ function ReviewCard({ review, onDelete, user }) {
   const canDelete = user?.role === 'admin' || user?.role === 'subadmin';
   
   return (
-    <div className="p-4 bg-[#f6f8fc] rounded-xl border border-[#2F327D]/10 hover:border-[#00CBB8]/30 transition-all">
+    <div className="p-4 bg-white/[0.05] rounded-xl border border-white/10 hover:border-[#00CBB8]/30 transition-all">
       <div className="flex justify-between items-start mb-3">
         <div className="flex-1">
           <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#00CBB8] to-[#3b82f6] flex items-center justify-center text-[#2F327D] font-bold">
+            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#00CBB8] to-[#3b82f6] flex items-center justify-center text-white font-bold">
               {(review.username || review.email || 'U').charAt(0).toUpperCase()}
             </div>
             <div>
-              <div className="font-semibold text-[#2F327D]">{review.username || review.email || 'Anonymous'}</div>
-              <div className="text-sm text-[#696984]/90">{review.courseTitle || `Course ID: ${review.courseId}`}</div>
+              <div className="font-semibold text-white">{review.username || review.email || 'Anonymous'}</div>
+              <div className="text-sm text-slate-400">{review.courseTitle || `Course ID: ${review.courseId}`}</div>
             </div>
           </div>
           <div className="flex items-center gap-1 text-yellow-400 mb-2">
@@ -25,9 +25,9 @@ function ReviewCard({ review, onDelete, user }) {
                 className={`text-sm ${i < review.rating ? 'text-yellow-400' : 'text-gray-600'}`}
               />
             ))}
-            <span className="text-[#696984]/90 text-sm ml-2">({review.rating}/5)</span>
+            <span className="text-slate-400 text-sm ml-2">({review.rating}/5)</span>
           </div>
-          <p className="text-[#696984] text-sm line-clamp-3">{review.comment}</p>
+          <p className="text-slate-300 text-sm line-clamp-3">{review.comment}</p>
           <div className="text-xs text-gray-500 mt-2">
             {new Date(review.createdAt || review.created_at).toLocaleDateString('en-US', {
               year: 'numeric',
@@ -152,12 +152,12 @@ export default function AdminReviews({ user }) {
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h2 className="text-2xl font-bold text-[#2F327D]">Reviews Management</h2>
-          <p className="text-[#696984]/90 text-sm">Monitor and moderate user reviews across all courses</p>
+          <h2 className="text-2xl font-bold text-white">Reviews Management</h2>
+          <p className="text-slate-400 text-sm">Monitor and moderate user reviews across all courses</p>
         </div>
         <button
           onClick={loadReviews}
-          className="px-4 py-2 bg-[#eef1f7] hover:bg-white/20 text-[#2F327D] rounded-lg transition-colors"
+          className="px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-lg transition-colors"
         >
           Refresh
         </button>
@@ -165,19 +165,19 @@ export default function AdminReviews({ user }) {
 
       {stats && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="p-4 bg-[#f6f8fc] rounded-xl border border-[#2F327D]/10">
-            <div className="text-sm text-[#696984]/90">Total Reviews</div>
-            <div className="text-2xl font-bold text-[#2F327D] mt-1">{stats.total}</div>
+          <div className="p-4 bg-white/[0.05] rounded-xl border border-white/10">
+            <div className="text-sm text-slate-400">Total Reviews</div>
+            <div className="text-2xl font-bold text-white mt-1">{stats.total}</div>
           </div>
-          <div className="p-4 bg-[#f6f8fc] rounded-xl border border-[#2F327D]/10">
-            <div className="text-sm text-[#696984]/90">Average Rating</div>
+          <div className="p-4 bg-white/[0.05] rounded-xl border border-white/10">
+            <div className="text-sm text-slate-400">Average Rating</div>
             <div className="text-2xl font-bold text-yellow-400 mt-1 flex items-center gap-2">
               {stats.avgRating.toFixed(1)}
               <IconStar className="text-base" />
             </div>
           </div>
-          <div className="p-4 bg-[#f6f8fc] rounded-xl border border-[#2F327D]/10">
-            <div className="text-sm text-[#696984]/90">5-Star Reviews</div>
+          <div className="p-4 bg-white/[0.05] rounded-xl border border-white/10">
+            <div className="text-sm text-slate-400">5-Star Reviews</div>
             <div className="text-2xl font-bold text-green-400 mt-1">
               {stats.ratingDistribution[0].count}
             </div>
@@ -186,10 +186,10 @@ export default function AdminReviews({ user }) {
       )}
 
       {/* Filters */}
-      <div className="p-4 bg-[#f6f8fc] rounded-xl border border-[#2F327D]/10">
+      <div className="p-4 bg-white/[0.05] rounded-xl border border-white/10">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <label className="block text-sm text-[#696984]/90 mb-2">Search</label>
+            <label className="block text-sm text-slate-400 mb-2">Search</label>
             <div className="relative">
               <IconSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500" />
               <input
@@ -197,16 +197,16 @@ export default function AdminReviews({ user }) {
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Search reviews..."
-                className="w-full pl-10 pr-4 py-2 bg-[#f6f8fc] border border-[#2F327D]/10 rounded-lg text-[#2F327D] placeholder-gray-500 focus:border-[#00CBB8] focus:outline-none"
+                className="w-full pl-10 pr-4 py-2 bg-white/[0.05] border border-white/10 rounded-lg text-white placeholder-gray-500 focus:border-[#00CBB8] focus:outline-none"
               />
             </div>
           </div>
           <div>
-            <label className="block text-sm text-[#696984]/90 mb-2">Filter by Rating</label>
+            <label className="block text-sm text-slate-400 mb-2">Filter by Rating</label>
             <select
               value={filterRating}
               onChange={(e) => setFilterRating(e.target.value)}
-              className="w-full px-4 py-2 bg-[#f6f8fc] border border-[#2F327D]/10 rounded-lg text-[#2F327D] focus:border-[#00CBB8] focus:outline-none"
+              className="w-full px-4 py-2 bg-white/[0.05] border border-white/10 rounded-lg text-white focus:border-[#00CBB8] focus:outline-none"
             >
               <option value="all">All Ratings</option>
               <option value="5">5 Stars</option>
@@ -217,11 +217,11 @@ export default function AdminReviews({ user }) {
             </select>
           </div>
           <div>
-            <label className="block text-sm text-[#696984]/90 mb-2">Sort By</label>
+            <label className="block text-sm text-slate-400 mb-2">Sort By</label>
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="w-full px-4 py-2 bg-[#f6f8fc] border border-[#2F327D]/10 rounded-lg text-[#2F327D] focus:border-[#00CBB8] focus:outline-none"
+              className="w-full px-4 py-2 bg-white/[0.05] border border-white/10 rounded-lg text-white focus:border-[#00CBB8] focus:outline-none"
             >
               <option value="newest">Newest First</option>
               <option value="oldest">Oldest First</option>
@@ -238,13 +238,13 @@ export default function AdminReviews({ user }) {
           <div className="w-12 h-12 border-4 border-[#00CBB8]/20 border-t-[#00CBB8] rounded-full animate-spin"></div>
         </div>
       ) : filteredReviews.length === 0 ? (
-        <div className="p-12 text-center text-gray-500 bg-[#f6f8fc] rounded-xl border border-dashed border-[#2F327D]/10">
+        <div className="p-12 text-center text-gray-500 bg-white/[0.05] rounded-xl border border-dashed border-white/10">
           <IconFilter className="text-4xl mx-auto mb-4 text-gray-600" />
           <p>No reviews found matching your criteria.</p>
         </div>
       ) : (
         <div className="space-y-3">
-          <div className="text-sm text-[#696984]/90 mb-2">
+          <div className="text-sm text-slate-400 mb-2">
             Showing {filteredReviews.length} of {reviews.length} reviews
           </div>
           {filteredReviews.map((review) => (

@@ -130,8 +130,8 @@ export default function CourseAccess() {
       <div className="min-h-screen bg-animated flex flex-col">
         <Navbar />
         <div className="flex-1 flex flex-col items-center justify-center text-center px-6">
-          <h1 className="text-2xl font-bold text-[#2F327D] mb-3 font-Lexend">No course selected</h1>
-          <p className="text-[#696984] mb-8 font-Poppins">Pick a course from My Courses to open the learning view.</p>
+          <h1 className="text-2xl font-bold text-white mb-3 font-Lexend">No course selected</h1>
+          <p className="text-slate-300 mb-8 font-Poppins">Pick a course from My Courses to open the learning view.</p>
           <Link to="/my-courses" className="btn-neon px-6 py-3 rounded-full font-semibold transform hover:scale-105 transition-transform">
             Go to My Courses
           </Link>
@@ -154,11 +154,11 @@ export default function CourseAccess() {
     <div className="min-h-screen bg-animated">
       <Navbar />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-10">
-        <Link to="/my-courses" className="inline-flex items-center gap-2 text-[#696984] hover:text-[#00CBB8] transition-colors mb-6 group font-Poppins">
+        <Link to="/my-courses" className="inline-flex items-center gap-2 text-slate-300 hover:text-[#00CBB8] transition-colors mb-6 group font-Poppins">
           <IconArrowLeft className="group-hover:-translate-x-1 transition-transform" /> Back to My Courses
         </Link>
 
-        <div className="bg-white rounded-3xl p-6 sm:p-8 mb-8 relative overflow-hidden fade-in-up border border-[#2F327D]/10 shadow-[var(--khub-shadow-md)]">
+        <div className="bg-white/[0.06] rounded-3xl p-6 sm:p-8 mb-8 relative overflow-hidden fade-in-up border border-white/10 shadow-[var(--khub-shadow-md)]">
           <div className="absolute -top-20 -right-20 w-64 h-64 bg-[#00CBB8]/10 blur-[80px] rounded-full pointer-events-none" />
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
             <div className="flex items-center gap-5">
@@ -166,25 +166,25 @@ export default function CourseAccess() {
                 <IconBook className="text-white text-2xl" />
               </div>
               <div>
-                <h1 className="text-2xl sm:text-3xl font-extrabold text-[#2F327D] font-Lexend">{course?.title}</h1>
-                <p className="text-[#696984] mt-1 line-clamp-1">{course?.description}</p>
+                <h1 className="text-2xl sm:text-3xl font-extrabold text-white font-Lexend">{course?.title}</h1>
+                <p className="text-slate-300 mt-1 line-clamp-1">{course?.description}</p>
               </div>
             </div>
             <div className="flex items-center gap-6">
               <div className="text-center">
                 <div className="text-3xl font-bold gradient-text">{percent}%</div>
-                <div className="text-xs text-[#696984] uppercase tracking-wider font-Poppins">Completed</div>
+                <div className="text-xs text-slate-300 uppercase tracking-wider font-Poppins">Completed</div>
               </div>
               <div className="text-center">
-                <div className="text-3xl font-bold text-[#2F327D]">{unlockedCount}<span className="text-[#696984]/60 text-lg">/{lessons.length}</span></div>
-                <div className="text-xs text-[#696984] uppercase tracking-wider font-Poppins">Unlocked</div>
+                <div className="text-3xl font-bold text-white">{unlockedCount}<span className="text-slate-500 text-lg">/{lessons.length}</span></div>
+                <div className="text-xs text-slate-300 uppercase tracking-wider font-Poppins">Unlocked</div>
               </div>
               <button
                 onClick={requestMeeting}
                 disabled={sendingMeeting}
                 className={`px-5 py-3 rounded-full font-semibold text-sm flex items-center gap-2 transform hover:scale-105 transition-all ${
                   meetingSent
-                    ? 'bg-emerald-50 text-emerald-600 border border-emerald-200'
+                    ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-200'
                     : 'btn-neon'
                 }`}
               >
@@ -192,16 +192,16 @@ export default function CourseAccess() {
               </button>
             </div>
           </div>
-          <div className="mt-6 h-2 rounded-full bg-[#eef1f7] overflow-hidden">
+          <div className="mt-6 h-2 rounded-full bg-white/10 overflow-hidden">
             <div className="h-full rounded-full bg-gradient-to-r from-[#00CBB8] to-[#5B72EE] transition-all duration-700" style={{ width: `${percent}%` }} />
           </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
           <aside className="lg:col-span-2 space-y-3 order-2 lg:order-1">
-            <h2 className="text-lg font-bold text-[#2F327D] mb-2 font-Lexend">Lessons</h2>
+            <h2 className="text-lg font-bold text-white mb-2 font-Lexend">Lessons</h2>
             {lessons.length === 0 && (
-              <div className="p-6 rounded-2xl border border-dashed border-[#2F327D]/20 bg-white/60 text-center text-[#696984]">
+              <div className="p-6 rounded-2xl border border-dashed border-white/20 bg-white/[0.03] text-center text-slate-300">
                 No lessons published yet.
               </div>
             )}
@@ -213,26 +213,26 @@ export default function CourseAccess() {
                   onClick={() => openLesson(lesson)}
                   className={`w-full text-left p-4 rounded-2xl border flex items-center gap-4 transition-all duration-300 group ${
                     lesson.locked
-                      ? 'border-[#2F327D]/10 bg-[#f6f8fc]/70 cursor-not-allowed opacity-75'
-                      : 'border-[#2F327D]/15 bg-white hover:border-[#00CBB8]/60 hover:bg-[#00CBB8]/5 hover:translate-x-1 shadow-[var(--khub-shadow-sm)]'
+                      ? 'border-white/10 bg-white/[0.03] cursor-not-allowed opacity-75'
+                      : 'border-white/15 bg-white/[0.06] hover:border-[#00CBB8]/60 hover:bg-[#00CBB8]/5 hover:translate-x-1 shadow-[var(--khub-shadow-sm)]'
                   }`}
                 >
                   <span
                     className={`w-9 h-9 rounded-full flex-shrink-0 flex items-center justify-center text-sm font-bold ${
                       done
-                        ? 'bg-emerald-100 text-emerald-600'
+                        ? 'bg-emerald-500/20 text-emerald-300'
                         : lesson.locked
-                          ? 'bg-[#eef1f7] text-[#696984]/70'
+                          ? 'bg-white/10 text-slate-500'
                           : 'bg-gradient-to-br from-[#5B72EE] to-[#29B9E7] text-white'
                     }`}
                   >
                     {done ? <IconCheck className="text-base" /> : lesson.locked ? <IconLock className="text-sm" /> : index + 1}
                   </span>
                   <span className="flex-1 min-w-0">
-                    <span className={`block font-medium truncate ${lesson.locked ? 'text-[#696984]/70' : 'text-[#2F327D]'}`}>{lesson.title}</span>
+                    <span className={`block font-medium truncate ${lesson.locked ? 'text-slate-500' : 'text-white'}`}>{lesson.title}</span>
                     <span className="block text-xs mt-0.5">
                       {lesson.locked ? (
-                        <span className="text-amber-600/80">Locked — subscribe to unlock</span>
+                        <span className="text-amber-400/90">Locked — subscribe to unlock</span>
                       ) : lesson.isFree ? (
                         <span className="text-emerald-400">Free Preview</span>
                       ) : (
@@ -249,7 +249,7 @@ export default function CourseAccess() {
           <main className="lg:col-span-3 order-1 lg:order-2">
             {activeLesson ? (
               <div className="space-y-4 fade-in-up">
-                <div className="rounded-3xl overflow-hidden border border-[#2F327D]/20 shadow-[var(--khub-shadow-lg)] bg-black">
+                <div className="rounded-3xl overflow-hidden border border-white/15 shadow-[var(--khub-shadow-lg)] bg-black">
                   {(() => {
                     const embed = toEmbedUrl(activeLesson.videoUrl);
                     const isVideoFile = /\.(mp4|webm|ogg|mov)(\?|$)/i.test(activeLesson.videoUrl || '');
@@ -274,10 +274,10 @@ export default function CourseAccess() {
                     );
                   })()}
                 </div>
-                <div className="bg-white rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-[#2F327D]/10 shadow-[var(--khub-shadow-sm)]">
+                <div className="bg-white/[0.06] rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-white/10 shadow-[var(--khub-shadow-sm)]">
                   <div>
-                    <h3 className="font-bold text-[#2F327D] text-lg">{activeLesson.title}</h3>
-                    <p className="text-[#696984] text-sm mt-1">{activeLesson.description || 'No description for this lesson.'}</p>
+                    <h3 className="font-bold text-white text-lg">{activeLesson.title}</h3>
+                    <p className="text-slate-300 text-sm mt-1">{activeLesson.description || 'No description for this lesson.'}</p>
                   </div>
                   <div className="flex gap-3 flex-shrink-0">
                     {activeLesson.pdfUrl && (
@@ -290,7 +290,7 @@ export default function CourseAccess() {
                       disabled={completed.has(String(activeLesson.id))}
                       className={`px-5 py-2.5 rounded-full text-sm font-bold transition-all transform hover:scale-105 font-Poppins ${
                         completed.has(String(activeLesson.id))
-                          ? 'bg-emerald-50 text-emerald-600 cursor-default'
+                          ? 'bg-emerald-500/15 text-emerald-400 cursor-default'
                           : 'btn-neon'
                       }`}
                     >
@@ -304,8 +304,8 @@ export default function CourseAccess() {
                 <div className="p-5 rounded-full bg-[#00CBB8]/12 mb-5 float-animation">
                   <IconPlay className="text-4xl text-[#00CBB8]" />
                 </div>
-                <h3 className="text-xl font-bold text-[#2F327D] font-Lexend">Select a lesson to start learning</h3>
-                <p className="text-[#696984] mt-2 max-w-sm font-Poppins">
+                <h3 className="text-xl font-bold text-white font-Lexend">Select a lesson to start learning</h3>
+                <p className="text-slate-300 mt-2 max-w-sm font-Poppins">
                   Your progress is tracked automatically. Locked lessons unlock after your subscription is verified.
                 </p>
               </div>

@@ -51,7 +51,7 @@ const CourseAccess = () => {
                 )}
 
                 <div className="grid grid-cols-12 gap-6">
-                    <aside className="col-span-3 bg-white rounded-xl p-4 shadow">
+                    <aside className="col-span-3 bg-white/[0.06] rounded-xl p-4 shadow">
                         <h3 className="font-semibold mb-3">Lesson Videos</h3>
                         <div className="space-y-2">
                             {lessons.map((l) => (
@@ -66,7 +66,7 @@ const CourseAccess = () => {
                         </div>
                     </aside>
 
-                    <main className="col-span-6 bg-white rounded-xl p-6 shadow">
+                    <main className="col-span-6 bg-white/[0.06] rounded-xl p-6 shadow">
                         <div className="flex items-center justify-between mb-4">
                             <div>
                                 <h1 className="text-2xl font-bold">{course?.title || 'Course Title'}</h1>
@@ -98,7 +98,7 @@ const CourseAccess = () => {
                     </main>
 
                     <aside className="col-span-3">
-                        <div className="bg-white rounded-xl p-4 shadow">
+                        <div className="bg-white/[0.06] rounded-xl p-4 shadow">
                             <h3 className="font-semibold mb-3">Communication Channel URL</h3>
                             <a href={course?.communication_url || 'https://t.me/yourchannel'} target="_blank" rel="noreferrer" className="flex items-center gap-3 p-3 border rounded">
                                 <img src={placeholder} alt="icon" className="w-8 h-8 rounded" />

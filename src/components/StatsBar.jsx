@@ -43,14 +43,14 @@ function AnimatedNumber({ end, duration = 2000, suffix = '', prefix = '' }) {
 function StatCard({ value, suffix, label, delay, icon }) {
   return (
     <div
-      className="stats-card group relative flex flex-col items-center gap-2 p-5 rounded-2xl bg-white border border-[#2F327D]/10 shadow-[var(--khub-shadow-sm)] hover:border-[#00CBB8]/40 transition-all duration-500 hover-lift"
+      className="stats-card group relative flex flex-col items-center gap-2 p-5 rounded-2xl bg-white/[0.06] border border-white/10 shadow-[var(--khub-shadow-sm)] hover:border-[#00CBB8]/40 transition-all duration-500 hover-lift"
       style={{ animationDelay: `${delay}ms` }}
     >
       <div className="text-xl mb-1 opacity-70 group-hover:opacity-100 transition-opacity">{icon}</div>
-      <h2 className="text-3xl sm:text-4xl font-extrabold font-Lexend text-[#2F327D]">
+      <h2 className="text-3xl sm:text-4xl font-extrabold font-Lexend text-white">
         <AnimatedNumber end={value} suffix={suffix} />
       </h2>
-      <p className="text-xs sm:text-sm text-[#696984] font-medium tracking-wide uppercase font-Poppins">{label}</p>
+      <p className="text-xs sm:text-sm text-slate-300 font-medium tracking-wide uppercase font-Poppins">{label}</p>
     </div>
   );
 }

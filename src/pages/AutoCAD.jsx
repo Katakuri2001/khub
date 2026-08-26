@@ -18,7 +18,7 @@ export default function AutoCAD() {
       </div>
       <section className="w-full bg-[#9DCCFF]/40 px-[20px] lg:px-[30px] py-[30px]">
         <div className="w-full flex justify-center items-center h-auto mb-[90px]">
-          <div className="flex w-full md:w-[900px] bg-white py-[20px] rounded-[20px] px-[60px] gap-y-[20px] sm:gap-y-0 flex-col sm:flex-row justify-center items-center sm:gap-x-[40px] lg:gap-x-[90px]">
+          <div className="flex w-full md:w-[900px] bg-white/[0.06] py-[20px] rounded-[20px] px-[60px] gap-y-[20px] sm:gap-y-0 flex-col sm:flex-row justify-center items-center sm:gap-x-[40px] lg:gap-x-[90px]">
             <div className="flex justify-center w-[100px] h-[100px] overflow-hidden">
               <img src={LOGO} alt="" className="w-full h-full object-cover" />
             </div>
@@ -40,7 +40,7 @@ export default function AutoCAD() {
                 <div
                   key={idx}
                   className={`w-[330px] h-auto rounded-2xl overflow-hidden py-[35px] px-[20px] ${
-                    dark ? 'bg-[#252641] relative' : 'bg-white'
+                    dark ? 'bg-[#252641] relative' : 'bg-white/[0.06]'
                   }`}
                 >
                   <div className="w-full h-[200px] rounded-2xl overflow-hidden">
@@ -48,18 +48,18 @@ export default function AutoCAD() {
                   </div>
                   <div className="mt-[20px] flex justify-between items-center">
                     <div className="flex items-center gap-x-[10px]">
-                      <IconPen className={dark ? 'text-[#2F327D]' : 'text-gray-500'} />
+                      <IconPen className={dark ? 'text-white' : 'text-gray-500'} />
                       <h1 className="font-Poppins text-gray-500">Design</h1>
                     </div>
                     <div className="flex items-center gap-x-[10px]">
-                      <IconClock className={dark ? 'text-[#2F327D]' : 'text-gray-500'} />
+                      <IconClock className={dark ? 'text-white' : 'text-gray-500'} />
                       <h1 className="text-gray-500">3 Month</h1>
                     </div>
                   </div>
                   <h1 className="font-Poppins text-[#252641] font-semibold text-[20px] mt-[15px]">
                     AUTO CAD 2D Course
                   </h1>
-                  <p className="mt-[20px] font-Poppins text-[#696984]/90">
+                  <p className="mt-[20px] font-Poppins text-slate-400">
                     Master the essentials of AutoCAD 2D with step-by step guidance. Learn to create professional
                     drawings with precision and ease.
                   </p>
@@ -81,11 +81,11 @@ export default function AutoCAD() {
         </div>
         <div className="w-full flex justify-center md:justify-end items-center mt-[80px] mb-[50px]">
           <div className="flex items-center gap-x-[20px]">
-            <div className="flex justify-center items-center w-[50px] h-[50px] group hover:bg-[#2F327D] transition-all duration-150 bg-[#49BBBD] rounded-[5px] cursor-pointer">
-              <IconChevronLeft className="text-[#2F327D] text-[30px]" />
+            <div className="flex justify-center items-center w-[50px] h-[50px] group hover:bg-[#00CBB8] transition-all duration-150 bg-[#49BBBD]/20 border border-[#49BBBD]/40 rounded-[5px] cursor-pointer">
+              <IconChevronLeft className="text-white text-[30px]" />
             </div>
-            <div className="flex justify-center items-center w-[50px] h-[50px] group hover:bg-[#2F327D] transition-all duration-150 bg-[#49BBBD] rounded-[5px] cursor-pointer">
-              <IconChevronRight className="text-[#2F327D] text-[30px]" />
+            <div className="flex justify-center items-center w-[50px] h-[50px] group hover:bg-[#00CBB8] transition-all duration-150 bg-[#49BBBD]/20 border border-[#49BBBD]/40 rounded-[5px] cursor-pointer">
+              <IconChevronRight className="text-white text-[30px]" />
             </div>
           </div>
         </div>

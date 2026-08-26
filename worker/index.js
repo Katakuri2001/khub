@@ -2417,11 +2417,62 @@ async function handleRequest(request, env) {
   return buildResponse({ message: 'Not found' }, 404, createHeaders(origin));
 }
 
+async function handleReviewsWebSocket(request, env) {
+  if (!env.KHUB_DB) {
+    return buildResponse({ message: 'Not found' }, 404);
+  }
+  const pair = new WebSocketPair();
+  const client = pair[0];
+  const server = pair[1];
+  server.accept();
+
+  let closed = false;
+  let lastPayload = '';
+
+  const push = async () => {
+    if (closed || server.readyState !== 1) return;
+    try {
+      const reviews = await listReviews(env.KHUB_DB);
+      const payload = JSON.stringify({ type: 'reviews', data: (reviews || []).slice(0, 12) });
+      if (payload !== lastPayload) {
+        lastPayload = payload;
+        server.send(payload);
+      } else {
+        server.send(JSON.stringify({ type: 'ping' }));
+      }
+    } catch {
+      /* transient DB error — retry next tick */
+    }
+  };
+
+  push();
+  const interval = setInterval(push, 15000);
+
+  server.addEventListener('message', (event) => {
+    if (event.data === 'ping') {
+      try { server.send('pong'); } catch { /* ignore */ }
+    }
+  });
+  server.addEventListener('close', () => {
+    closed = true;
+    clearInterval(interval);
+  });
+  server.addEventListener('error', () => {
+    closed = true;
+    clearInterval(interval);
+  });
+
+  return new Response(null, { status: 101, webSocket: client });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if ((url.pathname === '/health' || url.pathname === '/health/') && request.method === 'GET') {
       return buildResponse({ status: 'ok', service: 'khub-api', time: new Date().toISOString() }, 200);
+    }
+    if (url.pathname === '/ws/reviews') {
+      return handleReviewsWebSocket(request, env);
     }
     return handleRequest(request, env);
   }

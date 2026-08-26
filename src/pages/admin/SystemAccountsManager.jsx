@@ -152,7 +152,7 @@ export default function SystemAccountsManager({ isSubadmin }) {
             <button
               key={item.id}
               onClick={() => setTab(item.id)}
-              className={`px-4 py-2 rounded-full transition-all duration-300 ${tab === item.id ? 'btn-neon' : 'bg-white border border-[#2F327D]/15 text-[#696984] hover:border-[#00CBB8] hover:text-[#00CBB8]'}`}
+              className={`px-4 py-2 rounded-full transition-all duration-300 ${tab === item.id ? 'btn-neon' : 'bg-white/[0.06] border border-white/15 text-slate-300 hover:border-[#00CBB8] hover:text-[#00CBB8]'}`}
             >
               {item.label}{' '}
               {item.count !== null && (
@@ -180,21 +180,21 @@ export default function SystemAccountsManager({ isSubadmin }) {
         <div className="space-y-3">
           {tab === 'users' &&
             (students.length === 0 ? (
-              <p className="text-[#696984]/80 text-center py-8">No students found.</p>
+              <p className="text-slate-400 text-center py-8">No students found.</p>
             ) : (
               students.map((user) => (
                 <div
                   key={user.id}
-                  className="group flex justify-between items-center p-4 bg-[#f6f8fc] hover:bg-white border border-transparent hover:border-[#00CBB8]/50 rounded-xl transition-all"
+                  className="group flex justify-between items-center p-4 bg-white/[0.05] hover:bg-white/[0.06] border border-transparent hover:border-[#00CBB8]/50 rounded-xl transition-all"
                 >
                   <div className="flex flex-col">
                     <span className="text-lg text-cyan-50 font-medium">{user.username}</span>
-                    <span className="text-sm text-[#696984] font-mono">{user.email}</span>
+                    <span className="text-sm text-slate-300 font-mono">{user.email}</span>
                   </div>
                   {!isSubadmin && (
                     <button
                       onClick={() => handleDeleteUser(user.id)}
-                      className="px-4 py-2 bg-red-900/20 hover:bg-red-600 text-red-500 hover:text-[#2F327D] border border-red-900/50 hover:border-transparent rounded-lg text-sm font-semibold transition-all opacity-0 group-hover:opacity-100"
+                      className="px-4 py-2 bg-red-900/20 hover:bg-red-600 text-red-500 hover:text-white border border-red-900/50 hover:border-transparent rounded-lg text-sm font-semibold transition-all opacity-0 group-hover:opacity-100"
                     >
                       Delete Account
                     </button>
@@ -204,21 +204,21 @@ export default function SystemAccountsManager({ isSubadmin }) {
             ))}
           {tab === 'subadmins' &&
             (subadmins.length === 0 ? (
-              <p className="text-[#696984]/80 text-center py-8">No sub-admins found.</p>
+              <p className="text-slate-400 text-center py-8">No sub-admins found.</p>
             ) : (
               subadmins.map((user) => (
                 <div
                   key={user.id}
-                  className="group flex justify-between items-center p-4 bg-[#f6f8fc] hover:bg-white border border-transparent hover:border-[#5B72EE]/50 rounded-xl transition-all"
+                  className="group flex justify-between items-center p-4 bg-white/[0.05] hover:bg-white/[0.06] border border-transparent hover:border-[#5B72EE]/50 rounded-xl transition-all"
                 >
                   <div className="flex flex-col">
                     <span className="text-lg text-purple-200 font-medium">{user.username}</span>
-                    <span className="text-sm text-[#696984] font-mono">{user.email}</span>
+                    <span className="text-sm text-slate-300 font-mono">{user.email}</span>
                   </div>
                   {!isSubadmin && (
                     <button
                       onClick={() => handleDeleteUser(user.id)}
-                      className="px-4 py-2 bg-red-900/20 hover:bg-red-600 text-red-500 hover:text-[#2F327D] border border-red-900/50 hover:border-transparent rounded-lg text-sm font-semibold transition-all opacity-0 group-hover:opacity-100"
+                      className="px-4 py-2 bg-red-900/20 hover:bg-red-600 text-red-500 hover:text-white border border-red-900/50 hover:border-transparent rounded-lg text-sm font-semibold transition-all opacity-0 group-hover:opacity-100"
                     >
                       Revoke / Delete
                     </button>
@@ -228,23 +228,23 @@ export default function SystemAccountsManager({ isSubadmin }) {
             ))}
           {tab === 'teachers' &&
             (teacherList.length === 0 ? (
-              <p className="text-[#696984]/80 text-center py-8">No teachers found.</p>
+              <p className="text-slate-400 text-center py-8">No teachers found.</p>
             ) : (
               teacherList.map((teacher) => (
                 <div
                   key={teacher.id}
-                  className="group flex justify-between items-center p-4 bg-[#f6f8fc] hover:bg-white border border-transparent hover:border-emerald-400/60 rounded-xl transition-all"
+                  className="group flex justify-between items-center p-4 bg-white/[0.05] hover:bg-white/[0.06] border border-transparent hover:border-emerald-400/60 rounded-xl transition-all"
                 >
                   <div className="flex flex-col">
                     <span className="text-lg text-emerald-200 font-medium">{teacher.name}</span>
-                    <span className="text-sm text-[#696984] font-mono">
+                    <span className="text-sm text-slate-300 font-mono">
                       {teacher.user_email || 'No email bound'}
                     </span>
                   </div>
                   {!isSubadmin && (
                     <button
                       onClick={() => handleDeleteTeacher(teacher.id)}
-                      className="px-4 py-2 bg-red-900/20 hover:bg-red-600 text-red-500 hover:text-[#2F327D] border border-red-900/50 hover:border-transparent rounded-lg text-sm font-semibold transition-all opacity-0 group-hover:opacity-100"
+                      className="px-4 py-2 bg-red-900/20 hover:bg-red-600 text-red-500 hover:text-white border border-red-900/50 hover:border-transparent rounded-lg text-sm font-semibold transition-all opacity-0 group-hover:opacity-100"
                     >
                       Delete Profile
                     </button>
@@ -254,7 +254,7 @@ export default function SystemAccountsManager({ isSubadmin }) {
             ))}
           {tab === 'create' && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              <div className="bg-[#f6f8fc] p-6 rounded-xl border border-[#2F327D]/10">
+              <div className="bg-white/[0.05] p-6 rounded-xl border border-white/10">
                 <h3 className="text-xl font-bold text-emerald-300 mb-4">Create Teacher Profile</h3>
                 <form onSubmit={handleCreateTeacher} className="space-y-4">
                   <input
@@ -275,13 +275,13 @@ export default function SystemAccountsManager({ isSubadmin }) {
                   <button
                     type="submit"
                     disabled={submitting === 'teacher'}
-                    className="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-[#2F327D] rounded-lg font-bold transition-all shadow-[0_0_20px_rgba(5,150,105,0.4)]"
+                    className="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg font-bold transition-all shadow-[0_0_20px_rgba(5,150,105,0.4)]"
                   >
                     {submitting === 'teacher' ? 'Creating...' : 'Create Teacher'}
                   </button>
                 </form>
               </div>
-              <div className="bg-[#f6f8fc] p-6 rounded-xl border border-[#5B72EE]/15">
+              <div className="bg-white/[0.05] p-6 rounded-xl border border-[#5B72EE]/15">
                 <h3 className="text-xl font-bold text-purple-300 mb-4">Create Sub-Admin</h3>
                 <form onSubmit={handleCreateSubAdmin} className="space-y-4">
                   <input
@@ -310,7 +310,7 @@ export default function SystemAccountsManager({ isSubadmin }) {
                   <button
                     type="submit"
                     disabled={submitting === 'sub'}
-                    className="w-full py-3 bg-purple-600 hover:bg-purple-500 text-[#2F327D] rounded-lg font-bold transition-all shadow-[0_0_20px_rgba(147,51,234,0.4)]"
+                    className="w-full py-3 bg-purple-600 hover:bg-purple-500 text-white rounded-lg font-bold transition-all shadow-[0_0_20px_rgba(147,51,234,0.4)]"
                   >
                     {submitting === 'sub' ? 'Creating...' : 'Create Sub-Admin'}
                   </button>

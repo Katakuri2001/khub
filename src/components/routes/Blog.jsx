@@ -46,7 +46,7 @@ const Blog = () => {
                 </div>
                 <div className="w-full h-auto flex items-center overflow-hidden">
                     <div className="w-full h-auto flex justify-center md:justify-between gap-x-[30px] 2xl:justify-evenly">
-                        <div className="w-[600px] bg-white h-auto py-[35px] px-[20px] rounded-2xl cursor-pointer group ">
+                        <div className="w-[600px] bg-white/[0.06] h-auto py-[35px] px-[20px] rounded-2xl cursor-pointer group ">
                             <div className="w-full h-[270px] overflow-hidden rounded-2xl">
                                 <img src={retangle1} alt="" className="w-full h-full object-cover group-hover:scale-[1.1] transition-all duration-150" />
                             </div>
@@ -57,13 +57,13 @@ const Blog = () => {
                                 </div>
                                 <h1 className="font-semibold font-Poppins text-gray-700">Kelly</h1>
                             </div>
-                            <p className="font-Poppins text-[#696984] tracking-[2px] mt-[30px]">“Master everyday English with ease- Start your Basic English Journey Today!”</p>
+                            <p className="font-Poppins text-slate-300 tracking-[2px] mt-[30px]">“Master everyday English with ease- Start your Basic English Journey Today!”</p>
                             <div className="flex justify-end gap-x-[15px] items-center w-full h-auto mt-[40px]">
                                 <IoEyeSharp className="text-[20px] text-[#49BBBD]" />
-                                <p className="text-[#696984] ">251,232</p>
+                                <p className="text-slate-300 ">251,232</p>
                             </div>
                         </div>
-                        <div className="w-[600px] hidden md:block bg-white h-auto py-[35px] px-[20px] rounded-2xl cursor-pointer group">
+                        <div className="w-[600px] hidden md:block bg-white/[0.06] h-auto py-[35px] px-[20px] rounded-2xl cursor-pointer group">
                             <div className="w-full h-[270px] overflow-hidden rounded-2xl">
                                 <img src={retangle1} alt="" className="w-full h-full object-cover group-hover:scale-[1.1] transition-all duration-150" />
                             </div>
@@ -74,10 +74,10 @@ const Blog = () => {
                                 </div>
                                 <h1 className="font-semibold font-Poppins text-gray-700">Kelly</h1>
                             </div>
-                            <p className="font-Poppins text-[#696984] tracking-[2px] mt-[30px]">“Master everyday English with ease- Start your Basic English Journey Today!”</p>
+                            <p className="font-Poppins text-slate-300 tracking-[2px] mt-[30px]">“Master everyday English with ease- Start your Basic English Journey Today!”</p>
                             <div className="flex justify-end gap-x-[15px] items-center w-full h-auto mt-[40px]">
                                 <IoEyeSharp className="text-[20px] text-[#49BBBD]" />
-                                <p className="text-[#696984] ">251,232</p>
+                                <p className="text-slate-300 ">251,232</p>
                             </div>
                         </div>
                     </div>
@@ -101,7 +101,7 @@ const Blog = () => {
                 </div>
                 <div className="w-full overflow-hidden">
                     <div className=" flex w-[10000%] h-[600px] flex items-center gap-x-[40px] mb-[30px]">
-                        <div className="w-[330px] bg-white h-auto rounded-2xl overflow-hidden py-[35px] px-[20px]">
+                        <div className="w-[330px] bg-white/[0.06] h-auto rounded-2xl overflow-hidden py-[35px] px-[20px]">
                             <div className="w-full h-[200px] rounded-2xl overflow-hidden">
                                 <img src={retangle3} alt="" className="w-full h-full object-cover" />
                             </div>
@@ -129,7 +129,7 @@ const Blog = () => {
                                 </div>
                             </div>
                         </div>
-                        <div className="w-[330px] bg-white h-auto rounded-2xl overflow-hidden py-[35px] px-[20px]">
+                        <div className="w-[330px] bg-white/[0.06] h-auto rounded-2xl overflow-hidden py-[35px] px-[20px]">
                             <div className="w-full h-[200px] rounded-2xl overflow-hidden">
                                 <img src={retangle4} alt="" className="w-full h-full object-cover" />
                             </div>
@@ -157,7 +157,7 @@ const Blog = () => {
                                 </div>
                             </div>
                         </div>
-                        <div className="w-[330px] bg-white h-auto rounded-2xl overflow-hidden py-[35px] px-[20px]">
+                        <div className="w-[330px] bg-white/[0.06] h-auto rounded-2xl overflow-hidden py-[35px] px-[20px]">
                             <div className="w-full h-[200px] rounded-2xl overflow-hidden">
                                 <img src={retangle} alt="" className="w-full h-full object-cover" />
                             </div>
@@ -185,7 +185,7 @@ const Blog = () => {
                                 </div>
                             </div>
                         </div>
-                        <div className="w-[330px] bg-white h-auto rounded-2xl overflow-hidden py-[35px] px-[20px]">
+                        <div className="w-[330px] bg-white/[0.06] h-auto rounded-2xl overflow-hidden py-[35px] px-[20px]">
                             <div className="w-full h-[200px] rounded-2xl overflow-hidden">
                                 <img src={retangle5} alt="" className="w-full h-full object-cover" />
                             </div>
@@ -213,7 +213,7 @@ const Blog = () => {
                                 </div>
                             </div>
                         </div>
-                        <div className="w-[330px] bg-white h-auto rounded-2xl overflow-hidden py-[35px] px-[20px]">
+                        <div className="w-[330px] bg-white/[0.06] h-auto rounded-2xl overflow-hidden py-[35px] px-[20px]">
                             <div className="w-full h-[200px] rounded-2xl overflow-hidden">
                                 <img src={retangle1} alt="" className="w-full h-full object-cover" />
                             </div>

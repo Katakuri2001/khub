@@ -89,17 +89,17 @@ export default function Login() {
       <button
         type="button"
         onClick={() => navigate('/')}
-        className="absolute top-6 left-6 z-20 flex items-center justify-center w-11 h-11 rounded-full bg-white border border-[#2F327D]/15 text-[#2F327D] shadow-md hover:border-[#00CBB8] hover:text-[#00CBB8] transition-colors"
+        className="absolute top-6 left-6 z-20 flex items-center justify-center w-11 h-11 rounded-full bg-white/[0.06] border border-white/15 text-white shadow-md hover:border-[#00CBB8] hover:text-[#00CBB8] transition-colors"
         aria-label="Back to home"
       >
         <IconArrowLeft className="w-6 h-6" />
       </button>
       <div className="w-full max-w-md mx-auto px-4 relative z-10 fade-in-up">
-        <div className="bg-white border border-[#2F327D]/10 rounded-3xl p-8 shadow-[var(--khub-shadow-lg)]">
+        <div className="bg-white/[0.06] border border-white/10 rounded-3xl p-8 shadow-[var(--khub-shadow-lg)]">
           <div className="text-center mb-8">
             <img src="/assets/Group%20111-DBo5oW6Z.png" alt="K-Hub" className="w-16 h-16 object-contain rounded-full mx-auto mb-4" />
-            <h1 className="text-[#2F327D] text-3xl font-bold mb-1 font-Lexend">Welcome Back</h1>
-            <p className="text-[#696984] text-base font-Poppins">Sign in to continue to K-Hub</p>
+            <h1 className="text-white text-3xl font-bold mb-1 font-Lexend">Welcome Back</h1>
+            <p className="text-slate-300 text-base font-Poppins">Sign in to continue to K-Hub</p>
           </div>
           <form onSubmit={handleSubmit} className="space-y-6" noValidate={false}>
             {error && (
@@ -108,7 +108,7 @@ export default function Login() {
               </div>
             )}
             <div>
-              <label htmlFor="email" className="block text-[#2F327D] font-medium mb-2 font-Poppins">
+              <label htmlFor="email" className="block text-white font-medium mb-2 font-Poppins">
                 Email
               </label>
               <input
@@ -122,7 +122,7 @@ export default function Login() {
               />
             </div>
             <div>
-              <label htmlFor="password" className="block text-[#2F327D] font-medium mb-2 font-Poppins">
+              <label htmlFor="password" className="block text-white font-medium mb-2 font-Poppins">
                 Password
               </label>
               <div className="relative">
@@ -160,12 +160,12 @@ export default function Login() {
               {submitting ? 'Signing in...' : 'Sign In'}
             </button>
             <div className="text-center pt-2">
-              <p className="text-[#696984] text-sm font-Poppins">
+              <p className="text-slate-300 text-sm font-Poppins">
                 Don&apos;t have an account?{' '}
                 <button
                   type="button"
                   onClick={() => navigate('/signup')}
-                  className="text-[#00CBB8] hover:text-[#2F327D] font-semibold transition-colors duration-200"
+                  className="text-[#00CBB8] hover:text-white font-semibold transition-colors duration-200"
                 >
                   Sign Up
                 </button>

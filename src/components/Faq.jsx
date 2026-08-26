@@ -1,43 +1,38 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { IconHelp, IconPlus, IconMinus } from './Icons';
+import { getSetting } from '../api/settingsApi';
+import { IconPlus } from './Icons';
 
 const DEFAULT_FAQS = [
   {
     id: 1,
     question: 'How do I enroll in a course?',
     answer:
-      "Simply browse our course catalog, select the course you're interested in, and click the 'Enroll Now' button. You'll be guided through the payment process and gain immediate access to the course materials.",
+      'Browse our course catalog, select the course you are interested in, and click Enroll. You will be guided through the payment process and gain access once your payment is verified.',
   },
   {
     id: 2,
     question: 'Can I access courses offline?',
     answer:
-      'Currently, our courses require an internet connection to stream video content. However, you can download course materials and notes for offline viewing. We\u2019re working on an offline mobile app feature.',
+      'Courses require an internet connection to stream video content. Downloadable lesson materials are available on selected courses.',
   },
   {
     id: 3,
     question: 'What payment methods do you accept?',
     answer:
-      'We accept all major credit cards, debit cards, PayPal, and various digital payment methods. All transactions are secured with industry-standard encryption.',
+      'We accept KBZPay, Wave Money, CB Pay and bank transfer. Every payment is manually verified by our team before access is granted.',
   },
   {
     id: 4,
-    question: 'Do you offer certificates?',
+    question: 'Do I get a certificate?',
     answer:
-      "Yes! Upon successful completion of a course, you'll receive a verified certificate that you can add to your LinkedIn profile, resume, or share with employers.",
+      'Yes — upon completing a course you receive a K-Hub completion certificate you can share with employers.',
   },
   {
     id: 5,
-    question: 'Can I get a refund?',
+    question: 'How long do I have access to a course?',
     answer:
-      "We offer a 30-day money-back guarantee for most courses. If you're not satisfied with your purchase, contact our support team within 30 days for a full refund.",
-  },
-  {
-    id: 6,
-    question: 'How long do I have access to courses?',
-    answer:
-      'Once you purchase a course, you get lifetime access! You can learn at your own pace and revisit the material anytime, anywhere.',
+      'Forever. One subscription gives you lifetime access to that course, including future updates from the teacher.',
   },
 ];
 
@@ -45,7 +40,7 @@ export function ContactSupportButton({ className = '' }) {
   return (
     <Link
       to="/support"
-      className={`btn-neon px-6 py-3 text-white font-semibold rounded-full hover:shadow-lg transform hover:scale-105 transition ${className}`}
+      className={`khub-pill-dark px-6 py-3 text-sm font-Poppins ${className}`}
     >
       Contact Support
     </Link>
@@ -56,7 +51,7 @@ export function ViewHelpButton({ className = '' }) {
   return (
     <Link
       to="/help"
-      className={`px-6 py-3 bg-transparent border border-[#49BBBD] text-[#49BBBD] rounded-full hover:bg-[#49BBBD] hover:text-white transition font-Poppins ${className}`}
+      className={`khub-pill-outline px-6 py-3 text-sm font-Poppins ${className}`}
     >
       View Help Center
     </Link>
@@ -64,73 +59,100 @@ export function ViewHelpButton({ className = '' }) {
 }
 
 export default function Faq() {
-  const [items, setItems] = useState([]);
+  const [items, setItems] = useState(DEFAULT_FAQS);
   const [loading, setLoading] = useState(true);
   const [openIdx, setOpenIdx] = useState(null);
 
   useEffect(() => {
-    setItems(DEFAULT_FAQS);
-    setLoading(false);
+    let alive = true;
+    (async () => {
+      try {
+        const data = await getSetting('faqs');
+        if (alive && Array.isArray(data) && data.length > 0) {
+          setItems(
+            data
+              .filter((f) => f && f.question && f.answer)
+              .map((f, i) => ({ id: f.id ?? i, question: f.question, answer: f.answer })),
+          );
+        }
+      } catch {
+        /* keep defaults */
+      } finally {
+        if (alive) setLoading(false);
+      }
+    })();
+    return () => {
+      alive = false;
+    };
   }, []);
 
   const toggle = (idx) => setOpenIdx((d) => (d === idx ? null : idx));
 
-  if (loading) {
-    return (
-      <section className="container mx-auto px-6 lg:px-12 mt-12">
-        <div className="text-center py-8">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#00CBB8] mx-auto" />
-          <p className="mt-4 text-[#696984]">Loading FAQs...</p>
-        </div>
-      </section>
-    );
-  }
-
   return (
-    <section className="container mx-auto px-6 lg:px-12 mt-12">
-      <div className="glass-morphism rounded-3xl p-8 shadow-2xl">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl lg:text-4xl font-bold gradient-text mb-4">
-            Frequently Asked Questions
-          </h2>
-          <p className="text-[#696984] text-lg font-Poppins">
-            Find answers to common questions about our courses and platform
-          </p>
+    <section className="container mx-auto px-4 sm:px-6 lg:px-12 mt-16 mb-8">
+      <div className="max-w-3xl mx-auto text-center mb-10 fade-in-up">
+        <span className="inline-block text-xs font-bold uppercase tracking-[0.25em] text-[#00CBB8] font-Poppins">FAQ</span>
+        <h2 className="mt-3 font-Lexend text-2xl sm:text-3xl lg:text-4xl font-bold text-white">
+          Frequently Asked <span className="gradient-text">Questions</span>
+        </h2>
+        <p className="mt-3 text-slate-400 font-Poppins">
+          Quick answers about courses, payments and access.
+        </p>
+      </div>
+
+      {loading ? (
+        <div className="max-w-3xl mx-auto space-y-3">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="h-14 rounded-2xl bg-white/[0.04] border border-white/10 animate-pulse" />
+          ))}
         </div>
-        <div className="max-w-4xl mx-auto">
-          <div className="space-y-4">
-            {items.map((faq, idx) => (
+      ) : (
+        <div className="max-w-3xl mx-auto space-y-3">
+          {items.map((faq, idx) => {
+            const open = openIdx === idx;
+            return (
               <div
                 key={faq.id}
-                className="glass-morphism rounded-xl overflow-hidden transition-all duration-300 hover-lift"
+                className={`rounded-2xl border transition-all duration-300 overflow-hidden ${
+                  open
+                    ? 'bg-[#00CBB8]/[0.07] border-[#00CBB8]/40 shadow-[0_0_30px_rgba(0,203,184,0.08)]'
+                    : 'bg-white/[0.03] border-white/10 hover:border-white/25'
+                }`}
               >
                 <button
                   onClick={() => toggle(idx)}
-                  className="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-[#f6f8fc] transition-colors"
+                  aria-expanded={open}
+                  className="w-full px-5 sm:px-6 py-4 flex items-center justify-between gap-4 text-left"
                 >
-                  <div className="flex items-center gap-3">
-                    <IconHelp className="text-[#00CBB8] text-base" />
-                    <h3 className="text-lg font-semibold text-[#2F327D] font-Poppins">{faq.question}</h3>
-                  </div>
-                  <div className="text-[#696984]">
-                    {openIdx === idx ? <IconMinus className="text-base" /> : <IconPlus className="text-base" />}
-                  </div>
+                  <span className={`font-Poppins font-semibold text-sm sm:text-base ${open ? 'text-[#00CBB8]' : 'text-white'}`}>
+                    {faq.question}
+                  </span>
+                  <span
+                    className={`shrink-0 w-7 h-7 rounded-full flex items-center justify-center transition-all duration-300 ${
+                      open ? 'bg-[#00CBB8] text-[#06202b] rotate-45' : 'bg-white/5 text-slate-300'
+                    }`}
+                  >
+                    <IconPlus className="text-sm" />
+                  </span>
                 </button>
-                <div className={`overflow-hidden transition-all duration-300 ${openIdx === idx ? 'max-h-96' : 'max-h-0'}`}>
-                  <div className="px-6 pb-4">
-                    <p className="text-[#696984] leading-relaxed pl-8 font-Poppins">{faq.answer}</p>
+                <div className={`grid transition-all duration-300 ${open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
+                  <div className="overflow-hidden">
+                    <p className="px-5 sm:px-6 pb-5 text-slate-300 text-sm leading-relaxed font-Poppins">
+                      {faq.answer}
+                    </p>
                   </div>
                 </div>
               </div>
-            ))}
-          </div>
-          <div className="text-center mt-12">
-            <p className="text-[#696984] mb-4 font-Poppins">Still have questions? We&apos;re here to help!</p>
-            <div className="flex justify-center gap-4">
-              <ContactSupportButton />
-              <ViewHelpButton />
-            </div>
-          </div>
+            );
+          })}
+        </div>
+      )}
+
+      <div className="text-center mt-10">
+        <p className="text-slate-400 mb-4 text-sm font-Poppins">Still have questions? We&apos;re here to help.</p>
+        <div className="flex justify-center gap-3 flex-wrap">
+          <ContactSupportButton />
+          <ViewHelpButton />
         </div>
       </div>
     </section>

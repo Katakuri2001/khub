@@ -132,7 +132,7 @@ export const CourseDetail = () => {
                     <div className="w-full h-auto flex justify-evenly mt-[50px]">
                         <div className="w-[700px] h-[500px] bg-[#9DCCFF]/30 rounded-2xl p-[30px] ">
                             <div className="flex justify-between">
-                                <div className="w-[180px] h-[150px] bg-white p-[20px] rounded-2xl">
+                                <div className="w-[180px] h-[150px] bg-white/[0.06] p-[20px] rounded-2xl">
                                     <h1 className="text-center text-gray-500 font-semibold text-[20px]">4 out of 5</h1>
                                     <div className="flex w-full mt-[20px] justify-center gap-x-[10px] items-center">
                                         <FaStar className="text-yellow-500" />
@@ -146,28 +146,28 @@ export const CourseDetail = () => {
                                 <div className="flex flex-col gap-y-[15px]">
                                     <div className="flex gap-x-[20px] items-center">
                                         <h1 className="text-black">5 Stars</h1>
-                                        <div className="w-[270px] h-[5px] bg-white rounded-2xl">
+                                        <div className="w-[270px] h-[5px] bg-white/[0.06] rounded-2xl">
                                             <div className="w-[60%] h-full bg-[#49BBBD]">
                                             </div>
                                         </div>
                                     </div>
                                     <div className="flex gap-x-[20px] items-center">
                                         <h1 className="text-black">4 Stars</h1>
-                                        <div className="w-[270px] h-[5px] bg-white rounded-2xl">
+                                        <div className="w-[270px] h-[5px] bg-white/[0.06] rounded-2xl">
                                             <div className="w-[60%] h-full bg-[#49BBBD]">
                                             </div>
                                         </div>
                                     </div>
                                     <div className="flex gap-x-[20px] items-center">
                                         <h1 className="text-black">2 Stars</h1>
-                                        <div className="w-[270px] h-[5px] bg-white rounded-2xl">
+                                        <div className="w-[270px] h-[5px] bg-white/[0.06] rounded-2xl">
                                             <div className="w-[60%] h-full bg-[#49BBBD]">
                                             </div>
                                         </div>
                                     </div>
                                     <div className="flex gap-x-[20px] items-center">
                                         <h1 className="text-black">1 Stars</h1>
-                                        <div className="w-[270px] h-[5px] bg-white rounded-2xl">
+                                        <div className="w-[270px] h-[5px] bg-white/[0.06] rounded-2xl">
                                             <div className="w-[60%] h-full bg-[#49BBBD]">
                                             </div>
                                         </div>
@@ -232,7 +232,7 @@ export const CourseDetail = () => {
                     </div>
                 </div>
                 <div className="w-[360px]">
-                    <div className="bg-white rounded-2xl p-5 shadow-lg">
+                    <div className="bg-white/[0.06] rounded-2xl p-5 shadow-lg">
                         <div className="h-[150px] w-full overflow-hidden rounded-md">
                             <img src={(courseDetail?.cover && String(courseDetail.cover).startsWith('/r2/')) ? courseDetail.cover : (courseDetail?.cover || group)} alt={courseDetail?.title || 'Course'} className="w-full h-full object-cover" />
                         </div>
@@ -270,7 +270,7 @@ export const CourseDetail = () => {
                                 const uploadId = c?.uploadId || c?.upload_id || c?.videoUploadId || c?.video_upload_id;
                                 const img = (c?.cover && String(c.cover).startsWith('/r2/')) ? `${c.cover}` : (c?.cover || s3);
                                 return (
-                                    <div key={c.id} className="w-[330px] bg-white h-auto rounded-2xl overflow-hidden py-[20px] px-[16px]">
+                                    <div key={c.id} className="w-[330px] bg-white/[0.06] h-auto rounded-2xl overflow-hidden py-[20px] px-[16px]">
                                         <div className="w-full h-[200px] rounded-2xl overflow-hidden">
                                             <img src={img} alt={c.title || 'course'} className="w-full h-full object-cover cursor-pointer" onClick={() => videoKey ? openPlayerWithKey(videoKey) : (uploadId ? openPlayerWithId(uploadId) : fetchCourseAndPlay(c.id))} />
                                         </div>

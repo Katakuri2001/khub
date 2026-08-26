@@ -31,7 +31,7 @@ export default function Membership() {
       <Navbar />
       <main className="flex-1 w-full max-w-[1200px] mx-auto py-8 sm:py-12">
         <div className="w-full h-auto">
-          <h1 className="text-[#2F327D] font-Lexend text-center font-semibold text-3xl sm:text-4xl mb-6 sm:mb-8">
+          <h1 className="text-white font-Lexend text-center font-semibold text-3xl sm:text-4xl mb-6 sm:mb-8">
             Affordable pricing
           </h1>
           {loading ? (
@@ -39,7 +39,7 @@ export default function Membership() {
               Loading exclusive plans...
             </div>
           ) : plans.length === 0 ? (
-            <div className="text-center text-[#696984]/90 font-Lexend py-20 text-lg">
+            <div className="text-center text-slate-400 font-Lexend py-20 text-lg">
               No membership plans are currently available. Please check back later.
             </div>
           ) : (
@@ -52,10 +52,10 @@ export default function Membership() {
                     className={`flex flex-col w-full max-w-[400px] ${highlighted ? 'md:scale-105 z-10' : ''} transition-transform`}
                   >
                     <div
-                      className={`flex flex-col flex-1 h-full bg-[#f6f8fc] backdrop-blur-md rounded-2xl px-5 sm:px-7 py-8 sm:py-10 shadow-2xl relative ${
+                      className={`flex flex-col flex-1 h-full bg-white/[0.05] backdrop-blur-md rounded-2xl px-5 sm:px-7 py-8 sm:py-10 shadow-2xl relative ${
                         highlighted
                           ? 'border-2 border-cyan-400/50 shadow-[0_0_30px_rgba(6,182,212,0.15)]'
-                          : 'border border-[#2F327D]/10'
+                          : 'border border-white/10'
                       }`}
                     >
                       {highlighted && (
@@ -66,7 +66,7 @@ export default function Membership() {
                       <p className="font-bold text-[#49BBBD] text-lg">{plan.name}</p>
                       <h1 className="mt-4 text-3xl sm:text-4xl lg:text-[45px] font-bold font-Lexend leading-none">
                         {plan.price}
-                        <span className="uppercase text-[16px] font-semibold text-[#696984]/90 ml-2">/ {plan.duration}</span>
+                        <span className="uppercase text-[16px] font-semibold text-slate-400 ml-2">/ {plan.duration}</span>
                       </h1>
                       <div className="mt-8 sm:mt-10 flex-1 flex flex-col gap-y-4 sm:gap-y-6">
                         {Array.isArray(plan.features) &&
@@ -76,7 +76,7 @@ export default function Membership() {
                                 <div className="p-[8px] bg-emerald-500/20 text-emerald-400 rounded-full mt-1 flex-shrink-0">
                                   <IconCheck className="text-[12px]" />
                                 </div>
-                                <h1 className="font-Lexend text-[#2F327D]/60 leading-snug text-[15px]">{feature}</h1>
+                                <h1 className="font-Lexend text-white/60 leading-snug text-[15px]">{feature}</h1>
                               </div>
                             ) : null,
                           )}
@@ -85,10 +85,10 @@ export default function Membership() {
                         className={`mt-8 sm:mt-12 w-full py-4 rounded-[15px] flex justify-center items-center cursor-pointer transition-all ${
                           highlighted
                             ? 'bg-gradient-to-r from-[#23BDEE] to-[#49BBBD] md:hover:scale-105 shadow-[0_10px_20px_rgba(73,187,189,0.3)]'
-                            : 'bg-[#eef1f7] hover:bg-white/20'
+                            : 'bg-white/10 hover:bg-white/20'
                         }`}
                       >
-                        <h1 className="font-semibold font-Lexend text-[#2F327D]">
+                        <h1 className="font-semibold font-Lexend text-white">
                           {highlighted ? 'Subscribe Now' : 'Choose Plan'}
                         </h1>
                       </div>

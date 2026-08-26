@@ -180,25 +180,25 @@ export default function CourseDetail() {
       <div className="container mx-auto px-4 py-12">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-8">
-            <div className="bg-white border border-[#2F327D]/10 shadow-[var(--khub-shadow-sm)] rounded-2xl p-4 sm:p-6 lg:p-8">
-              <h2 className="text-2xl sm:text-3xl font-bold mb-6 font-Lexend"><span className="text-[#2F327D]">Course </span><span className="text-[#00CBB8]">Overview</span></h2>
+            <div className="bg-white/[0.06] border border-white/10 shadow-[var(--khub-shadow-sm)] rounded-2xl p-4 sm:p-6 lg:p-8">
+              <h2 className="text-2xl sm:text-3xl font-bold mb-6 font-Lexend"><span className="text-white">Course </span><span className="text-[#00CBB8]">Overview</span></h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-                <div className="bg-[#f6f8fc] rounded-xl p-6 border border-[#2F327D]/10">
+                <div className="bg-white/[0.05] rounded-xl p-6 border border-white/10">
                   <div className="flex items-center space-x-3 mb-4">
                     <IconAward className="text-2xl text-[#00CBB8]" />
-                    <h3 className="text-xl font-semibold text-[#2F327D]">Certificate</h3>
+                    <h3 className="text-xl font-semibold text-white">Certificate</h3>
                   </div>
-                  <p className="text-[#696984]">Receive a certificate upon completion</p>
+                  <p className="text-slate-300">Receive a certificate upon completion</p>
                 </div>
-                <div className="bg-[#f6f8fc] rounded-xl p-6 border border-[#2F327D]/10">
+                <div className="bg-white/[0.05] rounded-xl p-6 border border-white/10">
                   <div className="flex items-center space-x-3 mb-4">
                     <IconInfinity className="text-2xl text-[#00CBB8]" />
-                    <h3 className="text-xl font-semibold text-[#2F327D]">Lifetime Access</h3>
+                    <h3 className="text-xl font-semibold text-white">Lifetime Access</h3>
                   </div>
-                  <p className="text-[#696984]">Access course content forever</p>
+                  <p className="text-slate-300">Access course content forever</p>
                 </div>
               </div>
-              <div className="text-[#696984] leading-relaxed font-Poppins">
+              <div className="text-slate-300 leading-relaxed font-Poppins">
                 <p>
                   {course?.description ||
                     'Detailed course description will be available here. This comprehensive course covers all essential topics and provides hands-on experience.'}
@@ -207,13 +207,13 @@ export default function CourseDetail() {
             </div>
 
             {videos && videos.length > 0 && (
-              <div className="bg-white border border-[#2F327D]/10 shadow-[var(--khub-shadow-sm)] rounded-2xl p-4 sm:p-6 lg:p-8">
-                <h3 className="text-2xl font-bold mb-6"><span className="text-[#2F327D]">Course </span><span className="text-[#00CBB8]">Content</span></h3>
+              <div className="bg-white/[0.06] border border-white/10 shadow-[var(--khub-shadow-sm)] rounded-2xl p-4 sm:p-6 lg:p-8">
+                <h3 className="text-2xl font-bold mb-6"><span className="text-white">Course </span><span className="text-[#00CBB8]">Content</span></h3>
                 <div className="space-y-4">
                   {videos.map((video, index) => (
                     <div
                       key={index}
-                      className="bg-[#f6f8fc] rounded-xl p-4 border border-[#2F327D]/10 hover:border-[#00CBB8]/50 transition-all duration-300 cursor-pointer"
+                      className="bg-white/[0.05] rounded-xl p-4 border border-white/10 hover:border-[#00CBB8]/50 transition-all duration-300 cursor-pointer"
                       onClick={() => playUrl(video.videoUrl || video.video_url || video.url)}
                     >
                       <div className="flex items-center justify-between">
@@ -222,8 +222,8 @@ export default function CourseDetail() {
                             <IconPlay className="text-[#00CBB8]" />
                           </div>
                           <div>
-                            <h4 className="font-semibold text-[#2F327D]">{video.title || `Video ${index + 1}`}</h4>
-                            <p className="text-[#696984] text-sm">Click to play</p>
+                            <h4 className="font-semibold text-white">{video.title || `Video ${index + 1}`}</h4>
+                            <p className="text-slate-300 text-sm">Click to play</p>
                           </div>
                         </div>
                         <div className="text-[#00CBB8]">
@@ -236,10 +236,10 @@ export default function CourseDetail() {
               </div>
             )}
 
-            <div className="bg-white border border-[#2F327D]/10 shadow-[var(--khub-shadow-sm)] rounded-2xl p-4 sm:p-6 lg:p-8">
+            <div className="bg-white/[0.06] border border-white/10 shadow-[var(--khub-shadow-sm)] rounded-2xl p-4 sm:p-6 lg:p-8">
               <div className="flex flex-wrap gap-3 justify-between items-center mb-6">
-                <h3 className="text-2xl font-bold"><span className="text-[#2F327D]">Recommended </span><span className="text-[#00CBB8]">Courses</span></h3>
-                <button onClick={() => navigate('/Course')} className="text-[#00CBB8] hover:text-[#2F327D] transition-colors font-medium">See All</button>
+                <h3 className="text-2xl font-bold"><span className="text-white">Recommended </span><span className="text-[#00CBB8]">Courses</span></h3>
+                <button onClick={() => navigate('/Course')} className="text-[#00CBB8] hover:text-white transition-colors font-medium">See All</button>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {courses && courses.length > 0 ? (
@@ -248,12 +248,12 @@ export default function CourseDetail() {
                     .map((rec) => (
                       <div
                         key={rec.id}
-                        className="bg-white rounded-xl overflow-hidden border border-[#2F327D]/10 shadow-[var(--khub-shadow-sm)] hover:border-[#00CBB8]/50 transition-all duration-300"
+                        className="bg-white/[0.06] rounded-xl overflow-hidden border border-white/10 shadow-[var(--khub-shadow-sm)] hover:border-[#00CBB8]/50 transition-all duration-300"
                       >
                         <div className="h-40 bg-gradient-to-br from-[#5B72EE] to-[#29B9E7]" />
                         <div className="p-4">
-                          <h4 className="font-semibold mb-2 text-[#2F327D]">{rec.title || 'Course Title'}</h4>
-                          <p className="text-[#696984] text-sm mb-3 line-clamp-2">
+                          <h4 className="font-semibold mb-2 text-white">{rec.title || 'Course Title'}</h4>
+                          <p className="text-slate-300 text-sm mb-3 line-clamp-2">
                             {rec.description || 'Course description'}
                           </p>
                           <div className="flex items-center justify-between">
@@ -269,14 +269,14 @@ export default function CourseDetail() {
                       </div>
                     ))
                 ) : (
-                  <div className="col-span-2 text-center text-[#696984]">No recommended courses available</div>
+                  <div className="col-span-2 text-center text-slate-300">No recommended courses available</div>
                 )}
               </div>
             </div>
           </div>
 
           <div className="space-y-6">
-            <div className="bg-white border border-[#2F327D]/10 shadow-[var(--khub-shadow-md)] rounded-2xl p-4 sm:p-6 lg:sticky lg:top-24">
+            <div className="bg-white/[0.06] border border-white/10 shadow-[var(--khub-shadow-md)] rounded-2xl p-4 sm:p-6 lg:sticky lg:top-24">
               <div className="aspect-video bg-gradient-to-br from-[#5B72EE] to-[#29B9E7] rounded-xl mb-6 overflow-hidden">
                 {course?.cover || course?.thumbnail ? (
                   <img src={course.cover || course.thumbnail} alt={course.title} className="w-full h-full object-cover" />
@@ -288,10 +288,10 @@ export default function CourseDetail() {
               </div>
               <div className="space-y-4">
                 <div>
-                  <h3 className="text-2xl font-bold text-[#2F327D]">${course?.price || '0'}</h3>
+                  <h3 className="text-2xl font-bold text-white">${course?.price || '0'}</h3>
                   {course?.original_price && course.original_price > course.price && (
                     <div className="flex items-center space-x-2">
-                      <span className="text-[#696984] line-through">${course.original_price}</span>
+                      <span className="text-slate-300 line-through">${course.original_price}</span>
                       <span className="bg-red-50 text-red-600 px-2 py-1 rounded-lg text-sm font-semibold">
                         {discount()}% OFF
                       </span>
@@ -301,15 +301,15 @@ export default function CourseDetail() {
                 <div className="space-y-3">
                   <div className="flex items-center space-x-3">
                     <IconCheck className="text-emerald-500" />
-                    <span className="text-[#696984]">Full lifetime access</span>
+                    <span className="text-slate-300">Full lifetime access</span>
                   </div>
                   <div className="flex items-center space-x-3">
                     <IconCheck className="text-emerald-500" />
-                    <span className="text-[#696984]">Certificate of completion</span>
+                    <span className="text-slate-300">Certificate of completion</span>
                   </div>
                   <div className="flex items-center space-x-3">
                     <IconCheck className="text-emerald-500" />
-                    <span className="text-[#696984]">{course?.parts || 1} Modules</span>
+                    <span className="text-slate-300">{course?.parts || 1} Modules</span>
                   </div>
                 </div>
                 <button
@@ -341,7 +341,7 @@ export default function CourseDetail() {
                     </>
                   )}
                 </button>
-                <p className="text-center text-[#696984] text-sm">30-day money-back guarantee</p>
+                <p className="text-center text-slate-300 text-sm">30-day money-back guarantee</p>
               </div>
             </div>
           </div>

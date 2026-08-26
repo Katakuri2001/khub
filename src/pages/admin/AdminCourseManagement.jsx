@@ -29,7 +29,7 @@ function CourseRow({ course, onEdit, onDelete }) {
             {course.price ? `$ ${course.price}` : 'Free'}
           </div>
         </div>
-        <p className="mt-2 text-sm text-[#696984]/90">
+        <p className="mt-2 text-sm text-slate-400">
           {course.description && course.description.length > 120
             ? course.description.slice(0, 120) + '...'
             : course.description || ''}
@@ -44,10 +44,10 @@ function CourseRow({ course, onEdit, onDelete }) {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <button onClick={onEdit} className="px-3 py-1 bg-[#49BBBD] text-white hover:bg-[#2F327D] transition-colors rounded">
+            <button onClick={onEdit} className="px-3 py-1 bg-[#49BBBD]/20 text-[#49BBBD] border border-[#49BBBD]/40 hover:bg-[#49BBBD] hover:text-white transition-colors rounded">
               Edit
             </button>
-            <button onClick={onDelete} className="px-3 py-1 bg-white border border-[#2F327D]/15 text-[#2F327D] hover:border-red-400 rounded">
+            <button onClick={onDelete} className="px-3 py-1 bg-white/[0.06] border border-white/15 text-white hover:border-red-400 rounded">
               Delete
             </button>
           </div>
@@ -59,7 +59,7 @@ function CourseRow({ course, onEdit, onDelete }) {
 
 function CourseList({ courses = [], onEdit, onDelete }) {
   if (!courses || courses.length === 0) {
-    return <div className="text-[#2F327D]/60">No courses yet.</div>;
+    return <div className="text-white/60">No courses yet.</div>;
   }
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -322,7 +322,7 @@ function CourseForm({ onCreate, editing, onUpdate, onCancel }) {
             value={form.title}
             onChange={handleChange}
             required
-            className="w-full px-3 py-2 bg-transparent border border-[#2F327D]/10 rounded-md focus:outline-none focus:ring-2 focus:ring-cyan-400 text-[#2F327D] placeholder-white/50"
+            className="w-full px-3 py-2 bg-transparent border border-white/10 rounded-md focus:outline-none focus:ring-2 focus:ring-cyan-400 text-white placeholder-white/50"
             placeholder="Enter course title"
           />
         </div>
@@ -334,7 +334,7 @@ function CourseForm({ onCreate, editing, onUpdate, onCancel }) {
             onChange={handleChange}
             required
             rows={4}
-            className="w-full px-3 py-2 bg-transparent border border-[#2F327D]/10 rounded-md focus:outline-none focus:ring-2 focus:ring-cyan-400 text-[#2F327D] placeholder-white/50"
+            className="w-full px-3 py-2 bg-transparent border border-white/10 rounded-md focus:outline-none focus:ring-2 focus:ring-cyan-400 text-white placeholder-white/50"
             placeholder="Describe your course"
           />
         </div>
@@ -399,7 +399,7 @@ function CourseForm({ onCreate, editing, onUpdate, onCancel }) {
               required
               step="0.01"
               min="0"
-              className="w-full px-3 py-2 bg-transparent border border-[#2F327D]/10 rounded-md focus:outline-none focus:ring-2 focus:ring-cyan-400 text-[#2F327D] placeholder-white/50"
+              className="w-full px-3 py-2 bg-transparent border border-white/10 rounded-md focus:outline-none focus:ring-2 focus:ring-cyan-400 text-white placeholder-white/50"
               placeholder="49.99"
             />
           </div>
@@ -414,7 +414,7 @@ function CourseForm({ onCreate, editing, onUpdate, onCancel }) {
               onChange={handleChange}
               step="0.01"
               min="0"
-              className="w-full px-3 py-2 bg-transparent border border-[#2F327D]/10 rounded-md focus:outline-none focus:ring-2 focus:ring-cyan-400 text-[#2F327D] placeholder-white/50"
+              className="w-full px-3 py-2 bg-transparent border border-white/10 rounded-md focus:outline-none focus:ring-2 focus:ring-cyan-400 text-white placeholder-white/50"
               placeholder="29.99"
             />
           </div>
@@ -430,7 +430,7 @@ function CourseForm({ onCreate, editing, onUpdate, onCancel }) {
               value={form.durationHours}
               onChange={handleChange}
               min="1"
-              className="w-full px-3 py-2 bg-transparent border border-[#2F327D]/10 rounded-md focus:outline-none focus:ring-2 focus:ring-cyan-400 text-[#2F327D] placeholder-white/50"
+              className="w-full px-3 py-2 bg-transparent border border-white/10 rounded-md focus:outline-none focus:ring-2 focus:ring-cyan-400 text-white placeholder-white/50"
               placeholder="10"
             />
           </div>
@@ -484,21 +484,21 @@ function CourseForm({ onCreate, editing, onUpdate, onCancel }) {
           </button>
         </div>
         {modules.length === 0 && (
-          <div className="text-center py-6 border border-dashed border-[#2F327D]/10 rounded-xl">
+          <div className="text-center py-6 border border-dashed border-white/10 rounded-xl">
             <p className="text-gray-500 text-sm">
               No modules yet. Click &quot;Add Module&quot; to start building your course content.
             </p>
           </div>
         )}
         {modules.map((mod, moduleIndex) => (
-          <div key={moduleIndex} className="border border-[#2F327D]/10 rounded-xl p-4 mb-4 space-y-4 bg-white/3">
+          <div key={moduleIndex} className="border border-white/10 rounded-xl p-4 mb-4 space-y-4 bg-white/3">
             <div className="flex justify-between items-start gap-3">
               <input
                 type="text"
                 placeholder="Module Title"
                 value={mod.title}
                 onChange={(event) => updateModule(moduleIndex, 'title', event.target.value)}
-                className="flex-1 px-3 py-2 bg-transparent border border-[#2F327D]/10 rounded-md focus:outline-none focus:ring-2 focus:ring-cyan-400 text-[#2F327D] placeholder-white/40"
+                className="flex-1 px-3 py-2 bg-transparent border border-white/10 rounded-md focus:outline-none focus:ring-2 focus:ring-cyan-400 text-white placeholder-white/40"
               />
               <div className="flex items-center gap-3 shrink-0">
                 <label className="flex items-center gap-1 cursor-pointer">
@@ -513,7 +513,7 @@ function CourseForm({ onCreate, editing, onUpdate, onCancel }) {
                 <button
                   type="button"
                   onClick={() => removeModule(moduleIndex)}
-                  className="px-3 py-1 bg-red-600/80 text-[#2F327D] rounded-md hover:bg-red-500 text-sm transition"
+                  className="px-3 py-1 bg-red-600/80 text-white rounded-md hover:bg-red-500 text-sm transition"
                 >
                   Remove
                 </button>
@@ -524,15 +524,15 @@ function CourseForm({ onCreate, editing, onUpdate, onCancel }) {
               value={mod.description}
               onChange={(event) => updateModule(moduleIndex, 'description', event.target.value)}
               rows={2}
-              className="w-full px-3 py-2 bg-transparent border border-[#2F327D]/10 rounded-md focus:outline-none focus:ring-2 focus:ring-cyan-400 text-[#2F327D] placeholder-white/40"
+              className="w-full px-3 py-2 bg-transparent border border-white/10 rounded-md focus:outline-none focus:ring-2 focus:ring-cyan-400 text-white placeholder-white/40"
             />
             <div className="mt-3">
               <div className="flex justify-between items-center mb-2">
-                <h4 className="text-sm font-medium text-[#696984]">Video Lessons</h4>
+                <h4 className="text-sm font-medium text-slate-300">Video Lessons</h4>
                 <button
                   type="button"
                   onClick={() => addVideo(moduleIndex)}
-                  className="px-3 py-1 bg-emerald-600/80 text-[#2F327D] rounded-md hover:bg-emerald-500 text-sm transition"
+                  className="px-3 py-1 bg-emerald-600/80 text-white rounded-md hover:bg-emerald-500 text-sm transition"
                 >
                   + Add Video
                 </button>
@@ -540,7 +540,7 @@ function CourseForm({ onCreate, editing, onUpdate, onCancel }) {
               {(mod.videos || []).map((video, videoIndex) => (
                 <div
                   key={videoIndex}
-                  className="border border-[#2F327D]/10 rounded-lg p-3 mb-2 space-y-2 bg-white/2"
+                  className="border border-white/10 rounded-lg p-3 mb-2 space-y-2 bg-white/2"
                 >
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <input
@@ -550,7 +550,7 @@ function CourseForm({ onCreate, editing, onUpdate, onCancel }) {
                       onChange={(event) =>
                         updateVideo(moduleIndex, videoIndex, 'title', event.target.value)
                       }
-                      className="px-3 py-2 bg-transparent border border-[#2F327D]/10 rounded-md focus:outline-none focus:ring-2 focus:ring-cyan-400 text-[#2F327D] placeholder-white/40"
+                      className="px-3 py-2 bg-transparent border border-white/10 rounded-md focus:outline-none focus:ring-2 focus:ring-cyan-400 text-white placeholder-white/40"
                     />
                     <input
                       type="file"
@@ -558,7 +558,7 @@ function CourseForm({ onCreate, editing, onUpdate, onCancel }) {
                         updateVideo(moduleIndex, videoIndex, 'videoFile', event.target.files[0])
                       }
                       accept="video/*"
-                      className="px-3 py-2 bg-transparent border border-[#2F327D]/10 rounded-md text-[#2F327D]/60 text-sm file:bg-[#eef1f7] file:text-[#2F327D] file:border-0 file:rounded file:px-3 file:py-1 file:mr-3 file:cursor-pointer"
+                      className="px-3 py-2 bg-transparent border border-white/10 rounded-md text-white/60 text-sm file:bg-white/10 file:text-white file:border-0 file:rounded file:px-3 file:py-1 file:mr-3 file:cursor-pointer"
                     />
                   </div>
                   {video.videoUrl && (
@@ -579,12 +579,12 @@ function CourseForm({ onCreate, editing, onUpdate, onCancel }) {
           </div>
         ))}
       </div>
-      <div className="flex justify-end gap-3 pt-4 border-t border-[#2F327D]/10">
+      <div className="flex justify-end gap-3 pt-4 border-t border-white/10">
         {onCancel && (
           <button
             type="button"
             onClick={onCancel}
-            className="px-5 py-2.5 border border-[#2F327D]/10 text-[#696984] rounded-lg hover:bg-[#f6f8fc] transition text-sm"
+            className="px-5 py-2.5 border border-white/10 text-slate-300 rounded-lg hover:bg-white/5 transition text-sm"
           >
             Cancel
           </button>
@@ -610,8 +610,8 @@ function CourseForm({ onCreate, editing, onUpdate, onCancel }) {
   return (
     <div className="min-h-screen bg-gray-50 py-8">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-gradient-to-br from-[#090712]/60 via-[#071025]/40 to-[#0b0712]/70 shadow-2xl rounded-2xl overflow-hidden backdrop-blur-md border border-[#2F327D]/10">
-          <div className="px-6 py-6 bg-gradient-to-r from-[#0ea5a3]/20 via-[#7c3aed]/20 to-[#00CBB8]/10 border-b border-[#2F327D]/10">
+        <div className="bg-gradient-to-br from-[#090712]/60 via-[#071025]/40 to-[#0b0712]/70 shadow-2xl rounded-2xl overflow-hidden backdrop-blur-md border border-white/10">
+          <div className="px-6 py-6 bg-gradient-to-r from-[#0ea5a3]/20 via-[#7c3aed]/20 to-[#00CBB8]/10 border-b border-white/10">
             <h1 className="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-[#7ef2d6] via-[#d6a5ff] to-[#8fd8ff]">
               Create New Course
             </h1>
@@ -718,57 +718,57 @@ function AdminCourseManagement() {
   };
 
   return (
-    <div className="min-h-screen w-full text-[#2F327D] bg-gradient-to-br from-[#030417] via-[#061032] to-[#081225]">
+    <div className="min-h-screen w-full text-white bg-gradient-to-br from-[#030417] via-[#061032] to-[#081225]">
       <div className="relative overflow-hidden">
         <div className="absolute inset-0 opacity-20 blur-3xl pointer-events-none bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[#00e6d0] via-transparent to-[#6b6bff]" />
         <div className="container mx-auto px-6 lg:px-12 pt-24 pb-12">
           <div className="text-center mb-12">
             <div className="flex justify-center mb-4">
               <div className="p-4 rounded-full bg-gradient-to-br from-[#5B72EE] to-[#00CBB8]">
-                <IconBook className="text-[#2F327D] text-3xl" />
+                <IconBook className="text-white text-3xl" />
               </div>
             </div>
             <h1 className="font-Lexend text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-[#7ef2d6] via-[#d6a5ff] to-[#8fd8ff] mb-4">
               Course Management
             </h1>
-            <p className="text-lg text-[#696984] max-w-2xl mx-auto">
+            <p className="text-lg text-slate-300 max-w-2xl mx-auto">
               Manage your courses, create new content, and seed demo data for your knowledge hub
               platform.
             </p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-            <div className="p-6 rounded-xl bg-[#f6f8fc] border border-[#2F327D]/10 backdrop-blur-sm">
+            <div className="p-6 rounded-xl bg-white/[0.05] border border-white/10 backdrop-blur-sm">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-2xl font-bold text-[#2F327D]">{courses.length}</h3>
-                  <p className="text-sm text-[#696984]/90">Total Courses</p>
+                  <h3 className="text-2xl font-bold text-white">{courses.length}</h3>
+                  <p className="text-sm text-slate-400">Total Courses</p>
                 </div>
                 <div className="p-3 rounded-full bg-gradient-to-br from-[#5B72EE] to-[#00CBB8]">
-                  <IconBook className="text-[#2F327D] text-xl" />
+                  <IconBook className="text-white text-xl" />
                 </div>
               </div>
             </div>
-            <div className="p-6 rounded-xl bg-[#f6f8fc] border border-[#2F327D]/10 backdrop-blur-sm">
+            <div className="p-6 rounded-xl bg-white/[0.05] border border-white/10 backdrop-blur-sm">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-2xl font-bold text-[#2F327D]">
+                  <h3 className="text-2xl font-bold text-white">
                     {courses.filter((course) => course.is_featured).length}
                   </h3>
-                  <p className="text-sm text-[#696984]/90">Featured Courses</p>
+                  <p className="text-sm text-slate-400">Featured Courses</p>
                 </div>
                 <div className="p-3 rounded-full bg-gradient-to-br from-[#00CBB8] to-[#29B9E7]">
-                  <IconDatabase className="text-[#2F327D] text-xl" />
+                  <IconDatabase className="text-white text-xl" />
                 </div>
               </div>
             </div>
-            <div className="p-6 rounded-xl bg-[#f6f8fc] border border-[#2F327D]/10 backdrop-blur-sm">
+            <div className="p-6 rounded-xl bg-white/[0.05] border border-white/10 backdrop-blur-sm">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-2xl font-bold text-[#2F327D]">{loading ? '...' : 'Active'}</h3>
-                  <p className="text-sm text-[#696984]/90">System Status</p>
+                  <h3 className="text-2xl font-bold text-white">{loading ? '...' : 'Active'}</h3>
+                  <p className="text-sm text-slate-400">System Status</p>
                 </div>
                 <div className="p-3 rounded-full bg-gradient-to-br from-[#29B9E7] to-[#5B72EE]">
-                  <IconPlus className="text-[#2F327D] text-xl" />
+                  <IconPlus className="text-white text-xl" />
                 </div>
               </div>
             </div>
@@ -784,7 +784,7 @@ function AdminCourseManagement() {
             <button
               onClick={handleSeed}
               disabled={loading}
-              className="inline-flex items-center gap-3 px-6 py-3 rounded-full border border-gray-700 text-[#475069] hover:bg-[#f6f8fc] transition disabled:opacity-50"
+              className="inline-flex items-center gap-3 px-6 py-3 rounded-full border border-gray-700 text-[#475069] hover:bg-white/5 transition disabled:opacity-50"
             >
               <IconDatabase />
               {loading ? 'Processing...' : 'Seed Demo Data'}
@@ -792,13 +792,13 @@ function AdminCourseManagement() {
           </div>
           {showForm && (
             <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-              <div className="w-full max-w-4xl max-h-[90vh] overflow-y-auto bg-gradient-to-br from-[#030417] via-[#061032] to-[#081225] rounded-2xl border border-[#2F327D]/10 shadow-2xl">
+              <div className="w-full max-w-4xl max-h-[90vh] overflow-y-auto bg-gradient-to-br from-[#030417] via-[#061032] to-[#081225] rounded-2xl border border-white/10 shadow-2xl">
                 <div className="p-6">
                   <div className="flex justify-between items-center mb-6">
-                    <h2 className="text-2xl font-bold text-[#2F327D]">
+                    <h2 className="text-2xl font-bold text-white">
                       {editing ? 'Edit Course' : 'Create New Course'}
                     </h2>
-                    <button onClick={handleCancel} className="text-[#696984]/90 hover:text-[#2F327D] transition">
+                    <button onClick={handleCancel} className="text-slate-400 hover:text-white transition">
                       ✕
                     </button>
                   </div>
@@ -813,16 +813,16 @@ function AdminCourseManagement() {
             </div>
           )}
           <div className="rounded-2xl overflow-hidden bg-white/3 p-6 backdrop-blur-sm">
-            <h2 className="text-xl font-semibold text-[#2F327D] mb-6">All Courses</h2>
+            <h2 className="text-xl font-semibold text-white mb-6">All Courses</h2>
             {loading ? (
               <div className="text-center py-12">
                 <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-white" />
-                <p className="mt-4 text-[#696984]/90">Loading courses...</p>
+                <p className="mt-4 text-slate-400">Loading courses...</p>
               </div>
             ) : courses.length === 0 ? (
               <div className="text-center py-12">
                 <IconBook className="text-4xl text-gray-500 mx-auto mb-4" />
-                <p className="text-[#696984]/90 mb-4">No courses found. Create your first course!</p>
+                <p className="text-slate-400 mb-4">No courses found. Create your first course!</p>
                 <button
                   onClick={() => setShowForm(true)}
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-[#00F0D0] to-[#5B72EE] text-black font-semibold"

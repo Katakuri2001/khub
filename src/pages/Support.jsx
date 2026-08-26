@@ -25,14 +25,14 @@ export default function Support() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#0f172a] via-[#071033] to-[#061426] py-16">
       <div className="max-w-4xl mx-auto px-6 lg:px-12">
-        <div className="bg-[#f6f8fc] backdrop-blur-md border border-[#2F327D]/10 rounded-2xl p-10 shadow-lg">
-          <h1 className="text-4xl font-extrabold text-[#2F327D] mb-3">Contact Support</h1>
-          <p className="text-[#696984] mb-6">
+        <div className="bg-white/[0.05] backdrop-blur-md border border-white/10 rounded-2xl p-10 shadow-lg">
+          <h1 className="text-4xl font-extrabold text-white mb-3">Contact Support</h1>
+          <p className="text-slate-300 mb-6">
             Fill the form below and our support team will get back to you shortly.
           </p>
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label className="block text-sm text-[#2F327D] mb-2 font-Poppins">Name</label>
+              <label className="block text-sm text-white mb-2 font-Poppins">Name</label>
               <input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -41,7 +41,7 @@ export default function Support() {
               />
             </div>
             <div>
-              <label className="block text-sm text-[#2F327D] mb-2 font-Poppins">Email</label>
+              <label className="block text-sm text-white mb-2 font-Poppins">Email</label>
               <input
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -50,7 +50,7 @@ export default function Support() {
               />
             </div>
             <div>
-              <label className="block text-sm text-[#2F327D] mb-2 font-Poppins">Message</label>
+              <label className="block text-sm text-white mb-2 font-Poppins">Message</label>
               <textarea
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
@@ -66,7 +66,7 @@ export default function Support() {
               >
                 Send
               </button>
-              {status === 'sending' && <span className="text-[#696984]">Sending...</span>}
+              {status === 'sending' && <span className="text-slate-300">Sending...</span>}
               {status === 'error' && <span className="text-red-400">Failed to send. Try again later.</span>}
               {status === 'sent' && <span className="text-green-400">Message sent — thank you!</span>}
             </div>

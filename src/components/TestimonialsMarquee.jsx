@@ -52,23 +52,23 @@ export default function TestimonialsMarquee() {
   return (
     <section className="container mx-auto px-6 lg:px-12 mt-16 mb-8">
       <div className="text-center mb-10 fade-in-up">
-        <h2 className="font-Poppins text-[26px] lg:text-[32px] font-bold"><span className="text-[#2F327D]">Loved by </span><span className="text-[#00CBB8]">Students</span></h2>
-        <p className="text-[#696984] mt-3 text-lg font-Poppins">Real 5-star experiences from our learning community</p>
+        <h2 className="font-Poppins text-[26px] lg:text-[32px] font-bold"><span className="text-white">Loved by </span><span className="text-[#00CBB8]">Students</span></h2>
+        <p className="text-slate-300 mt-3 text-lg font-Poppins">Real 5-star experiences from our learning community</p>
       </div>
       <div className="marquee-container py-4">
         <div className="marquee-track">
           {doubled.map((t, i) => (
             <div
               key={`${t.id}-${i}`}
-              className="w-[320px] flex-shrink-0 bg-white rounded-2xl p-6 border border-[#2F327D]/10 shadow-[var(--khub-shadow-sm)] hover:border-[#00CBB8]/50 transition-colors"
+              className="w-[320px] flex-shrink-0 bg-white/[0.06] rounded-2xl p-6 border border-white/10 shadow-[var(--khub-shadow-sm)] hover:border-[#00CBB8]/50 transition-colors"
             >
               <Stars count={Number(t.rating) || 5} />
-              <p className="text-[#696984] mt-3 text-sm leading-relaxed line-clamp-3 font-Poppins">“{t.comment}”</p>
+              <p className="text-slate-300 mt-3 text-sm leading-relaxed line-clamp-3 font-Poppins">“{t.comment}”</p>
               <div className="mt-4 flex items-center gap-3">
                 <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#5B72EE] to-[#29B9E7] flex items-center justify-center text-white font-bold text-sm">
                   {String(t.username || 'S').charAt(0).toUpperCase()}
                 </div>
-                <span className="text-[#2F327D] text-sm font-medium">{t.username}</span>
+                <span className="text-white text-sm font-medium">{t.username}</span>
               </div>
             </div>
           ))}

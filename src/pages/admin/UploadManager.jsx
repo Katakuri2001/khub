@@ -67,7 +67,7 @@ export default function UploadManager() {
                 )}
               </div>
               <div className="flex-1">
-                <div className="font-medium text-[#2F327D]">
+                <div className="font-medium text-white">
                   {upload.originalName || upload.filename}
                 </div>
                 <div className="small muted">
@@ -77,7 +77,7 @@ export default function UploadManager() {
               <div className="flex flex-col gap-2">
                 <button
                   onClick={() => handleDelete(upload.filename)}
-                  className="px-2 py-1 bg-red-600 rounded text-[#2F327D] text-sm"
+                  className="px-2 py-1 bg-red-600 rounded text-white text-sm"
                 >
                   Delete
                 </button>

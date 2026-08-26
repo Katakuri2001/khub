@@ -48,7 +48,7 @@ function NotificationItem({ notification, onView, onMarkHandled }) {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span
-            className={`px-3 py-1 rounded-full text-sm border ${isTeacherApp ? 'bg-cyan-500/20 text-[#00CBB8] border-cyan-500/30' : 'bg-gray-500/20 text-[#696984]/90 border-gray-500/30'}`}
+            className={`px-3 py-1 rounded-full text-sm border ${isTeacherApp ? 'bg-cyan-500/20 text-[#00CBB8] border-cyan-500/30' : 'bg-gray-500/20 text-slate-400 border-gray-500/30'}`}
           >
             {notification.type}
           </span>
@@ -83,12 +83,12 @@ function NotificationItem({ notification, onView, onMarkHandled }) {
           )}
         </div>
       </div>
-      <div className="text-[#2F327D] mt-2 line-clamp-2">{notification.message}</div>
+      <div className="text-white mt-2 line-clamp-2">{notification.message}</div>
       <div className="flex items-center justify-between mt-2">
-        <div className="text-xs text-[#696984]/90">
+        <div className="text-xs text-slate-400">
           From: {notification.from || notification.fromEmail || 'Unknown'}
         </div>
-        <div className="text-xs text-[#696984]/90">
+        <div className="text-xs text-slate-400">
           {new Date(notification.createdAt || notification.created_at).toLocaleDateString()}
         </div>
       </div>
@@ -109,8 +109,8 @@ function NotificationModal({ notification, isOpen, onClose, onMarkHandled }) {
       <div className="bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl border border-[#00CBB8]/30 w-full max-w-2xl p-6 shadow-2xl">
         <div className="flex items-start justify-between mb-4">
           <div>
-            <h2 className="text-2xl font-bold text-[#2F327D]">Support Message</h2>
-            <p className="text-[#696984]/90 text-sm">
+            <h2 className="text-2xl font-bold text-white">Support Message</h2>
+            <p className="text-slate-400 text-sm">
               Received: {new Date(notification.createdAt || notification.created_at).toLocaleString()}
             </p>
           </div>
@@ -123,22 +123,22 @@ function NotificationModal({ notification, isOpen, onClose, onMarkHandled }) {
                 Mark handled
               </button>
             )}
-            <button onClick={onClose} className="p-2 rounded bg-gray-700/50 text-[#696984] hover:text-[#2F327D]">
+            <button onClick={onClose} className="p-2 rounded bg-gray-700/50 text-slate-300 hover:text-white">
               <IconX />
             </button>
           </div>
         </div>
         <div className="bg-black/30 rounded p-4 border border-cyan-500/10">
           <div className="mb-3">
-            <label className="text-sm text-[#696984]/90">Name</label>
-            <div className="text-[#2F327D]">{data.name || 'Anonymous'}</div>
+            <label className="text-sm text-slate-400">Name</label>
+            <div className="text-white">{data.name || 'Anonymous'}</div>
           </div>
           <div className="mb-3">
-            <label className="text-sm text-[#696984]/90">Email</label>
-            <div className="text-[#2F327D]">{data.email || 'Not provided'}</div>
+            <label className="text-sm text-slate-400">Email</label>
+            <div className="text-white">{data.email || 'Not provided'}</div>
           </div>
           <div className="mb-3">
-            <label className="text-sm text-[#696984]/90">Message</label>
+            <label className="text-sm text-slate-400">Message</label>
             <div className="text-[#475069] whitespace-pre-wrap">{data.message}</div>
           </div>
         </div>
@@ -214,14 +214,14 @@ function TeacherApplicationModal({ notification, isOpen, onClose, onApprove, onR
   };
   const Field = ({ label, value }) => (
     <div>
-      <label className="text-sm text-[#696984]/90">{label}</label>
-      <div className="text-[#2F327D] font-medium">{value || 'Not specified'}</div>
+      <label className="text-sm text-slate-400">{label}</label>
+      <div className="text-white font-medium">{value || 'Not specified'}</div>
     </div>
   );
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm">
       <div className="bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl border border-[#00CBB8]/30 w-full max-w-3xl max-h-[90vh] overflow-y-auto shadow-2xl">
-        <div className="sticky top-0 bg-white/95 backdrop-blur-sm border-b border-[#2F327D]/10 p-6 z-10">
+        <div className="sticky top-0 bg-white/95 backdrop-blur-sm border-b border-white/10 p-6 z-10">
           <div className="flex items-center justify-between">
             <h2 className="text-2xl font-bold bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">
               Teacher Application Details
@@ -229,12 +229,12 @@ function TeacherApplicationModal({ notification, isOpen, onClose, onApprove, onR
             <button
               onClick={onClose}
               aria-label="Close"
-              className="text-[#696984]/90 hover:text-[#2F327D] transition-colors"
+              className="text-slate-400 hover:text-white transition-colors"
             >
               <IconX />
             </button>
           </div>
-          <p className="text-[#696984]/90 text-sm mt-1">
+          <p className="text-slate-400 text-sm mt-1">
             Received: {new Date(notification.createdAt || notification.created_at).toLocaleString()}
           </p>
         </div>
@@ -311,7 +311,7 @@ function TeacherApplicationModal({ notification, isOpen, onClose, onApprove, onR
             </>
           ) : (
             <div className="text-center py-12">
-              <p className="text-[#696984]/90">Failed to load application details</p>
+              <p className="text-slate-400">Failed to load application details</p>
             </div>
           )}
         </div>
@@ -372,7 +372,7 @@ export default function AdminNotifications() {
     <div className="bg-gradient-to-br from-gray-800/50 to-gray-900/50 backdrop-blur-xl border border-[#00CBB8]/30 rounded-2xl p-6 shadow-2xl">
       <div className="flex justify-between items-center mb-6">
         <div className="flex items-center space-x-3">
-          <h2 className="text-2xl font-bold text-[#2F327D]">Notifications</h2>
+          <h2 className="text-2xl font-bold text-white">Notifications</h2>
           {newCount > 0 && (
             <span className="px-3 py-1 bg-cyan-500/20 text-[#00CBB8] rounded-full text-sm border border-cyan-500/30">
               {newCount} new
@@ -394,7 +394,7 @@ export default function AdminNotifications() {
       <div className="space-y-4">
         {notes.length === 0 ? (
           <div className="text-center py-12 bg-black/30 rounded-xl border border-cyan-500/10">
-            <div className="text-[#696984]/90">
+            <div className="text-slate-400">
               <svg className="w-12 h-12 mx-auto mb-4 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   strokeLinecap="round"

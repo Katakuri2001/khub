@@ -108,15 +108,15 @@ export default function AdminUsers() {
     );
 
   return (
-    <div className="bg-[#f6f8fc] backdrop-blur-sm border border-[#2F327D]/10 rounded-xl p-6">
+    <div className="bg-white/[0.05] backdrop-blur-sm border border-white/10 rounded-xl p-6">
       <div className="flex justify-between items-center mb-6">
         <div className="flex items-center gap-3">
           <IconHelp className="text-blue-400 text-xl" />
-          <h2 className="text-xl font-bold text-[#2F327D]">FAQ Management</h2>
+          <h2 className="text-xl font-bold text-white">FAQ Management</h2>
         </div>
         <button
           onClick={() => setShowForm(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-[#2F327D] rounded-lg hover:bg-blue-700 transition"
+          className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
         >
           <IconPlus />
           Add FAQ
@@ -124,17 +124,17 @@ export default function AdminUsers() {
       </div>
 
       {showForm && (
-        <div className="mb-6 bg-[#f6f8fc] border border-[#2F327D]/10 rounded-lg p-4">
-          <h3 className="text-lg font-semibold text-[#2F327D] mb-4">
+        <div className="mb-6 bg-white/[0.05] border border-white/10 rounded-lg p-4">
+          <h3 className="text-lg font-semibold text-white mb-4">
             {editing ? 'Edit FAQ' : 'Add New FAQ'}
           </h3>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-[#696984] mb-1">Category</label>
+              <label className="block text-sm font-medium text-slate-300 mb-1">Category</label>
               <select
                 value={form.category}
                 onChange={(e) => setForm({ ...form, category: e.target.value })}
-                className="w-full px-3 py-2 bg-[#eef1f7] border border-[#2F327D]/10 rounded-lg text-[#2F327D] focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 bg-white/10 border border-white/10 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
                 {FAQ_CATEGORIES.map((c) => (
                   <option key={c.value} value={c.value} className="bg-gray-800">
@@ -144,22 +144,22 @@ export default function AdminUsers() {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-[#696984] mb-1">Question</label>
+              <label className="block text-sm font-medium text-slate-300 mb-1">Question</label>
               <input
                 type="text"
                 value={form.question}
                 onChange={(e) => setForm({ ...form, question: e.target.value })}
-                className="w-full px-3 py-2 bg-[#eef1f7] border border-[#2F327D]/10 rounded-lg text-[#2F327D] placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 bg-white/10 border border-white/10 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 placeholder="Enter your question..."
                 required
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-[#696984] mb-1">Answer</label>
+              <label className="block text-sm font-medium text-slate-300 mb-1">Answer</label>
               <textarea
                 value={form.answer}
                 onChange={(e) => setForm({ ...form, answer: e.target.value })}
-                className="w-full px-3 py-2 bg-[#eef1f7] border border-[#2F327D]/10 rounded-lg text-[#2F327D] placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 h-24 resize-none"
+                className="w-full px-3 py-2 bg-white/10 border border-white/10 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 h-24 resize-none"
                 placeholder="Enter your answer..."
                 required
               />
@@ -167,14 +167,14 @@ export default function AdminUsers() {
             <div className="flex gap-3">
               <button
                 type="submit"
-                className="px-4 py-2 bg-green-600 text-[#2F327D] rounded-lg hover:bg-green-700 transition"
+                className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition"
               >
                 {editing ? 'Update' : 'Create'} FAQ
               </button>
               <button
                 type="button"
                 onClick={cancelForm}
-                className="px-4 py-2 bg-gray-600 text-[#2F327D] rounded-lg hover:bg-gray-700 transition"
+                className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition"
               >
                 Cancel
               </button>
@@ -185,7 +185,7 @@ export default function AdminUsers() {
 
       <div className="space-y-3">
         {faqs.length === 0 ? (
-          <div className="text-center py-8 text-[#696984]/90">
+          <div className="text-center py-8 text-slate-400">
             <IconHelp className="text-4xl mx-auto mb-3 opacity-50" />
             <p>No FAQs found. Create your first FAQ!</p>
           </div>
@@ -193,7 +193,7 @@ export default function AdminUsers() {
           faqs.map((faq) => (
             <div
               key={faq.id}
-              className="bg-[#f6f8fc] border border-[#2F327D]/10 rounded-lg p-4 hover:bg-[#f6f8fc] transition"
+              className="bg-white/[0.05] border border-white/10 rounded-lg p-4 hover:bg-white/5 transition"
             >
               <div className="flex justify-between items-start">
                 <div className="flex-1">
@@ -201,9 +201,9 @@ export default function AdminUsers() {
                     <span className="px-2 py-1 bg-blue-600/20 text-blue-300 text-xs rounded-full">
                       {FAQ_CATEGORIES.find((c) => c.value === faq.category)?.label || faq.category}
                     </span>
-                    <h3 className="font-semibold text-[#2F327D]">{faq.question}</h3>
+                    <h3 className="font-semibold text-white">{faq.question}</h3>
                   </div>
-                  <p className="text-[#696984] text-sm">{faq.answer}</p>
+                  <p className="text-slate-300 text-sm">{faq.answer}</p>
                 </div>
                 <div className="flex gap-2 ml-4">
                   <button
@@ -227,9 +227,9 @@ export default function AdminUsers() {
         )}
       </div>
 
-      <div className="mt-6 pt-4 border-t border-[#2F327D]/10">
-        <p className="text-sm text-[#696984]/90">
-          Total FAQs: <span className="text-[#2F327D] font-semibold">{faqs.length}</span>
+      <div className="mt-6 pt-4 border-t border-white/10">
+        <p className="text-sm text-slate-400">
+          Total FAQs: <span className="text-white font-semibold">{faqs.length}</span>
         </p>
       </div>
     </div>

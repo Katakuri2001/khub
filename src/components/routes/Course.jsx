@@ -33,7 +33,7 @@ export const Course = () => {
                 </div>
                 <div className="w-full h-auto overflow-hidden">
                     <div className="flex gap-x-[40px] items-center w-[1000%]">
-                        <div className="w-[350px] bg-white rounded-2xl py-[20px] px-[20px]">
+                        <div className="w-[350px] bg-white/[0.06] rounded-2xl py-[20px] px-[20px]">
                             <div className="w-full h-[180px] rounded-2xl overflow-hidden mb-[20px]">
                                 <img src={retangle} alt="" className="w-full h-full object-cover" />
                             </div>
@@ -52,7 +52,7 @@ export const Course = () => {
                                 <h1 className="text-black/50 font-Poppins  text-[15px]">Lesson 5 of 7</h1>
                             </div>
                         </div>
-                        <div className="w-[350px] bg-white rounded-2xl py-[20px] px-[20px]">
+                        <div className="w-[350px] bg-white/[0.06] rounded-2xl py-[20px] px-[20px]">
                             <div className="w-full h-[180px] rounded-2xl overflow-hidden mb-[20px]">
                                 <img src={retangle} alt="" className="w-full h-full object-cover" />
                             </div>
@@ -71,7 +71,7 @@ export const Course = () => {
                                 <h1 className="text-black/50 font-Poppins  text-[15px]">Lesson 5 of 7</h1>
                             </div>
                         </div>
-                        <div className="w-[350px] bg-white rounded-2xl py-[20px] px-[20px]">
+                        <div className="w-[350px] bg-white/[0.06] rounded-2xl py-[20px] px-[20px]">
                             <div className="w-full h-[180px] rounded-2xl overflow-hidden mb-[20px]">
                                 <img src={retangle} alt="" className="w-full h-full object-cover" />
                             </div>
@@ -90,7 +90,7 @@ export const Course = () => {
                                 <h1 className="text-black/50 font-Poppins  text-[15px]">Lesson 5 of 7</h1>
                             </div>
                         </div>
-                        <div className="w-[350px] bg-white rounded-2xl py-[20px] px-[20px]">
+                        <div className="w-[350px] bg-white/[0.06] rounded-2xl py-[20px] px-[20px]">
                             <div className="w-full h-[180px] rounded-2xl overflow-hidden mb-[20px]">
                                 <img src={retangle} alt="" className="w-full h-full object-cover" />
                             </div>
@@ -109,7 +109,7 @@ export const Course = () => {
                                 <h1 className="text-black/50 font-Poppins  text-[15px]">Lesson 5 of 7</h1>
                             </div>
                         </div>
-                        <div className="w-[350px] bg-white rounded-2xl py-[20px] px-[20px]">
+                        <div className="w-[350px] bg-white/[0.06] rounded-2xl py-[20px] px-[20px]">
                             <div className="w-full h-[180px] rounded-2xl overflow-hidden mb-[20px]">
                                 <img src={retangle} alt="" className="w-full h-full object-cover" />
                             </div>
@@ -145,61 +145,61 @@ export const Course = () => {
             <section className="w-full lg:px-[50px] px-[20px] py-[70px] bg-linear-to-b from-[#666f7b] to-[#919dac]">
                 <h1 className="font-Poppins text-white font-semibold text-[20px] lg:text-[30px] mb-[60px]">Choice favourite course from top category</h1>
                 <div className="w-full h-auto justify-between gap-[30px] flex flex-wrap justify-evenly mb-[30px]">
-                    <Link to='/Course/AutoCAD' className="w-[300px] hover:shadow-[2px_2px_20px_gray] transition-all duration-150 h-[350px] px-[20px] py-[20px] bg-white shadow-[0px_0.8px_10px_#eaeaea] rounded-2xl cursor-pointer">
+                    <Link to='/Course/AutoCAD' className="w-[300px] hover:shadow-[2px_2px_20px_gray] transition-all duration-150 h-[350px] px-[20px] py-[20px] bg-white/[0.06] shadow-[0px_0.8px_10px_#eaeaea] rounded-2xl cursor-pointer">
                         <div className="m-auto w-[100px] overflow-hidden">
                             <img src={autoCard} alt="" className="w-full h-full" />
                         </div>
                         <h1 className="text-center font-bold font-Poppins text-[23px] text-red-500 mt-[5px] mb-[25px]">AutoCAD</h1>
-                        <p className="text-center text-[#696984] w-[200px] m-auto">2D/3D Modeling with assignment projects.</p>
+                        <p className="text-center text-slate-300 w-[200px] m-auto">2D/3D Modeling with assignment projects.</p>
                     </Link>
-                    <Link className="w-[300px] hover:shadow-[2px_2px_20px_gray] transition-all h-[350px] px-[20px] py-[20px] bg-white shadow-[0px_0.8px_10px_#eaeaea] rounded-2xl cursor-pointer">
+                    <Link className="w-[300px] hover:shadow-[2px_2px_20px_gray] transition-all h-[350px] px-[20px] py-[20px] bg-white/[0.06] shadow-[0px_0.8px_10px_#eaeaea] rounded-2xl cursor-pointer">
                         <div className="m-auto w-[100px] overflow-hidden">
                             <img src={sketup} alt="" className="w-full h-full" />
                         </div>
                         <h1 className="text-center font-bold font-Poppins text-[23px] text-[#414141] mt-[5px] mb-[25px]">SketchUp</h1>
-                        <p className="text-center text-[#696984] w-[200px] m-auto">2D/3D Modeling with assignment projects.</p>
+                        <p className="text-center text-slate-300 w-[200px] m-auto">2D/3D Modeling with assignment projects.</p>
                     </Link>
-                    <Link className="w-[300px] hover:shadow-[2px_2px_20px_gray] transition-all h-[350px] px-[20px] py-[20px] bg-white shadow-[0px_0.8px_10px_#eaeaea] rounded-2xl cursor-pointer">
+                    <Link className="w-[300px] hover:shadow-[2px_2px_20px_gray] transition-all h-[350px] px-[20px] py-[20px] bg-white/[0.06] shadow-[0px_0.8px_10px_#eaeaea] rounded-2xl cursor-pointer">
                         <div className="m-auto w-[100px] overflow-hidden">
                             <img src={revit} alt="" className="w-full h-full" />
                         </div>
                         <h1 className="text-center font-bold font-Poppins text-[23px] text-[#3469F5] mt-[5px] mb-[25px]">Revit</h1>
-                        <p className="text-center text-[#696984] w-[200px] m-auto">2D/3D Modeling with assignment projects.</p>
+                        <p className="text-center text-slate-300 w-[200px] m-auto">2D/3D Modeling with assignment projects.</p>
                     </Link>
-                    <Link className="w-[300px] hover:shadow-[2px_2px_20px_gray] transition-all h-[350px] px-[20px] py-[20px] bg-white shadow-[0px_0.8px_10px_#eaeaea] rounded-2xl cursor-pointer">
+                    <Link className="w-[300px] hover:shadow-[2px_2px_20px_gray] transition-all h-[350px] px-[20px] py-[20px] bg-white/[0.06] shadow-[0px_0.8px_10px_#eaeaea] rounded-2xl cursor-pointer">
                         <div className="m-auto w-[100px] overflow-hidden">
                             <img src={bim} alt="" className="w-full h-full" />
                         </div>
                         <h1 className="text-center font-bold font-Poppins text-[23px] text-black mt-[5px] mb-[25px]">BIM 01</h1>
-                        <p className="text-center text-[#696984] w-[200px] m-auto">2D/3D Modeling with assignment projects.</p>
+                        <p className="text-center text-slate-300 w-[200px] m-auto">2D/3D Modeling with assignment projects.</p>
                     </Link>
-                    <Link className="w-[300px] hover:shadow-[2px_2px_20px_gray] transition-all h-[350px] px-[20px] py-[20px] bg-white shadow-[0px_0.8px_10px_#eaeaea] rounded-2xl cursor-pointer">
+                    <Link className="w-[300px] hover:shadow-[2px_2px_20px_gray] transition-all h-[350px] px-[20px] py-[20px] bg-white/[0.06] shadow-[0px_0.8px_10px_#eaeaea] rounded-2xl cursor-pointer">
                         <div className="m-auto w-[100px] overflow-hidden">
                             <img src={english} alt="" className="w-full h-full" />
                         </div>
                         <h1 className="text-center font-bold font-Poppins text-[23px] text-black mt-[5px] mb-[25px]">English 4 Skills</h1>
-                        <p className="text-center text-[#696984] w-[200px] m-auto">2D/3D Modeling with assignment projects.</p>
+                        <p className="text-center text-slate-300 w-[200px] m-auto">2D/3D Modeling with assignment projects.</p>
                     </Link>
-                    <Link className="w-[300px] hover:shadow-[2px_2px_20px_gray] transition-all h-[350px] px-[20px] py-[20px] bg-white shadow-[0px_0.8px_10px_#eaeaea] rounded-2xl cursor-pointer">
+                    <Link className="w-[300px] hover:shadow-[2px_2px_20px_gray] transition-all h-[350px] px-[20px] py-[20px] bg-white/[0.06] shadow-[0px_0.8px_10px_#eaeaea] rounded-2xl cursor-pointer">
                         <div className="m-auto w-[100px] overflow-hidden">
                             <img src={myanmar} alt="" className="w-full h-full" />
                         </div>
                         <h1 className="text-center font-bold font-Poppins text-[23px] text-black mt-[5px] mb-[25px]">Burmese 4 Skills</h1>
-                        <p className="text-center text-[#696984] w-[200px] m-auto">2D/3D Modeling with assignment projects.</p>
+                        <p className="text-center text-slate-300 w-[200px] m-auto">2D/3D Modeling with assignment projects.</p>
                     </Link>
-                    <Link className="w-[300px] hover:shadow-[2px_2px_20px_gray] transition-all h-[350px] px-[20px] py-[20px] bg-white shadow-[0px_0.8px_10px_#eaeaea] rounded-2xl cursor-pointer">
+                    <Link className="w-[300px] hover:shadow-[2px_2px_20px_gray] transition-all h-[350px] px-[20px] py-[20px] bg-white/[0.06] shadow-[0px_0.8px_10px_#eaeaea] rounded-2xl cursor-pointer">
                         <div className="m-auto w-[100px] overflow-hidden">
                             <img src={civil} alt="" className="w-full h-full" />
                         </div>
                         <h1 className="text-center font-bold font-Poppins text-[23px] text-[#9B2379] mt-[5px] mb-[25px]">Civil 3D</h1>
-                        <p className="text-center text-[#696984] w-[200px] m-auto">2D/3D Modeling with assignment projects.</p>
+                        <p className="text-center text-slate-300 w-[200px] m-auto">2D/3D Modeling with assignment projects.</p>
                     </Link>
-                    <Link className="w-[300px] hover:shadow-[2px_2px_20px_gray] transition-all h-[350px] px-[20px] py-[20px] bg-white shadow-[0px_0.8px_10px_#eaeaea] rounded-2xl cursor-pointer">
+                    <Link className="w-[300px] hover:shadow-[2px_2px_20px_gray] transition-all h-[350px] px-[20px] py-[20px] bg-white/[0.06] shadow-[0px_0.8px_10px_#eaeaea] rounded-2xl cursor-pointer">
                         <div className="m-auto w-[100px] overflow-hidden">
                             <img src={nc} alt="" className="w-full h-full" />
                         </div>
                         <h1 className="text-center font-bold font-Poppins text-[23px] text-[#3369F6] mt-[5px] mb-[25px]">NavisWorks</h1>
-                        <p className="text-center text-[#696984] w-[200px] m-auto">2D/3D Modeling with assignment projects.</p>
+                        <p className="text-center text-slate-300 w-[200px] m-auto">2D/3D Modeling with assignment projects.</p>
                     </Link>
                 </div>
             </section>
@@ -211,7 +211,7 @@ export const Course = () => {
                 </div>
                 <div className="w-full overflow-hidden">
                     <div className=" flex w-[10000%] h-[600px] flex items-center gap-x-[40px]">
-                        <div className="w-[330px] bg-white h-auto rounded-2xl overflow-hidden py-[35px] px-[20px] group-hover:">
+                        <div className="w-[330px] bg-white/[0.06] h-auto rounded-2xl overflow-hidden py-[35px] px-[20px] group-hover:">
                             <div className="w-full h-[200px] rounded-2xl overflow-hidden">
                                 <img src={s3} alt="" className="w-full h-full object-cover" />
                             </div>
@@ -240,7 +240,7 @@ export const Course = () => {
                                 </div>
                             </div>
                         </div>
-                        <div className="w-[330px] bg-white h-auto rounded-2xl overflow-hidden py-[35px] px-[20px] group-hover:">
+                        <div className="w-[330px] bg-white/[0.06] h-auto rounded-2xl overflow-hidden py-[35px] px-[20px] group-hover:">
                             <div className="w-full h-[200px] rounded-2xl overflow-hidden">
                                 <img src={s3} alt="" className="w-full h-full object-cover" />
                             </div>
@@ -269,7 +269,7 @@ export const Course = () => {
                                 </div>
                             </div>
                         </div>
-                        <div className="w-[330px] bg-white h-auto rounded-2xl overflow-hidden py-[35px] px-[20px] group-hover:">
+                        <div className="w-[330px] bg-white/[0.06] h-auto rounded-2xl overflow-hidden py-[35px] px-[20px] group-hover:">
                             <div className="w-full h-[200px] rounded-2xl overflow-hidden">
                                 <img src={s3} alt="" className="w-full h-full object-cover" />
                             </div>
@@ -298,7 +298,7 @@ export const Course = () => {
                                 </div>
                             </div>
                         </div>
-                        <div className="w-[330px] bg-white h-auto rounded-2xl overflow-hidden py-[35px] px-[20px] group-hover:">
+                        <div className="w-[330px] bg-white/[0.06] h-auto rounded-2xl overflow-hidden py-[35px] px-[20px] group-hover:">
                             <div className="w-full h-[200px] rounded-2xl overflow-hidden">
                                 <img src={s3} alt="" className="w-full h-full object-cover" />
                             </div>
@@ -327,7 +327,7 @@ export const Course = () => {
                                 </div>
                             </div>
                         </div>
-                        <div className="w-[330px] bg-white h-auto rounded-2xl overflow-hidden py-[35px] px-[20px] group-hover:">
+                        <div className="w-[330px] bg-white/[0.06] h-auto rounded-2xl overflow-hidden py-[35px] px-[20px] group-hover:">
                             <div className="w-full h-[200px] rounded-2xl overflow-hidden">
                                 <img src={s3} alt="" className="w-full h-full object-cover" />
                             </div>

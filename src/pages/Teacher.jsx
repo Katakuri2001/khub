@@ -768,17 +768,17 @@ function TeacherPortal({ user }) {
         {courses.map((course) => (
           <div
             key={course.id}
-            className="p-5 rounded-2xl bg-[#f6f8fc] border border-[#2F327D]/10 hover:border-[#00CBB8]/50 transition-all backdrop-blur-md group relative overflow-hidden"
+            className="p-5 rounded-2xl bg-white/[0.05] border border-white/10 hover:border-[#00CBB8]/50 transition-all backdrop-blur-md group relative overflow-hidden"
           >
             <div className="absolute inset-0 bg-gradient-to-br from-[#00CBB8]/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
             <div className="relative z-10">
-              <h3 className="text-xl font-bold text-[#2F327D] mb-2">{course.title}</h3>
-              <p className="text-sm text-[#696984]/90 line-clamp-2 mb-4">{course.description}</p>
+              <h3 className="text-xl font-bold text-white mb-2">{course.title}</h3>
+              <p className="text-sm text-slate-400 line-clamp-2 mb-4">{course.description}</p>
               <div className="flex justify-between items-center mt-4">
-                <span className="px-3 py-1 bg-[#eef1f7] rounded-full text-xs font-medium text-[#00CBB8]">
+                <span className="px-3 py-1 bg-white/10 rounded-full text-xs font-medium text-[#00CBB8]">
                   {course.status || 'Draft'}
                 </span>
-                <span className="text-sm font-semibold text-[#2F327D]">
+                <span className="text-sm font-semibold text-white">
                   {`$${course.price || 0}`}
                 </span>
               </div>
@@ -786,7 +786,7 @@ function TeacherPortal({ user }) {
           </div>
         ))}
         {courses.length === 0 && (
-          <div className="col-span-full py-12 text-center text-gray-500 bg-[#f6f8fc] rounded-2xl border border-dashed border-[#2F327D]/10">
+          <div className="col-span-full py-12 text-center text-gray-500 bg-white/[0.05] rounded-2xl border border-dashed border-white/10">
             No courses assigned to you yet. Admin needs to create a course and tag your account.
           </div>
         )}
@@ -795,7 +795,7 @@ function TeacherPortal({ user }) {
         <h3 className="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#7ef2d6] to-[#8fd8ff] mb-4">
           Manage My Lessons
         </h3>
-        <p className="text-[#696984]/90 mb-6">
+        <p className="text-slate-400 mb-6">
           Select a course ID from above to edit its lessons, add PDFs, or attach videos.
         </p>
         <LessonManager courseId={courses[0]?.id || ''} />
@@ -804,12 +804,12 @@ function TeacherPortal({ user }) {
   );
 
   const renderSubscribers = () => (
-    <div className="bg-[#f6f8fc] rounded-2xl border border-[#2F327D]/10 p-6 backdrop-blur-md">
-      <h3 className="text-xl font-bold text-[#2F327D] mb-4">Course Subscribers</h3>
+    <div className="bg-white/[0.05] rounded-2xl border border-white/10 p-6 backdrop-blur-md">
+      <h3 className="text-xl font-bold text-white mb-4">Course Subscribers</h3>
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="border-b border-[#2F327D]/10 text-[#696984]/90 text-sm">
+            <tr className="border-b border-white/10 text-slate-400 text-sm">
               <th className="pb-3 px-4">Student</th>
               <th className="pb-3 px-4">Course</th>
               <th className="pb-3 px-4">Plan</th>
@@ -820,9 +820,9 @@ function TeacherPortal({ user }) {
             {subs.map((sub) => {
               const course = courses.find((c) => String(c.id) === String(sub.courseId));
               return (
-                <tr key={sub.id} className="border-b border-[#2F327D]/10 hover:bg-[#f6f8fc] transition">
-                  <td className="py-4 px-4 font-medium text-[#2F327D]">{sub.userEmail}</td>
-                  <td className="py-4 px-4 text-[#696984] text-sm">{course ? course.title : sub.courseId}</td>
+                <tr key={sub.id} className="border-b border-white/10 hover:bg-white/5 transition">
+                  <td className="py-4 px-4 font-medium text-white">{sub.userEmail}</td>
+                  <td className="py-4 px-4 text-slate-300 text-sm">{course ? course.title : sub.courseId}</td>
                   <td className="py-4 px-4 text-[#00CBB8]">{sub.paymentPlan === 'half' ? '2-time' : 'Full'}</td>
                   <td className="py-4 px-4">
                     <span
@@ -848,21 +848,21 @@ function TeacherPortal({ user }) {
   );
 
   const renderComments = () => (
-    <div className="bg-[#f6f8fc] rounded-2xl border border-[#2F327D]/10 p-6 backdrop-blur-md">
-      <h3 className="text-xl font-bold text-[#2F327D] mb-4">Course Feedback & Comments</h3>
+    <div className="bg-white/[0.05] rounded-2xl border border-white/10 p-6 backdrop-blur-md">
+      <h3 className="text-xl font-bold text-white mb-4">Course Feedback & Comments</h3>
       <div className="space-y-4">
-        <div className="p-4 bg-[#f6f8fc] rounded-xl border-l-[3px] border-[#5B72EE]">
-          <p className="text-[#2F327D]">&quot;The React modules are incredibly well explained!&quot;</p>
-          <div className="mt-2 text-sm text-[#696984]/90 flex justify-between">
+        <div className="p-4 bg-white/[0.05] rounded-xl border-l-[3px] border-[#5B72EE]">
+          <p className="text-white">&quot;The React modules are incredibly well explained!&quot;</p>
+          <div className="mt-2 text-sm text-slate-400 flex justify-between">
             <span>Posted by: john.doe@example.com</span>
             <span>Course: Advanced React Design</span>
           </div>
         </div>
-        <div className="p-4 bg-[#f6f8fc] rounded-xl border-l-[3px] border-[#00CBB8]">
-          <p className="text-[#2F327D]">
+        <div className="p-4 bg-white/[0.05] rounded-xl border-l-[3px] border-[#00CBB8]">
+          <p className="text-white">
             &quot;Can we get a PDF for the third lesson? The video was clear but I want notes.&quot;
           </p>
-          <div className="mt-2 text-sm text-[#696984]/90 flex justify-between">
+          <div className="mt-2 text-sm text-slate-400 flex justify-between">
             <span>Posted by: alice.w@example.com</span>
             <span>Course: UI/UX Principles</span>
           </div>
@@ -873,26 +873,26 @@ function TeacherPortal({ user }) {
 
   const renderAppointments = () => (
     <div className="space-y-6">
-      <div className="bg-[#f6f8fc] rounded-2xl border border-[#2F327D]/10 p-6 backdrop-blur-md">
+      <div className="bg-white/[0.05] rounded-2xl border border-white/10 p-6 backdrop-blur-md">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-xl font-bold text-[#2F327D]">Meeting Requests</h3>
+          <h3 className="text-xl font-bold text-white">Meeting Requests</h3>
           <span className="px-3 py-1 rounded-full bg-[#00CBB8]/10 text-[#00CBB8] text-sm font-semibold border border-[#00CBB8]/30">
             {meetingRequests.length} pending
           </span>
         </div>
         {meetingRequests.length === 0 ? (
-          <div className="py-10 text-center text-gray-500 border border-dashed border-[#2F327D]/10 rounded-xl">
+          <div className="py-10 text-center text-gray-500 border border-dashed border-white/10 rounded-xl">
             No pending meeting requests right now.
           </div>
         ) : (
           <div className="space-y-4">
             {meetingRequests.map((note) => (
-              <div key={note.id} className="p-4 rounded-xl bg-white border border-[#2F327D]/10 shadow-[var(--khub-shadow-sm)] hover:border-[#00CBB8]/40 transition-all">
+              <div key={note.id} className="p-4 rounded-xl bg-white/[0.06] border border-white/10 shadow-[var(--khub-shadow-sm)] hover:border-[#00CBB8]/40 transition-all">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
-                  <span className="font-semibold text-[#2F327D]">{note.fromEmail}</span>
+                  <span className="font-semibold text-white">{note.fromEmail}</span>
                   <span className="text-xs text-gray-500">{new Date(note.createdAt).toLocaleString()}</span>
                 </div>
-                <p className="text-[#696984] text-sm">{note.message}</p>
+                <p className="text-slate-300 text-sm">{note.message}</p>
                 {replyTo === note.id ? (
                   <div className="mt-3 space-y-3">
                     <textarea
@@ -900,7 +900,7 @@ function TeacherPortal({ user }) {
                       onChange={(e) => setReplyText(e.target.value)}
                       placeholder="Propose a time or share the Zoom link..."
                       rows={3}
-                      className="w-full px-4 py-2.5 bg-[#f6f8fc] border border-[#2F327D]/10 focus:border-[#00CBB8] rounded-lg text-[#2F327D] text-sm outline-none transition resize-none"
+                      className="w-full px-4 py-2.5 bg-white/[0.05] border border-white/10 focus:border-[#00CBB8] rounded-lg text-white text-sm outline-none transition resize-none"
                     />
                     <div className="flex gap-2">
                       <button
@@ -910,7 +910,7 @@ function TeacherPortal({ user }) {
                       >
                         {replySending ? 'Sending...' : 'Send & Notify'}
                       </button>
-                      <button onClick={() => setReplyTo(null)} className="px-4 py-2 bg-[#eef1f7] rounded-lg text-sm hover:bg-white/20 transition">
+                      <button onClick={() => setReplyTo(null)} className="px-4 py-2 bg-white/10 rounded-lg text-sm hover:bg-white/20 transition">
                         Cancel
                       </button>
                     </div>
@@ -929,14 +929,14 @@ function TeacherPortal({ user }) {
         )}
       </div>
       {handledMeetings.length > 0 && (
-        <div className="bg-[#f6f8fc] rounded-2xl border border-[#2F327D]/10 p-6 backdrop-blur-md">
-          <h3 className="text-xl font-bold text-[#2F327D] mb-4">Recent History</h3>
+        <div className="bg-white/[0.05] rounded-2xl border border-white/10 p-6 backdrop-blur-md">
+          <h3 className="text-xl font-bold text-white mb-4">Recent History</h3>
           <div className="space-y-3">
             {handledMeetings.map((note) => (
-              <div key={note.id} className="p-3.5 rounded-xl bg-black/30 border border-[#2F327D]/10 flex items-start justify-between gap-4 opacity-80">
+              <div key={note.id} className="p-3.5 rounded-xl bg-black/30 border border-white/10 flex items-start justify-between gap-4 opacity-80">
                 <div>
-                  <div className="text-sm font-medium text-[#2F327D]">{note.type === 'meeting_reply' ? `You → ${note.toEmail}` : note.fromEmail}</div>
-                  <div className="text-xs text-[#696984]/90 mt-1 line-clamp-2">{note.message}</div>
+                  <div className="text-sm font-medium text-white">{note.type === 'meeting_reply' ? `You → ${note.toEmail}` : note.fromEmail}</div>
+                  <div className="text-xs text-slate-400 mt-1 line-clamp-2">{note.message}</div>
                 </div>
                 <span className={`flex-shrink-0 text-xs px-2 py-1 rounded-full ${note.type === 'meeting_reply' ? 'bg-indigo-500/20 text-indigo-300' : 'bg-emerald-500/20 text-emerald-400'}`}>
                   {note.type === 'meeting_reply' ? 'Replied' : 'Handled'}
@@ -950,7 +950,7 @@ function TeacherPortal({ user }) {
   );
 
   return (
-    <div className="min-h-screen w-full relative bg-gradient-to-br from-[#05060f] via-[#091124] to-[#0a152e] text-[#2F327D]">
+    <div className="min-h-screen w-full relative bg-gradient-to-br from-[#05060f] via-[#091124] to-[#0a152e] text-white">
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-[20%] -left-[10%] w-[60%] h-[60%] rounded-full bg-[#5B72EE] opacity-[0.05] blur-[120px]" />
         <div className="absolute top-[40%] -right-[10%] w-[50%] h-[50%] rounded-full bg-[#00CBB8] opacity-[0.05] blur-[100px]" />
@@ -961,14 +961,14 @@ function TeacherPortal({ user }) {
             <h1 className="text-4xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-[#7ef2d6] via-[#d6a5ff] to-[#8fd8ff]">
               Teacher Portal
             </h1>
-            <p className="text-[#696984]/90 mt-2 text-lg">
+            <p className="text-slate-400 mt-2 text-lg">
               Manage your assigned courses, engage with students, and track your performance.
             </p>
           </div>
           <div className="relative z-50 self-start md:self-auto">
             <button
               onClick={() => setMenuOpen((v) => !v)}
-              className="flex items-center gap-3 px-4 py-2 bg-[#f6f8fc] border border-[#2F327D]/10 hover:bg-[#f6f8fc] text-[#2F327D] rounded-full transition shadow-lg"
+              className="flex items-center gap-3 px-4 py-2 bg-white/[0.05] border border-white/10 hover:bg-white/5 text-white rounded-full transition shadow-lg"
             >
               <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#5B72EE] to-[#00CBB8] flex items-center justify-center font-bold text-sm text-black">
                 {userData?.username?.charAt(0)?.toUpperCase() || 'T'}
@@ -976,12 +976,12 @@ function TeacherPortal({ user }) {
               <span className="font-medium mr-2">{userData?.username || 'Teacher'}</span>
             </button>
             {menuOpen && (
-              <div className="absolute right-0 mt-3 w-72 bg-white border border-[#2F327D]/10 rounded-2xl shadow-[var(--khub-shadow-lg)] p-5">
-                <div className="mb-4 text-sm font-semibold text-[#696984]/90 uppercase tracking-wider">
+              <div className="absolute right-0 mt-3 w-72 bg-white/[0.06] border border-white/10 rounded-2xl shadow-[var(--khub-shadow-lg)] p-5">
+                <div className="mb-4 text-sm font-semibold text-slate-400 uppercase tracking-wider">
                   Profile Settings
                 </div>
                 <input
-                  className="w-full mb-3 px-4 py-2 bg-[#f6f8fc] border border-[#2F327D]/15 focus:border-[#00CBB8] rounded-lg text-[#2F327D] outline-none transition"
+                  className="w-full mb-3 px-4 py-2 bg-white/[0.05] border border-white/15 focus:border-[#00CBB8] rounded-lg text-white outline-none transition"
                   value={userData?.username || ''}
                   onChange={(e) => setUserData({ ...userData, username: e.target.value })}
                   placeholder="Username"
@@ -995,7 +995,7 @@ function TeacherPortal({ user }) {
                   </button>
                   <button
                     onClick={handleLogout}
-                    className="px-4 py-2 bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-[#2F327D] border border-red-500/20 rounded-lg transition font-medium"
+                    className="px-4 py-2 bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white border border-red-500/20 rounded-lg transition font-medium"
                   >
                     Logout
                   </button>
@@ -1004,7 +1004,7 @@ function TeacherPortal({ user }) {
             )}
           </div>
         </div>
-        <div className="flex flex-wrap gap-2 mb-8 border-b border-[#2F327D]/10 pb-4">
+        <div className="flex flex-wrap gap-2 mb-8 border-b border-white/10 pb-4">
           {[
             { id: 'courses', label: 'My Courses' },
             { id: 'subscribers', label: 'Subscribers' },
@@ -1014,7 +1014,7 @@ function TeacherPortal({ user }) {
             <button
               key={item.id}
               onClick={() => setTab(item.id)}
-              className={`relative px-6 py-2.5 rounded-full font-medium text-sm transition-all duration-300 ${tab === item.id ? 'bg-[#00CBB8]/10 text-[#00CBB8] border border-[#00CBB8]/30 shadow-[0_0_15px_rgba(0,230,208,0.1)]' : 'bg-transparent text-[#696984]/90 hover:text-[#2F327D] hover:bg-[#f6f8fc] border border-transparent'}`}
+              className={`relative px-6 py-2.5 rounded-full font-medium text-sm transition-all duration-300 ${tab === item.id ? 'bg-[#00CBB8]/10 text-[#00CBB8] border border-[#00CBB8]/30 shadow-[0_0_15px_rgba(0,230,208,0.1)]' : 'bg-transparent text-slate-400 hover:text-white hover:bg-white/5 border border-transparent'}`}
             >
               {item.label}
               {item.badge > 0 && (

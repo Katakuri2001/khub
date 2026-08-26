@@ -23,7 +23,7 @@ export const AutoCAD = () => {
             {/* Autocad Section 1 */}
             <section className="w-full bg-[#9DCCFF]/40 px-[20px] lg:px-[30px] py-[30px]">
                 <div className="w-full flex justify-center items-center h-auto mb-[90px] ">
-                    <div className="flex w-full md:w-[900px] bg-white py-[20px] rounded-[20px] px-[60px] gap-y-[20px] sm:gap-y-0 flex-col sm:flex-row justify-center items-center sm:gap-x-[40px] lg:gap-x-[90px]">
+                    <div className="flex w-full md:w-[900px] bg-white/[0.06] py-[20px] rounded-[20px] px-[60px] gap-y-[20px] sm:gap-y-0 flex-col sm:flex-row justify-center items-center sm:gap-x-[40px] lg:gap-x-[90px]">
                         <div className="flex justify-center w-[100px] h-[100px] overflow-hidden">
                             <img src={AutoCad} alt="" className="w-full h-full object-cover" />
                         </div>
@@ -35,7 +35,7 @@ export const AutoCAD = () => {
                 </div>
                 <div className="w-full flex justify-center items-center h-auto">
                     <div className="w-full md:w-[1000%] flex justify-center sm:justify-start sm:items-start flex-col items-center sm:grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-[50px] ">
-                        <div className="w-[330px] bg-white h-auto rounded-2xl overflow-hidden py-[35px] px-[20px] group-hover:">
+                        <div className="w-[330px] bg-white/[0.06] h-auto rounded-2xl overflow-hidden py-[35px] px-[20px] group-hover:">
                             <div className="w-full h-[200px] rounded-2xl overflow-hidden">
                                 <img src={retangle} alt="" className="w-full h-full object-cover" />
                             </div>
@@ -64,7 +64,7 @@ export const AutoCAD = () => {
                                 </div>
                             </div>
                         </div>
-                        <div className="w-[330px] bg-white h-auto rounded-2xl overflow-hidden py-[35px] px-[20px] group-hover:">
+                        <div className="w-[330px] bg-white/[0.06] h-auto rounded-2xl overflow-hidden py-[35px] px-[20px] group-hover:">
                             <div className="w-full h-[200px] rounded-2xl overflow-hidden">
                                 <img src={retangle} alt="" className="w-full h-full object-cover" />
                             </div>
@@ -93,7 +93,7 @@ export const AutoCAD = () => {
                                 </div>
                             </div>
                         </div>
-                        <div className="w-[330px] bg-white h-auto rounded-2xl overflow-hidden py-[35px] px-[20px] group-hover:">
+                        <div className="w-[330px] bg-white/[0.06] h-auto rounded-2xl overflow-hidden py-[35px] px-[20px] group-hover:">
                             <div className="w-full h-[200px] rounded-2xl overflow-hidden">
                                 <img src={retangle} alt="" className="w-full h-full object-cover" />
                             </div>
@@ -122,7 +122,7 @@ export const AutoCAD = () => {
                                 </div>
                             </div>
                         </div>
-                        <div className="w-[330px] bg-white h-auto rounded-2xl overflow-hidden py-[35px] px-[20px] group-hover:">
+                        <div className="w-[330px] bg-white/[0.06] h-auto rounded-2xl overflow-hidden py-[35px] px-[20px] group-hover:">
                             <div className="w-full h-[200px] rounded-2xl overflow-hidden">
                                 <img src={retangle} alt="" className="w-full h-full object-cover" />
                             </div>
@@ -151,7 +151,7 @@ export const AutoCAD = () => {
                                 </div>
                             </div>
                         </div>
-                        <div className="w-[330px] bg-white h-auto rounded-2xl overflow-hidden py-[35px] px-[20px] group-hover:">
+                        <div className="w-[330px] bg-white/[0.06] h-auto rounded-2xl overflow-hidden py-[35px] px-[20px] group-hover:">
                             <div className="w-full h-[200px] rounded-2xl overflow-hidden">
                                 <img src={retangle} alt="" className="w-full h-full object-cover" />
                             </div>

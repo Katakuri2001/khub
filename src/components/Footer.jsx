@@ -103,25 +103,24 @@ export default function Footer() {
         </div>
       </div>
       <div className="w-full flex justify-center items-center mt-8 px-4">
-        <div className="m-auto w-full max-w-3xl items-start flex flex-col gap-y-[10px] text-white">
-          <div className="flex gap-x-[12px] sm:gap-x-[20px] items-start hover-lift cursor-pointer">
-            <IconTelegram className="text-white text-base" />
-            <a href="https://t.me/Khubcentre" target="_blank" className="text-white break-all hover:text-[#00e6d0] transition-colors">
-              https://t.me/Khubcentre
+        <div className="flex items-center gap-3">
+          {[
+            { Icon: IconTelegram, href: 'https://t.me/Khubcentre', label: 'Telegram', hover: 'hover:bg-[#0088cc]/20 hover:text-[#4db5ff] hover:border-[#0088cc]/50' },
+            { Icon: IconFacebook, href: 'https://www.facebook.com/YNB22', label: 'Facebook', hover: 'hover:bg-[#1877f2]/20 hover:text-[#6ab0ff] hover:border-[#1877f2]/50' },
+            { Icon: IconYoutube, href: 'https://www.youtube.com/@yannaingbo22', label: 'YouTube', hover: 'hover:bg-[#ff0000]/15 hover:text-[#ff6b6b] hover:border-[#ff0000]/40' },
+          ].map((social) => (
+            <a
+              key={social.label}
+              href={social.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={social.label}
+              title={social.label}
+              className={`w-9 h-9 rounded-full border border-white/15 bg-white/5 text-slate-300 flex items-center justify-center transition-all duration-200 hover:-translate-y-0.5 ${social.hover}`}
+            >
+              <social.Icon className="w-[15px] h-[15px]" />
             </a>
-          </div>
-          <div className="flex gap-x-[12px] sm:gap-x-[20px] items-start hover-lift cursor-pointer">
-            <IconFacebook className="text-white text-base" />
-            <a href="https://www.facebook.com/YNB22" target="_blank" className="text-white break-all hover:text-[#6b6bff] transition-colors">
-              https://www.facebook.com/YNB22
-            </a>
-          </div>
-          <div className="flex gap-x-[12px] sm:gap-x-[20px] items-start hover-lift cursor-pointer">
-            <IconYoutube className="text-white text-base" />
-            <a href="https://www.youtube.com/@yannaingbo22" target="_blank" className="text-white break-all hover:text-[#ff0000] transition-colors">
-              https://www.youtube.com/@yannaingbo22
-            </a>
-          </div>
+          ))}
         </div>
       </div>
       <PoweredBy />

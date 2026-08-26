@@ -17,18 +17,18 @@ function CourseCard({ course, subscription, onReview, userReview }) {
   const hasReviewed = !!userReview;
 
   return (
-    <div className="p-5 rounded-2xl bg-gradient-to-br from-white/5 to-white/3 border border-[#2F327D]/10 backdrop-blur-md hover:border-[#00CBB8]/50 transition-all group relative overflow-hidden">
+    <div className="p-5 rounded-2xl bg-gradient-to-br from-white/5 to-white/3 border border-white/10 backdrop-blur-md hover:border-[#00CBB8]/50 transition-all group relative overflow-hidden">
       <div className="absolute inset-0 bg-gradient-to-br from-[#00CBB8]/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
       <div className="relative z-10">
         <div className="flex justify-between items-start mb-3">
-          <h3 className="text-xl font-bold text-[#2F327D]">{course.title}</h3>
+          <h3 className="text-xl font-bold text-white">{course.title}</h3>
           {hasReviewed && (
             <span className="px-2 py-1 bg-green-500/20 text-green-400 rounded-full text-xs font-medium">
               Reviewed
             </span>
           )}
         </div>
-        <p className="text-sm text-[#696984]/90 line-clamp-2 mb-4">{course.description}</p>
+        <p className="text-sm text-slate-400 line-clamp-2 mb-4">{course.description}</p>
         
         {course.cover && (
           <img src={course.cover} alt="cover" className="w-full h-32 object-cover rounded-lg mb-4" />
@@ -36,20 +36,20 @@ function CourseCard({ course, subscription, onReview, userReview }) {
         
         <div className="space-y-2 mb-4">
           <div className="flex justify-between text-sm">
-            <span className="text-[#696984]/90">Access:</span>
-            <span className="text-[#2F327D]">{access}</span>
+            <span className="text-slate-400">Access:</span>
+            <span className="text-white">{access}</span>
           </div>
           <div className="flex justify-between text-sm">
-            <span className="text-[#696984]/90">Progress:</span>
-            <span className="text-[#2F327D]">{progress}%</span>
+            <span className="text-slate-400">Progress:</span>
+            <span className="text-white">{progress}%</span>
           </div>
           <div className="flex justify-between text-sm">
-            <span className="text-[#696984]/90">Visible:</span>
-            <span className="text-[#2F327D]">{visible} / {parts} parts</span>
+            <span className="text-slate-400">Visible:</span>
+            <span className="text-white">{visible} / {parts} parts</span>
           </div>
           {course.averageRating && (
             <div className="flex justify-between text-sm">
-              <span className="text-[#696984]/90">Rating:</span>
+              <span className="text-slate-400">Rating:</span>
               <span className="text-yellow-400 flex items-center gap-1">
                 {course.averageRating.toFixed(1)} 
                 <IconStar className="text-xs" />
@@ -101,14 +101,14 @@ function ReviewModal({ course, userReview, onClose, onSubmit }) {
 
   return (
     <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white border border-[#2F327D]/10 shadow-[var(--khub-shadow-lg)] rounded-2xl p-6 max-w-lg w-full max-h-[90vh] overflow-y-auto">
+      <div className="bg-white/[0.06] border border-white/10 shadow-[var(--khub-shadow-lg)] rounded-2xl p-6 max-w-lg w-full max-h-[90vh] overflow-y-auto">
         <div className="flex justify-between items-center mb-6">
-          <h3 className="text-2xl font-bold text-[#2F327D]">
+          <h3 className="text-2xl font-bold text-white">
             {userReview ? 'Edit Your Review' : 'Review: ' + course.title}
           </h3>
           <button
             onClick={onClose}
-            className="text-[#696984]/90 hover:text-[#2F327D] transition-colors"
+            className="text-slate-400 hover:text-white transition-colors"
           >
             ✕
           </button>
@@ -134,7 +134,7 @@ function ReviewModal({ course, userReview, onClose, onSubmit }) {
                   <IconStar className={`text-2xl ${i < rating ? 'text-amber-400' : 'text-gray-300'}`} />
                 </button>
               ))}
-              <span className="text-[#696984] ml-2">{rating} out of 5</span>
+              <span className="text-slate-300 ml-2">{rating} out of 5</span>
             </div>
           </div>
           
@@ -144,7 +144,7 @@ function ReviewModal({ course, userReview, onClose, onSubmit }) {
               value={comment}
               onChange={(e) => setComment(e.target.value)}
               placeholder="Share your experience with this course..."
-              className="w-full px-4 py-3 bg-[#f6f8fc] border border-[#2F327D]/10 rounded-xl text-[#2F327D] placeholder-gray-400 focus:border-[#00CBB8] focus:outline-none focus:ring-2 focus:ring-[#00CBB8]/20 transition-all duration-300 resize-none h-32"
+              className="w-full px-4 py-3 bg-white/[0.05] border border-white/10 rounded-xl text-white placeholder-gray-400 focus:border-[#00CBB8] focus:outline-none focus:ring-2 focus:ring-[#00CBB8]/20 transition-all duration-300 resize-none h-32"
               required
             />
           </div>
@@ -160,7 +160,7 @@ function ReviewModal({ course, userReview, onClose, onSubmit }) {
             <button
               type="button"
               onClick={onClose}
-              className="px-6 py-3 bg-[#eef1f7] text-[#2F327D] font-semibold rounded-lg hover:bg-white/20 transition-all"
+              className="px-6 py-3 bg-white/10 text-white font-semibold rounded-lg hover:bg-white/20 transition-all"
             >
               Cancel
             </button>
@@ -174,17 +174,17 @@ function ReviewModal({ course, userReview, onClose, onSubmit }) {
 function MyReviews({ reviews, onDelete }) {
   return (
     <div className="space-y-4">
-      <h3 className="text-xl font-bold text-[#2F327D] mb-4">My Reviews</h3>
+      <h3 className="text-xl font-bold text-white mb-4">My Reviews</h3>
       {reviews.length === 0 ? (
-        <div className="p-8 bg-[#f6f8fc] rounded-xl border border-dashed border-[#2F327D]/10 text-center text-gray-500">
+        <div className="p-8 bg-white/[0.05] rounded-xl border border-dashed border-white/10 text-center text-gray-500">
           You haven't reviewed any courses yet.
         </div>
       ) : (
         reviews.map((review) => (
-          <div key={review.id} className="p-4 bg-[#f6f8fc] rounded-xl border border-[#2F327D]/10">
+          <div key={review.id} className="p-4 bg-white/[0.05] rounded-xl border border-white/10">
             <div className="flex justify-between items-start mb-3">
               <div>
-                <h4 className="font-semibold text-[#2F327D]">{review.courseTitle}</h4>
+                <h4 className="font-semibold text-white">{review.courseTitle}</h4>
                 <div className="flex items-center gap-1 text-yellow-400 mt-1">
                   {Array.from({ length: 5 }).map((_, i) => (
                     <IconStar
@@ -202,7 +202,7 @@ function MyReviews({ reviews, onDelete }) {
                 <IconTrash className="text-base" />
               </button>
             </div>
-            <p className="text-[#696984] text-sm">{review.comment}</p>
+            <p className="text-slate-300 text-sm">{review.comment}</p>
             <div className="text-xs text-gray-500 mt-2">
               {new Date(review.createdAt || review.created_at).toLocaleDateString('en-US', {
                 year: 'numeric',
@@ -229,11 +229,11 @@ function MeetingInbox({ notifications, user }) {
   return (
     <div className="space-y-8">
       <div>
-        <h3 className="text-xl font-bold text-[#2F327D] mb-4 flex items-center gap-2">
+        <h3 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
           <IconCalendar className="text-[#00CBB8]" /> Replies from Teachers & Admin
         </h3>
         {replies.length === 0 ? (
-          <div className="p-6 bg-[#f6f8fc] rounded-xl border border-dashed border-[#2F327D]/10 text-center text-gray-500 text-sm">
+          <div className="p-6 bg-white/[0.05] rounded-xl border border-dashed border-white/10 text-center text-gray-500 text-sm">
             No replies yet. Request a 1-on-1 meeting from any of your courses.
           </div>
         ) : (
@@ -251,17 +251,17 @@ function MeetingInbox({ notifications, user }) {
         )}
       </div>
       <div>
-        <h3 className="text-xl font-bold text-[#2F327D] mb-4 flex items-center gap-2">
+        <h3 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
           <IconBell className="text-[#00CBB8]" /> My Requests
         </h3>
         {myRequests.length === 0 ? (
-          <div className="p-6 bg-[#f6f8fc] rounded-xl border border-dashed border-[#2F327D]/10 text-center text-gray-500 text-sm">
+          <div className="p-6 bg-white/[0.05] rounded-xl border border-dashed border-white/10 text-center text-gray-500 text-sm">
             You haven&apos;t requested any private meetings yet.
           </div>
         ) : (
           <div className="space-y-3">
             {myRequests.map((n) => (
-              <div key={n.id} className="p-4 bg-[#f6f8fc] rounded-xl border border-[#2F327D]/10 flex items-start justify-between gap-4">
+              <div key={n.id} className="p-4 bg-white/[0.05] rounded-xl border border-white/10 flex items-start justify-between gap-4">
                 <div>
                   <p className="text-[#475069] text-sm">{n.message}</p>
                   <div className="text-xs text-gray-500 mt-1.5">{new Date(n.createdAt).toLocaleString()}</div>
@@ -372,14 +372,14 @@ export default function UserDashboard() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-[#05060f] via-[#091124] to-[#0a152e] text-[#2F327D] flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-[#05060f] via-[#091124] to-[#0a152e] text-white flex items-center justify-center">
         <div className="w-12 h-12 border-4 border-[#00CBB8]/20 border-t-[#00CBB8] rounded-full animate-spin"></div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#05060f] via-[#091124] to-[#0a152e] text-[#2F327D]">
+    <div className="min-h-screen bg-gradient-to-br from-[#05060f] via-[#091124] to-[#0a152e] text-white">
       <Navbar />
       <div className="container mx-auto px-4 sm:px-6 lg:px-12 py-8">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12">
@@ -387,19 +387,19 @@ export default function UserDashboard() {
             <h1 className="text-4xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-[#7ef2d6] via-[#d6a5ff] to-[#8fd8ff]">
               User Dashboard
             </h1>
-            <p className="text-[#696984]/90 mt-2 text-lg">
+            <p className="text-slate-400 mt-2 text-lg">
               Welcome back, {user?.username || 'User'}! Manage your courses and reviews.
             </p>
           </div>
           <button
             onClick={handleLogout}
-            className="px-6 py-2 bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-[#2F327D] border border-red-500/20 rounded-lg transition font-medium"
+            className="px-6 py-2 bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white border border-red-500/20 rounded-lg transition font-medium"
           >
             Logout
           </button>
         </div>
 
-        <div className="flex flex-wrap gap-2 mb-8 border-b border-[#2F327D]/10 pb-4">
+        <div className="flex flex-wrap gap-2 mb-8 border-b border-white/10 pb-4">
           {[
             { id: 'courses', label: 'My Courses', icon: <IconBookOpen className="text-sm" /> },
             { id: 'reviews', label: 'My Reviews', icon: <IconStar className="text-sm" /> },
@@ -408,7 +408,7 @@ export default function UserDashboard() {
             <button
               key={item.id}
               onClick={() => setActiveTab(item.id)}
-              className={`relative px-6 py-2.5 rounded-full font-medium text-sm transition-all duration-300 flex items-center gap-2 ${activeTab === item.id ? 'bg-[#00CBB8]/10 text-[#00CBB8] border border-[#00CBB8]/30 shadow-[0_0_15px_rgba(0,230,208,0.1)]' : 'bg-transparent text-[#696984]/90 hover:text-[#2F327D] hover:bg-[#f6f8fc] border border-transparent'}`}
+              className={`relative px-6 py-2.5 rounded-full font-medium text-sm transition-all duration-300 flex items-center gap-2 ${activeTab === item.id ? 'bg-[#00CBB8]/10 text-[#00CBB8] border border-[#00CBB8]/30 shadow-[0_0_15px_rgba(0,230,208,0.1)]' : 'bg-transparent text-slate-400 hover:text-white hover:bg-white/5 border border-transparent'}`}
             >
               {item.icon}
               {item.label}
@@ -425,7 +425,7 @@ export default function UserDashboard() {
           {activeTab === 'courses' && (
             <div className="space-y-6">
               {entries.length === 0 ? (
-                <div className="py-16 text-center text-gray-500 bg-[#f6f8fc] rounded-2xl border border-dashed border-[#2F327D]/10">
+                <div className="py-16 text-center text-gray-500 bg-white/[0.05] rounded-2xl border border-dashed border-white/10">
                   <IconBookOpen className="text-4xl mx-auto mb-4 text-gray-600" />
                   <p className="text-lg">No enrolled courses yet.</p>
                   <p className="text-sm mt-2">Browse our course catalog to get started!</p>

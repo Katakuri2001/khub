@@ -41,7 +41,7 @@ function ProgressRing({ percent }) {
           </linearGradient>
         </defs>
       </svg>
-      <div className="absolute inset-0 flex items-center justify-center text-sm font-bold text-[#2F327D]">{clamped}%</div>
+      <div className="absolute inset-0 flex items-center justify-center text-sm font-bold text-white">{clamped}%</div>
     </div>
   );
 }
@@ -61,13 +61,13 @@ function CourseCard({ course, subscription, progressPercent, onPay }) {
   const unpaidRemains = subscription && !subscription.active && payments.some((p) => !p.paid);
 
   return (
-    <div className="group relative rounded-2xl overflow-hidden bg-gradient-to-br from-white/5 to-white/[0.02] border border-[#2F327D]/10 hover:border-cyan-400/40 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_50px_rgba(6,182,212,0.15)] backdrop-blur-md flex flex-col">
+    <div className="group relative rounded-2xl overflow-hidden bg-gradient-to-br from-white/5 to-white/[0.02] border border-white/10 hover:border-cyan-400/40 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_50px_rgba(6,182,212,0.15)] backdrop-blur-md flex flex-col">
       <div className="relative h-40 overflow-hidden">
         {course.cover ? (
           <img src={course.cover} alt={course.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
         ) : (
           <div className="w-full h-full bg-gradient-to-br from-cyan-600 via-blue-700 to-indigo-800 flex items-center justify-center">
-            <IconPlay className="text-[#2F327D]/40 text-4xl group-hover:scale-110 transition-transform duration-300" />
+            <IconPlay className="text-white/40 text-4xl group-hover:scale-110 transition-transform duration-300" />
           </div>
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-[#05060f] via-transparent to-transparent" />
@@ -84,16 +84,16 @@ function CourseCard({ course, subscription, progressPercent, onPay }) {
         </span>
       </div>
       <div className="p-5 flex flex-col gap-3 flex-1">
-        <h3 className="text-lg font-bold text-[#2F327D] line-clamp-1">{course.title}</h3>
-        <p className="text-sm text-[#696984]/90 line-clamp-2">{course.description}</p>
+        <h3 className="text-lg font-bold text-white line-clamp-1">{course.title}</h3>
+        <p className="text-sm text-slate-400 line-clamp-2">{course.description}</p>
         <div className="flex items-center gap-4 mt-auto pt-2">
           <ProgressRing percent={progressPercent} />
           <div className="text-sm space-y-1.5">
-            <div className="flex items-center gap-2 text-[#696984]">
-              <IconLock className="text-[#00CBB8] text-xs" /> Visible: <span className="text-[#2F327D] font-medium">{visible}/{parts}</span> modules
+            <div className="flex items-center gap-2 text-slate-300">
+              <IconLock className="text-[#00CBB8] text-xs" /> Visible: <span className="text-white font-medium">{visible}/{parts}</span> modules
             </div>
-            <div className="flex items-center gap-2 text-[#696984]">
-              <IconCheck className="text-emerald-400 text-xs" /> Lessons done: <span className="text-[#2F327D] font-medium">{progressPercent}%</span>
+            <div className="flex items-center gap-2 text-slate-300">
+              <IconCheck className="text-emerald-400 text-xs" /> Lessons done: <span className="text-white font-medium">{progressPercent}%</span>
             </div>
           </div>
         </div>
@@ -103,7 +103,7 @@ function CourseCard({ course, subscription, progressPercent, onPay }) {
             disabled={visible === 0}
             className={`flex-1 py-2.5 rounded-xl font-semibold text-sm transition-all duration-300 ${
               visible === 0
-                ? 'bg-[#f6f8fc] text-gray-500 cursor-not-allowed border border-[#2F327D]/10'
+                ? 'bg-white/[0.05] text-gray-500 cursor-not-allowed border border-white/10'
                 : 'btn-neon transform hover:scale-[1.03]'
             }`}
           >
@@ -160,8 +160,8 @@ function PayModal({ subscription, course, onClose, onPaid }) {
     <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 fade-in-up">
       <div className="glass-morphism rounded-3xl p-8 max-w-md w-full border border-purple-400/30 shadow-[0_0_60px_rgba(147,51,234,0.2)]">
         <h3 className="text-2xl font-bold gradient-text mb-2">Final Installment</h3>
-        <p className="text-[#696984]/90 text-sm mb-6">
-          Unlock the remaining half of <span className="text-[#2F327D] font-medium">{course?.title}</span>.
+        <p className="text-slate-400 text-sm mb-6">
+          Unlock the remaining half of <span className="text-white font-medium">{course?.title}</span>.
         </p>
         {error && <div className="mb-4 p-3 bg-red-500/15 border border-red-500/40 text-red-300 rounded-xl text-sm">{error}</div>}
         <div className="border-2 border-dashed border-purple-500/30 rounded-2xl bg-purple-950/10 hover:border-purple-400/50 transition-all mb-6">
@@ -174,7 +174,7 @@ function PayModal({ subscription, course, onClose, onPaid }) {
               <button onClick={() => setScreenshot('')} className="mt-1 text-xs text-red-400 hover:underline">Remove</button>
             </div>
           ) : (
-            <label className="h-32 flex flex-col items-center justify-center cursor-pointer text-[#696984]/90 hover:text-purple-300">
+            <label className="h-32 flex flex-col items-center justify-center cursor-pointer text-slate-400 hover:text-purple-300">
               <IconUpload className="text-2xl mb-2" />
               <span className="text-sm">Upload payment proof</span>
               <input type="file" className="hidden" accept="image/*" onChange={handleFile} />
@@ -189,7 +189,7 @@ function PayModal({ subscription, course, onClose, onPaid }) {
           >
             {submitting ? 'Submitting...' : 'Submit Payment'}
           </button>
-          <button onClick={onClose} className="px-5 py-3 rounded-xl bg-[#eef1f7] hover:bg-white/20 transition-colors font-semibold">
+          <button onClick={onClose} className="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 transition-colors font-semibold">
             Cancel
           </button>
         </div>
@@ -263,12 +263,12 @@ export default function MyCourses() {
     .filter((e) => e.course);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#030417] via-[#061032] to-[#081225] text-[#2F327D]">
+    <div className="min-h-screen bg-gradient-to-br from-[#030417] via-[#061032] to-[#081225] text-white">
       <Navbar />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-10">
         <div className="mb-8 fade-in-up">
           <h1 className="text-3xl sm:text-4xl font-extrabold gradient-text font-Lexend">My Courses</h1>
-          <p className="text-[#696984]/90 mt-2">Everything you are enrolled in, with live completion tracking.</p>
+          <p className="text-slate-400 mt-2">Everything you are enrolled in, with live completion tracking.</p>
         </div>
 
         {justSubscribed && (
@@ -285,7 +285,7 @@ export default function MyCourses() {
         ) : entries.length === 0 ? (
           <div className="py-20 text-center glass-morphism rounded-3xl fade-in-up">
             <IconClock className="text-4xl mx-auto mb-4 text-gray-600" />
-            <p className="text-lg text-[#696984]">You have no subscribed courses yet.</p>
+            <p className="text-lg text-slate-300">You have no subscribed courses yet.</p>
             <Link to="/Course" className="btn-neon inline-block mt-6 px-6 py-3 rounded-full font-semibold transform hover:scale-105 transition-transform">
               Browse Courses
             </Link>

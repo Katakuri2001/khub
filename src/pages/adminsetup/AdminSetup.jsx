@@ -84,15 +84,15 @@ export default function AdminSetup() {
 
   if (success)
     return (
-      <div className="min-h-screen bg-animated text-[#2F327D] flex items-center justify-center">
-        <div className="bg-white border border-[#2F327D]/10 shadow-[var(--khub-shadow-lg)] rounded-3xl p-8 text-center">
+      <div className="min-h-screen bg-animated text-white flex items-center justify-center">
+        <div className="bg-white/[0.06] border border-white/10 shadow-[var(--khub-shadow-lg)] rounded-3xl p-8 text-center">
           <div className="w-16 h-16 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
             <IconCheck className="text-3xl text-green-400" />
           </div>
           <h2 className="text-3xl font-bold bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent mb-4">
             Admin Account Created!
           </h2>
-          <p className="text-[#696984] mb-6">
+          <p className="text-slate-300 mb-6">
             Your admin account has been successfully created. You will be redirected to the login
             page.
           </p>
@@ -102,9 +102,9 @@ export default function AdminSetup() {
     );
 
   return (
-    <div className="min-h-screen bg-animated text-[#2F327D] flex items-center justify-center">
+    <div className="min-h-screen bg-animated text-white flex items-center justify-center">
       <div className="w-full max-w-md mx-auto px-4">
-        <div className="bg-white border border-[#2F327D]/10 shadow-[var(--khub-shadow-lg)] rounded-3xl p-8">
+        <div className="bg-white/[0.06] border border-white/10 shadow-[var(--khub-shadow-lg)] rounded-3xl p-8">
           <div className="text-center mb-8">
             <div className="w-16 h-16 bg-cyan-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
               <IconUser className="text-3xl text-[#00CBB8]" />
@@ -112,7 +112,7 @@ export default function AdminSetup() {
             <h2 className="text-3xl font-bold bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent mb-2">
               Create Admin Account
             </h2>
-            <p className="text-[#696984] text-sm">Set up the first administrator for K_HUB</p>
+            <p className="text-slate-300 text-sm">Set up the first administrator for K_HUB</p>
           </div>
           <form onSubmit={handleSubmit} className="space-y-6">
             {errors.submit && (
@@ -130,7 +130,7 @@ export default function AdminSetup() {
                 name="username"
                 value={form.username}
                 onChange={handleChange}
-                className="khub-input text-[#2F327D] placeholder-gray-400 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 transition-all duration-300"
+                className="khub-input text-white placeholder-gray-400 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 transition-all duration-300"
                 placeholder="Enter admin username"
                 required
               />
@@ -146,7 +146,7 @@ export default function AdminSetup() {
                 name="email"
                 value={form.email}
                 onChange={handleChange}
-                className="khub-input text-[#2F327D] placeholder-gray-400 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 transition-all duration-300"
+                className="khub-input text-white placeholder-gray-400 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 transition-all duration-300"
                 placeholder="admin@khub.com"
                 required
               />
@@ -162,7 +162,7 @@ export default function AdminSetup() {
                 name="password"
                 value={form.password}
                 onChange={handleChange}
-                className="khub-input text-[#2F327D] placeholder-gray-400 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 transition-all duration-300"
+                className="khub-input text-white placeholder-gray-400 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 transition-all duration-300"
                 placeholder="Enter secure password"
                 required
               />
@@ -178,7 +178,7 @@ export default function AdminSetup() {
                 name="confirmPassword"
                 value={form.confirmPassword}
                 onChange={handleChange}
-                className="khub-input text-[#2F327D] placeholder-gray-400 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 transition-all duration-300"
+                className="khub-input text-white placeholder-gray-400 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 transition-all duration-300"
                 placeholder="Confirm your password"
                 required
               />
@@ -196,12 +196,12 @@ export default function AdminSetup() {
                 name="adminKey"
                 value={form.adminKey}
                 onChange={handleChange}
-                className="khub-input text-[#2F327D] placeholder-gray-400 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 transition-all duration-300"
+                className="khub-input text-white placeholder-gray-400 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20 transition-all duration-300"
                 placeholder="Enter admin setup key"
                 required
               />
               {errors.adminKey && <p className="text-red-400 text-sm mt-1">{errors.adminKey}</p>}
-              <p className="text-[#696984]/90 text-xs mt-2">
+              <p className="text-slate-400 text-xs mt-2">
                 This key is required for initial admin setup
               </p>
             </div>
@@ -213,7 +213,7 @@ export default function AdminSetup() {
               {submitting ? (
                 <>
                   <svg
-                    className="animate-spin -ml-1 mr-3 h-5 w-5 text-[#2F327D]"
+                    className="animate-spin -ml-1 mr-3 h-5 w-5 text-white"
                     xmlns="http://www.w3.org/2000/svg"
                     fill="none"
                     viewBox="0 0 24 24"
@@ -239,7 +239,7 @@ export default function AdminSetup() {
               )}
             </button>
             <div className="text-center">
-              <p className="text-[#696984]/90 text-sm">
+              <p className="text-slate-400 text-sm">
                 Already have an admin account?{' '}
                 <button
                   type="button"

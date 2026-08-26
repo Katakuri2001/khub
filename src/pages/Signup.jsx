@@ -63,19 +63,19 @@ export default function Signup() {
       <button
         type="button"
         onClick={() => navigate('/')}
-        className="absolute top-6 left-6 z-20 flex items-center justify-center w-11 h-11 rounded-full bg-white border border-[#2F327D]/15 text-[#2F327D] shadow-md hover:border-[#00CBB8] hover:text-[#00CBB8] transition-colors"
+        className="absolute top-6 left-6 z-20 flex items-center justify-center w-11 h-11 rounded-full bg-white/[0.06] border border-white/15 text-white shadow-md hover:border-[#00CBB8] hover:text-[#00CBB8] transition-colors"
         aria-label="Back to home"
       >
         <IconArrowLeft className="w-6 h-6" />
       </button>
       <div className="w-full max-w-5xl mx-auto px-4 relative z-10 fade-in-up">
-        <div className="bg-white border border-[#2F327D]/10 rounded-3xl overflow-hidden shadow-[var(--khub-shadow-lg)] grid grid-cols-1 lg:grid-cols-2">
+        <div className="bg-white/[0.06] border border-white/10 rounded-3xl overflow-hidden shadow-[var(--khub-shadow-lg)] grid grid-cols-1 lg:grid-cols-2">
           <div className="p-8 lg:p-12">
             <div className="text-center mb-8">
-              <h1 className="text-[#2F327D] text-3xl lg:text-4xl font-bold mb-1 font-Lexend">
+              <h1 className="text-white text-3xl lg:text-4xl font-bold mb-1 font-Lexend">
                 Join K-Hub
               </h1>
-              <p className="text-[#696984] text-base font-Poppins">
+              <p className="text-slate-300 text-base font-Poppins">
                 Create your account and unlock your future
               </p>
             </div>
@@ -86,7 +86,7 @@ export default function Signup() {
                 </div>
               )}
               <div>
-                <label htmlFor="username" className="block text-[#2F327D] font-medium mb-2 text-sm font-Poppins">
+                <label htmlFor="username" className="block text-white font-medium mb-2 text-sm font-Poppins">
                   Username
                 </label>
                 <input
@@ -100,7 +100,7 @@ export default function Signup() {
                 />
               </div>
               <div>
-                <label htmlFor="email" className="block text-[#2F327D] font-medium mb-2 text-sm font-Poppins">
+                <label htmlFor="email" className="block text-white font-medium mb-2 text-sm font-Poppins">
                   Email
                 </label>
                 <input
@@ -114,7 +114,7 @@ export default function Signup() {
                 />
               </div>
               <div>
-                <label htmlFor="password" className="block text-[#2F327D] font-medium mb-2 text-sm font-Poppins">
+                <label htmlFor="password" className="block text-white font-medium mb-2 text-sm font-Poppins">
                   Password
                 </label>
                 <div className="relative">
@@ -138,7 +138,7 @@ export default function Signup() {
                 <div className="mt-3">
                   <div className="flex gap-1.5">
                     {[0, 1, 2, 3].map((i) => (
-                      <div key={i} className="h-1.5 flex-1 rounded-full bg-[#eef1f7] overflow-hidden">
+                      <div key={i} className="h-1.5 flex-1 rounded-full bg-white/10 overflow-hidden">
                         <div
                           className={`h-full rounded-full bg-gradient-to-r ${strengthColor} transition-all duration-500`}
                           style={{ width: password && i < strength ? '100%' : '0%' }}
@@ -146,7 +146,7 @@ export default function Signup() {
                       </div>
                     ))}
                   </div>
-                  <div className="mt-1.5 text-xs text-[#696984]/80 font-Poppins">
+                  <div className="mt-1.5 text-xs text-slate-400 font-Poppins">
                     {password ? `Strength: ${strengthLabel}` : 'Password strength'}
                   </div>
                 </div>
@@ -154,7 +154,7 @@ export default function Signup() {
                   {RULES.map((rule) => {
                     const ok = rule.test(password);
                     return (
-                      <li key={rule.id} className={`flex items-center gap-2 text-xs transition-colors duration-300 ${ok ? 'text-emerald-500' : 'text-[#696984]/60'}`}>
+                      <li key={rule.id} className={`flex items-center gap-2 text-xs transition-colors duration-300 ${ok ? 'text-emerald-400' : 'text-slate-500'}`}>
                         {ok ? <IconCheck className="text-sm" /> : <IconX className="text-sm" />}
                         {rule.label}
                       </li>
@@ -170,12 +170,12 @@ export default function Signup() {
                 {submitting ? 'Creating account...' : 'Create Account'}
               </button>
               <div className="text-center pt-2">
-                <p className="text-[#696984] text-sm font-Poppins">
+                <p className="text-slate-300 text-sm font-Poppins">
                   Already have an account?{' '}
                   <button
                     type="button"
                     onClick={() => navigate('/login')}
-                    className="text-[#00CBB8] hover:text-[#2F327D] font-semibold transition-colors duration-200"
+                    className="text-[#00CBB8] hover:text-white font-semibold transition-colors duration-200"
                   >
                     Sign In
                   </button>
@@ -193,8 +193,8 @@ export default function Signup() {
                     <span key={i} className="text-lg">★</span>
                   ))}
                 </div>
-                <p className="text-[#2F327D] text-sm italic">“The most futuristic learning platform I have ever used.”</p>
-                <p className="text-[#696984] text-xs mt-2">— 12,000+ learners already inside</p>
+                <p className="text-white text-sm italic">“The most futuristic learning platform I have ever used.”</p>
+                <p className="text-slate-300 text-xs mt-2">— 12,000+ learners already inside</p>
               </div>
             </div>
           </div>

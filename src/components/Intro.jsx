@@ -31,7 +31,7 @@ export default function Intro({ onComplete }) {
           }`}
         >
           <div className="absolute -inset-8 rounded-full bg-gradient-to-r from-[#00CBB8]/20 via-[#5B72EE]/15 to-[#00CBB8]/20 blur-xl animate-pulse" />
-          <div className="relative w-32 h-32 sm:w-40 sm:h-40 rounded-full overflow-hidden border-2 border-white/20 shadow-[0_0_50px_rgba(0,203,184,0.35)] bg-white p-2">
+          <div className="relative w-32 h-32 sm:w-40 sm:h-40 rounded-full overflow-hidden border-2 border-white/20 shadow-[0_0_50px_rgba(0,203,184,0.35)] bg-white/[0.06] p-2">
             <img src={LOGO} alt="K-Hub" className="w-full h-full object-cover rounded-full" />
           </div>
         </div>
