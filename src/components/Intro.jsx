@@ -1,13 +1,10 @@
 import { useEffect, useState } from 'react';
 
-const KHUB_LOGO_REMOTE =
-  'https://raw.githubusercontent.com/heinhtetzaw1212/assets/main/IMG_8724.PNG';
-const KHUB_LOGO_LOCAL = '/assets/Group%20111-DBo5oW6Z.png'; // fallback (same as navbar)
+const KHUB_LOGO = '/assets/Group%20111-DBo5oW6Z.png'; // project K-Hub logo (same as navbar/footer)
 const TAKUMI_LOGO = '/assets/Takumivertex-CGsXQl9c.jpg'; // same as footer
 
 export default function Intro({ onComplete }) {
   const [phase, setPhase] = useState('enter');
-  const [logoSrc, setLogoSrc] = useState(KHUB_LOGO_REMOTE);
 
   useEffect(() => {
     const t1 = setTimeout(() => setPhase('hold'), 300);
@@ -58,8 +55,7 @@ export default function Intro({ onComplete }) {
         <div className={`khub-intro-float relative mb-10 transition-all duration-700 ${phase === 'enter' ? 'opacity-0 scale-90' : 'opacity-100 scale-100'}`}>
           <div className="relative w-48 h-48 md:w-64 md:h-64 flex items-center justify-center rounded-[2.5rem] bg-black shadow-2xl overflow-hidden ring-1 ring-white/5">
             <img
-              src={logoSrc}
-              onError={() => setLogoSrc(KHUB_LOGO_LOCAL)}
+              src={KHUB_LOGO}
               alt="K-Hub Logo"
               className="relative z-10 w-full h-full object-cover brightness-[1.05]"
             />
