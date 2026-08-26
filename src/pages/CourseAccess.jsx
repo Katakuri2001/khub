@@ -162,8 +162,8 @@ export default function CourseAccess() {
           <div className="absolute -top-20 -right-20 w-64 h-64 bg-[#00CBB8]/10 blur-[80px] rounded-full pointer-events-none" />
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
             <div className="flex items-center gap-5">
-              <div className="p-3 rounded-2xl bg-gradient-to-br from-[#5B72EE] to-[#29B9E7] hidden sm:block">
-                <IconBook className="text-white text-2xl" />
+              <div className="p-2.5 rounded-xl bg-gradient-to-br from-[#5B72EE] to-[#29B9E7] hidden sm:block">
+                <IconBook className="text-white w-5 h-5" />
               </div>
               <div>
                 <h1 className="text-2xl sm:text-3xl font-extrabold text-white font-Lexend">{course?.title}</h1>
@@ -265,7 +265,7 @@ export default function CourseAccess() {
                     }
                     return (
                       <div className="aspect-video flex flex-col items-center justify-center gap-4 bg-gradient-to-br from-[#252641] to-[#2f327d]">
-                        <IconPlay className="text-5xl text-[#00CBB8]" />
+                        <IconPlay className="w-8 h-8 text-[#00CBB8]" />
                         <p className="text-white/80">External resource</p>
                         <a href={activeLesson.videoUrl} target="_blank" rel="noreferrer" className="btn-neon px-6 py-2.5 rounded-full font-semibold text-sm">
                           Open Resource
@@ -302,7 +302,7 @@ export default function CourseAccess() {
             ) : (
               <div className="h-full min-h-[320px] rounded-3xl border border-dashed border-[#2F327D]/20 bg-white/70 flex flex-col items-center justify-center text-center p-10 fade-in-up">
                 <div className="p-5 rounded-full bg-[#00CBB8]/12 mb-5 float-animation">
-                  <IconPlay className="text-4xl text-[#00CBB8]" />
+                  <IconPlay className="w-8 h-8 text-[#00CBB8]" />
                 </div>
                 <h3 className="text-xl font-bold text-white font-Lexend">Select a lesson to start learning</h3>
                 <p className="text-slate-300 mt-2 max-w-sm font-Poppins">

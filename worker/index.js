@@ -695,12 +695,13 @@ function normalizeBundle(row) {
 }
 
 async function resolveLegacyCourseId(db, courseId) {
+  const target = String(courseId);
   try {
-    const direct = await db.prepare('SELECT id FROM legacy_courses WHERE id = ?').bind(courseId).first();
+    const direct = await db.prepare('SELECT CAST(id AS TEXT) AS id FROM legacy_courses WHERE CAST(id AS TEXT) = ?').bind(target).first();
     if (direct) return direct.id;
-    const course = await db.prepare('SELECT title FROM courses WHERE id = ?').bind(courseId).first();
+    const course = await db.prepare('SELECT title FROM courses WHERE id = ?').bind(target).first();
     if (course && course.title) {
-      const legacy = await db.prepare('SELECT id FROM legacy_courses WHERE title = ? LIMIT 1').bind(course.title).first();
+      const legacy = await db.prepare('SELECT CAST(id AS TEXT) AS id FROM legacy_courses WHERE title = ? LIMIT 1').bind(course.title).first();
       if (legacy) return legacy.id;
     }
   } catch {
@@ -710,10 +711,20 @@ async function resolveLegacyCourseId(db, courseId) {
 }
 
 async function listLessonsByCourse(db, courseId) {
-  const legacyId = await resolveLegacyCourseId(db, courseId);
-  const targetId = legacyId != null ? legacyId : String(courseId);
-  const rows = await db.prepare('SELECT * FROM lessons WHERE courseId = ? AND deletedAt IS NULL ORDER BY orderIndex ASC').bind(targetId).all();
-  return rows.results.map(normalizeLesson);
+  const target = String(courseId);
+  const candidates = new Set([target]);
+  try {
+    const legacyId = await resolveLegacyCourseId(db, target);
+    if (legacyId != null) candidates.add(String(legacyId));
+  } catch {
+    /* fall back to the bare id */
+  }
+  let rows = { results: [] };
+  for (const candidate of candidates) {
+    rows = await db.prepare('SELECT * FROM lessons WHERE CAST(courseId AS TEXT) = ? AND deletedAt IS NULL ORDER BY orderIndex ASC').bind(candidate).all();
+    if (rows.results && rows.results.length > 0) break;
+  }
+  return (rows.results || []).map(normalizeLesson);
 }
 
 function stripLockedMedia(lesson) {
@@ -874,7 +885,7 @@ async function listProgressForUser(db, userId, courseId = null) {
 
 async function insertLesson(db, lesson) {
   const legacyId = await resolveLegacyCourseId(db, lesson.courseId);
-  const targetId = legacyId != null ? legacyId : String(lesson.courseId);
+  const targetId = legacyId != null ? String(legacyId) : String(lesson.courseId);
   await db.prepare(
     'INSERT INTO lessons (id, courseId, title, description, isFree, videoUrl, pdfKey, pdfUrl, pdfSize, orderIndex, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
   )
@@ -1570,6 +1581,12 @@ async function handleApiCourses(request, env, origin, user) {
   if (method === 'PUT' && courseId) {
     if (!isAuthorized(user, ['admin', 'sub-admin', 'teacher'])) {
       return buildResponse({ message: 'Forbidden' }, 403, createHeaders(origin));
+    }
+    if (normalizeRole(user.role) === 'teacher') {
+      const owned = await queryCourseById(env.KHUB_DB, courseId);
+      if (!owned || String(owned.author).toLowerCase() !== String(user.email).toLowerCase()) {
+        return buildResponse({ message: 'You can only update your own courses' }, 403, createHeaders(origin));
+      }
     }
     const body = await request.json().catch(() => ({}));
     const updated = await updateCourse(env.KHUB_DB, courseId, body);

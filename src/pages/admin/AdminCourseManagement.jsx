@@ -776,17 +776,17 @@ function AdminCourseManagement() {
           <div className="flex flex-col sm:flex-row justify-center gap-4 mb-8">
             <button
               onClick={() => setShowForm(true)}
-              className="inline-flex items-center gap-3 px-6 py-3 rounded-full bg-gradient-to-r from-[#00F0D0] to-[#5B72EE] text-black font-semibold shadow-lg transform hover:scale-105 transition"
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm rounded-full bg-gradient-to-r from-[#00CBB8] to-[#29B9E7] text-[#06202b] font-semibold shadow-md hover:shadow-lg transform hover:scale-[1.03] transition"
             >
-              <IconPlus />
+              <IconPlus className="w-3.5 h-3.5" />
               Create New Course
             </button>
             <button
               onClick={handleSeed}
               disabled={loading}
-              className="inline-flex items-center gap-3 px-6 py-3 rounded-full border border-gray-700 text-[#475069] hover:bg-white/5 transition disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm rounded-full border border-white/20 text-slate-300 hover:bg-red-500/10 hover:border-red-500/40 hover:text-red-400 transition disabled:opacity-50"
             >
-              <IconDatabase />
+              <IconDatabase className="w-3.5 h-3.5" />
               {loading ? 'Processing...' : 'Seed Demo Data'}
             </button>
           </div>

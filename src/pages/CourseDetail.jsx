@@ -1,6 +1,7 @@
 import { useEffect, useState, lazy, Suspense } from 'react';
 import { useParams, useLocation, useNavigate } from 'react-router-dom';
 import { fetchCourses, fetchCourse, fetchCourseVideos } from '../api/coursesApi';
+import { resolveMediaUrl } from '../api/request';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import Reviews from '../components/Reviews';
@@ -146,8 +147,9 @@ export default function CourseDetail() {
         <div className="absolute inset-0 bg-[#252641]/55" />
         {course?.cover || course?.thumbnail ? (
           <img
-            src={course.cover || course.thumbnail}
+            src={resolveMediaUrl(course.cover || course.thumbnail)}
             alt={course.title}
+            onError={(e) => { e.currentTarget.style.display = 'none'; }}
             className="w-full h-full object-cover"
           />
         ) : (
@@ -185,14 +187,14 @@ export default function CourseDetail() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
                 <div className="bg-white/[0.05] rounded-xl p-6 border border-white/10">
                   <div className="flex items-center space-x-3 mb-4">
-                    <IconAward className="text-2xl text-[#00CBB8]" />
+                    <IconAward className="w-5 h-5 text-[#00CBB8]" />
                     <h3 className="text-xl font-semibold text-white">Certificate</h3>
                   </div>
                   <p className="text-slate-300">Receive a certificate upon completion</p>
                 </div>
                 <div className="bg-white/[0.05] rounded-xl p-6 border border-white/10">
                   <div className="flex items-center space-x-3 mb-4">
-                    <IconInfinity className="text-2xl text-[#00CBB8]" />
+                    <IconInfinity className="w-5 h-5 text-[#00CBB8]" />
                     <h3 className="text-xl font-semibold text-white">Lifetime Access</h3>
                   </div>
                   <p className="text-slate-300">Access course content forever</p>
@@ -278,11 +280,11 @@ export default function CourseDetail() {
           <div className="space-y-6">
             <div className="bg-white/[0.06] border border-white/10 shadow-[var(--khub-shadow-md)] rounded-2xl p-4 sm:p-6 lg:sticky lg:top-24">
               <div className="aspect-video bg-gradient-to-br from-[#5B72EE] to-[#29B9E7] rounded-xl mb-6 overflow-hidden">
-                {course?.cover || course?.thumbnail ? (
-                  <img src={course.cover || course.thumbnail} alt={course.title} className="w-full h-full object-cover" />
+                {resolveMediaUrl(course?.cover || course?.thumbnail) ? (
+                  <img src={resolveMediaUrl(course.cover || course.thumbnail)} alt={course.title} onError={(e) => { e.currentTarget.style.display = 'none'; }} className="w-full h-full object-cover" />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center">
-                    <IconPlay className="text-4xl text-white/80" />
+                    <IconPlay className="w-7 h-7 text-white/80" />
                   </div>
                 )}
               </div>

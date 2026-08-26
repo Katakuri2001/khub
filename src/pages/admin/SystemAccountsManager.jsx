@@ -111,6 +111,12 @@ export default function SystemAccountsManager({ isSubadmin }) {
       (u.username.toLowerCase().includes(query.toLowerCase()) ||
         u.email.toLowerCase().includes(query.toLowerCase())),
   );
+  const admins = users.filter(
+    (u) =>
+      u.role === 'admin' &&
+      (u.username.toLowerCase().includes(query.toLowerCase()) ||
+        u.email.toLowerCase().includes(query.toLowerCase())),
+  );
   const subadmins = users.filter(
     (u) =>
       u.role === 'subadmin' &&
@@ -147,6 +153,7 @@ export default function SystemAccountsManager({ isSubadmin }) {
             { id: 'users', label: 'Students', count: students.length },
             { id: 'teachers', label: 'Teachers', count: teacherList.length },
             { id: 'subadmins', label: 'Sub-Admins', count: subadmins.length },
+            { id: 'admins', label: 'Admins', count: admins.length },
             { id: 'create', label: '+ Create Role', count: null },
           ].map((item) => (
             <button
@@ -222,6 +229,30 @@ export default function SystemAccountsManager({ isSubadmin }) {
                     >
                       Revoke / Delete
                     </button>
+                  )}
+                </div>
+              ))
+            ))}
+          {tab === 'admins' &&
+            (admins.length === 0 ? (
+              <p className="text-slate-400 text-center py-8">No admin accounts found.</p>
+            ) : (
+              admins.map((user) => (
+                <div
+                  key={user.id}
+                  className="group flex justify-between items-center p-4 bg-white/[0.05] hover:bg-white/[0.06] border border-transparent hover:border-amber-400/50 rounded-xl transition-all"
+                >
+                  <div className="flex flex-col">
+                    <span className="text-lg text-amber-200 font-medium flex items-center gap-2">
+                      {user.username}
+                      <span className="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-[10px] font-bold uppercase tracking-wider">
+                        Admin
+                      </span>
+                    </span>
+                    <span className="text-sm text-slate-300 font-mono">{user.email}</span>
+                  </div>
+                  {!isSubadmin && (
+                    <span className="text-xs text-slate-500 italic">Protected</span>
                   )}
                 </div>
               ))

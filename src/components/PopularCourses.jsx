@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { fetchPopularCourses } from '../api/reviewsApi';
+import { resolveMediaUrl } from '../api/request';
 import { IconStar, IconTrendingUp } from './Icons';
 
 export default function PopularCourses() {
@@ -61,11 +62,12 @@ export default function PopularCourses() {
             </div>
 
             <div className="relative z-10 pt-6">
-              {course.cover && (
+              {resolveMediaUrl(course.cover) && (
                 <img
-                  src={course.cover}
+                  src={resolveMediaUrl(course.cover)}
                   alt={course.title}
                   loading="lazy"
+                  onError={(e) => { e.currentTarget.style.display = 'none'; }}
                   className="w-full h-40 object-cover rounded-xl mb-4"
                 />
               )}

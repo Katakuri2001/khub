@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchCourses } from '../api/coursesApi';
+import { resolveMediaUrl } from '../api/request';
 import { IconPlay, IconClock, IconUser } from './Icons';
 
 const FALLBACK_IMG = '/assets/Rectangle%2033-B4wsBTWo.png';
@@ -99,9 +100,9 @@ export default function AnimatedCourses({ limit = 6 }) {
               style={{ animationDelay: `${Math.min(index * 110, 770)}ms` }}
             >
               <div className="relative h-36 sm:h-44 overflow-hidden">
-                {course.cover || course.thumbnail ? (
+                {resolveMediaUrl(course.cover || course.thumbnail) ? (
                   <img
-                    src={course.cover || course.thumbnail}
+                    src={resolveMediaUrl(course.cover || course.thumbnail)}
                     alt={course.title}
                     loading="lazy"
                     className="w-full h-full object-cover group-hover:scale-[1.07] transition-transform duration-500"

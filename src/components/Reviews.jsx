@@ -1,7 +1,18 @@
 import { useEffect, useState } from 'react';
-import { IconStar, IconEdit, IconTrash, IconComment } from './Icons';
+import { Link } from 'react-router-dom';
+import { IconStar, IconEdit, IconTrash } from './Icons';
 import { fetchReviews, createReview, updateReview, deleteReview, fetchCourseRatings } from '../api/reviewsApi';
 import { getStoredUser } from '../utils/auth';
+
+function Stars({ value = 0, size = 'w-3 h-3' }) {
+  return (
+    <div className="flex gap-0.5">
+      {Array.from({ length: 5 }).map((_, i) => (
+        <IconStar key={i} className={`${size} ${i < Math.round(value) ? 'text-amber-400' : 'text-slate-600'}`} />
+      ))}
+    </div>
+  );
+}
 
 export default function Reviews({ courseId = null }) {
   const [reviews, setReviews] = useState([]);
@@ -53,11 +64,11 @@ export default function Reviews({ courseId = null }) {
       setError('Please write a comment');
       return;
     }
-    
+
     setError('');
     setSuccess('');
     setLoading(true);
-    
+
     try {
       if (editing) {
         await updateReview(editing.id, { rating: Number(rating), comment: comment.trim() });
@@ -71,12 +82,12 @@ export default function Reviews({ courseId = null }) {
         });
         setSuccess('Review submitted successfully!');
       }
-      
+
       setRating(5);
       setComment('');
       await loadReviews();
       await loadRatingStats();
-      
+
       setTimeout(() => setSuccess(''), 3000);
     } catch (err) {
       setError(err.message || 'Failed to submit review');
@@ -93,6 +104,7 @@ export default function Reviews({ courseId = null }) {
     setEditing(r);
     setRating(r.rating);
     setComment(r.comment);
+    document.getElementById('khub-review-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
 
   const remove = async (id) => {
@@ -100,15 +112,15 @@ export default function Reviews({ courseId = null }) {
       setError('Please login to delete a review');
       return;
     }
-    
+
     const review = reviews.find(r => r.id === id);
     if (!review || (user.id !== review.userId && user.role !== 'admin')) {
       setError('You can only delete your own reviews');
       return;
     }
-    
+
     if (!confirm('Are you sure you want to delete this review?')) return;
-    
+
     setLoading(true);
     try {
       await deleteReview(id);
@@ -134,213 +146,167 @@ export default function Reviews({ courseId = null }) {
     ? reviews.reduce((sum, r) => sum + (Number(r.rating) || 0), 0) / reviews.length
     : 0);
   const totalReviews = ratingStats?.totalReviews || reviews.length;
-  
-  const breakdown = [5, 4, 3, 2, 1].map((stars) => {
-    const count = ratingStats 
-      ? (stars === 5 ? ratingStats.fiveStar || 0 :
-         stars === 4 ? ratingStats.fourStar || 0 :
-         stars === 3 ? ratingStats.threeStar || 0 :
-         stars === 2 ? ratingStats.twoStar || 0 :
-         ratingStats.oneStar || 0)
-      : reviews.filter((r) => Math.floor(r.rating) === stars).length;
-    
-    return {
-      stars,
-      count,
-      percentage: totalReviews ? (count / totalReviews) * 100 : 0,
-    };
-  });
+  const canModify = (r) => user && (String(user.id) === String(r.userId) || user.role === 'admin');
 
   return (
-    <section className="container mx-auto px-6 lg:px-12 mt-16 mb-12">
-      <div className="glass-morphism rounded-3xl p-8 shadow-2xl">
-        <div className="text-center mb-12">
-          <h2 className="text-4xl font-bold mb-4 gradient-text">
-            Student Reviews
-          </h2>
-          <p className="text-slate-300 text-lg font-Poppins">See what our learners are saying about this course</p>
+    <section className="container mx-auto px-4 sm:px-6 lg:px-12 mt-14 mb-12">
+      {/* Header */}
+      <div className="text-center mb-8 fade-in-up">
+        <span className="text-[11px] font-bold uppercase tracking-[0.25em] text-[#00CBB8] font-Poppins">Reviews</span>
+        <h2 className="mt-2 font-Lexend text-2xl sm:text-3xl font-bold text-white">
+          Recent <span className="gradient-text">Student Reviews</span>
+        </h2>
+        {totalReviews > 0 && (
+          <p className="mt-2 text-slate-400 text-sm font-Poppins">
+            <span className="text-[#00CBB8] font-semibold">{avg.toFixed(1)}</span> average ·{' '}
+            <span className="text-white font-semibold">{totalReviews}</span> review{totalReviews !== 1 ? 's' : ''}
+          </p>
+        )}
+      </div>
+
+      {error && (
+        <div className="mb-4 max-w-xl mx-auto p-3 bg-red-500/10 border border-red-500/30 rounded-xl text-red-400 text-sm text-center font-medium">
+          {error}
         </div>
-        
-        {error && (
-          <div className="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-xl text-red-400 font-medium text-center">
-            {error}
-          </div>
-        )}
-        
-        {success && (
-          <div className="mb-6 p-4 bg-green-500/10 border border-green-500/20 rounded-xl text-green-400 text-center">
-            {success}
-          </div>
-        )}
-        
-        {/* Rating Summary */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-12">
-          <div className="bg-white/[0.05] border border-white/10 rounded-2xl p-8 text-center">
-            <div className="text-6xl font-bold gradient-text mb-4">
-              {avg ? avg.toFixed(1) : '\u2014'}
-            </div>
-            <div className="flex items-center justify-center gap-1 mb-4">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <IconStar key={i} className={`text-base ${i < Math.round(avg) ? 'text-amber-400' : 'text-gray-300'}`} />
+      )}
+      {success && (
+        <div className="mb-4 max-w-xl mx-auto p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-emerald-400 text-sm text-center font-medium">
+          {success}
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+        {/* Review cards */}
+        <div className="lg:col-span-2">
+          {loading ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {[0, 1].map((i) => (
+                <div key={i} className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 animate-pulse">
+                  <div className="h-3 w-24 rounded bg-white/10 mb-3" />
+                  <div className="h-3 w-full rounded bg-white/[0.07] mb-2" />
+                  <div className="h-3 w-2/3 rounded bg-white/[0.06]" />
+                </div>
               ))}
             </div>
-            <div className="text-slate-300">
-              Based on {totalReviews} review{totalReviews !== 1 ? 's' : ''}
-            </div>
-          </div>
-          <div className="space-y-3">
-            {breakdown.map(({ stars, count, percentage }) => (
-              <div key={stars} className="flex items-center gap-4">
-                <div className="flex items-center gap-2 w-20">
-                  <span className="text-white">{stars}</span>
-                  <IconStar className="text-yellow-400 text-sm" />
-                  <span className="text-slate-300 text-sm">({count})</span>
-                </div>
-                <div className="flex-1 bg-white/10 rounded-full h-3 overflow-hidden">
-                  <div
-                    className="bg-gradient-to-r from-[#00CBB8] to-[#5B72EE] h-full rounded-full transition-all duration-500"
-                    style={{ width: `${percentage}%` }}
-                  />
-                </div>
-                <span className="text-slate-300 text-sm w-12 text-right">{Math.round(percentage)}%</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Reviews List and Form */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          <div className="space-y-6">
-            <h3 className="font-Poppins text-2xl font-bold"><span className="text-white">Recent </span><span className="text-[#00CBB8]">Reviews</span></h3>
-            {loading ? (
-              <div className="text-center py-12 glass-morphism rounded-xl">
-                <div className="w-12 h-12 border-4 border-[#00CBB8]/20 border-t-[#00CBB8] rounded-full animate-spin mx-auto mb-4"></div>
-                <p className="text-slate-300">Loading reviews...</p>
-              </div>
-            ) : reviews.length === 0 ? (
-              <div className="text-center py-12 glass-morphism rounded-xl">
-                <IconComment className="text-2xl text-white/40 mx-auto mb-4" />
-                <p className="text-slate-300">No reviews yet — be the first to share your experience!</p>
-              </div>
-            ) : (
-              reviews.slice(0, 5).map((review) => (
-                <div
-                  key={review.id}
-                  className="bg-white/[0.06] rounded-xl p-6 border border-white/10 shadow-[var(--khub-shadow-sm)] hover-lift"
-                >
-                  <div className="flex items-start justify-between mb-4">
-                    <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#5B72EE] to-[#29B9E7] flex items-center justify-center text-white font-bold text-lg">
-                        {(review.username || review.email || 'U').charAt(0).toUpperCase()}
-                      </div>
-                      <div>
-                        <div className="font-semibold text-white text-lg">{review.username || review.email || 'Anonymous'}</div>
-                        <div className="flex items-center gap-1 text-yellow-400 mt-1">
-                          {Array.from({ length: 5 }).map((_, i) => (
-                            <IconStar
-                              key={i}
-                              className={`text-sm ${i < (review.rating || 0) ? 'text-amber-400' : 'text-gray-300'}`}
-                            />
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <button
-                        onClick={() => startEdit(review)}
-                        className="p-2 text-[#00CBB8] hover:text-white transition-colors"
-                        title="Edit review"
-                      >
-                        <IconEdit className="text-base" />
-                      </button>
-                      <button
-                        onClick={() => remove(review.id)}
-                        className="p-2 text-red-400 hover:text-red-300 transition-colors"
-                        title="Delete review"
-                      >
-                        <IconTrash className="text-base" />
-                      </button>
-                    </div>
-                  </div>
-                  <p className="text-slate-300 leading-relaxed">{review.comment}</p>
-                  <div className="text-xs text-slate-500 mt-4">
-                    {new Date(review.createdAt || review.created_at).toLocaleDateString('en-US', {
-                      year: 'numeric',
-                      month: 'long',
-                      day: 'numeric',
-                    })}
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-          
-          {/* Review Form */}
-          <div>
-            <div className="glass-morphism rounded-xl p-6">
-              <h3 className="font-Poppins text-2xl font-bold mb-6 text-white">
-                {editing ? 'Edit Your Review' : 'Write a Review'}
-              </h3>
-              {!user ? (
-                <div className="text-center py-8">
-                  <p className="text-slate-300 mb-4">Please login to submit a review</p>
-                  <button 
-                    onClick={() => window.location.href = '/login'}
-                    className="btn-neon px-6 py-2 text-white font-semibold rounded-xl"
-                  >
-                    Login to Review
-                  </button>
-                </div>
-              ) : (
-                <form onSubmit={submit} className="space-y-6">
-                  <div>
-                    <label className="block text-[#00CBB8] font-semibold mb-2">Rating</label>
-                    <div className="flex items-center gap-2">
-                      {Array.from({ length: 5 }).map((_, i) => (
-                        <button
-                          key={i}
-                          type="button"
-                          onClick={() => setRating(i + 1)}
-                          className="p-1 transition-transform duration-200 hover:scale-110"
-                        >
-                          <IconStar className={`text-lg ${i < rating ? 'text-amber-400' : 'text-gray-300'}`} />
-                        </button>
-                      ))}
-                      <span className="text-white ml-2">{rating} out of 5</span>
-                    </div>
-                  </div>
-                  <div>
-                    <label className="block text-[#00CBB8] font-semibold mb-2">Your Review</label>
-                    <textarea
-                      value={comment}
-                      onChange={(e) => setComment(e.target.value)}
-                      placeholder="Share your experience with this course..."
-                      className="khub-input resize-none h-32"
-                      required
-                    />
-                  </div>
-                  <div className="flex gap-4">
-                    <button
-                      type="submit"
-                      disabled={loading}
-                      className="btn-neon flex-1 py-3 text-white font-semibold rounded-xl disabled:opacity-50"
-                    >
-                      {loading ? 'Submitting...' : (editing ? 'Update Review' : 'Submit Review')}
-                    </button>
-                    {editing && (
-                      <button
-                        type="button"
-                        onClick={cancelEdit}
-                        className="px-6 py-3 bg-transparent border border-[#49BBBD] text-[#49BBBD] font-semibold rounded-xl hover:bg-[#49BBBD] hover:text-white transition-all duration-300"
-                      >
-                        Cancel
-                      </button>
-                    )}
-                  </div>
-                </form>
+          ) : reviews.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-white/15 bg-white/[0.02] p-8 text-center">
+              <p className="text-slate-400 font-Poppins text-sm">No reviews yet — be the first to share your experience.</p>
+              {!user && (
+                <Link to="/login" className="khub-pill-outline inline-flex mt-4 px-5 py-2 text-sm font-Poppins">
+                  Sign in to review
+                </Link>
               )}
             </div>
-          </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {reviews.slice(0, 6).map((review) => (
+                <article
+                  key={review.id}
+                  className="reveal-card group relative rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur-sm p-5 hover:border-[#00CBB8]/40 hover:-translate-y-0.5 transition-all duration-300"
+                >
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <Stars value={review.rating} />
+                    {canModify(review) && (
+                      <div className="flex gap-1 opacity-60 group-hover:opacity-100 transition-opacity">
+                        <button onClick={() => startEdit(review)} title="Edit" aria-label="Edit review" className="p-1.5 rounded-lg text-[#29B9E7] hover:bg-white/5 transition-colors">
+                          <IconEdit className="w-3.5 h-3.5" />
+                        </button>
+                        <button onClick={() => remove(review.id)} title="Delete" aria-label="Delete review" className="p-1.5 rounded-lg text-red-400 hover:bg-red-500/10 transition-colors">
+                          <IconTrash className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                  <p className="text-slate-300 text-sm leading-relaxed line-clamp-4 font-Poppins flex-1">“{review.comment}”</p>
+                  <div className="mt-4 pt-3 border-t border-white/8 flex items-center gap-3">
+                    <span className="w-8 h-8 rounded-full bg-gradient-to-br from-[#00CBB8] to-[#5B72EE] flex items-center justify-center text-white text-xs font-bold shrink-0">
+                      {(review.username || review.email || 'U').charAt(0).toUpperCase()}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-white text-xs font-semibold truncate">{review.username || review.email || 'Anonymous'}</p>
+                      <p className="text-slate-500 text-[10px]">
+                        {review.createdAt || review.created_at
+                          ? new Date(review.createdAt || review.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+                          : 'Recently'}{' '}
+                        · {review.rating}/5
+                      </p>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Write / edit form */}
+        <div id="khub-review-form" className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 lg:sticky lg:top-24">
+          <h3 className="font-Lexend text-lg font-bold text-white mb-4">
+            {editing ? 'Edit Your Review' : 'Write a Review'}
+          </h3>
+          {!user ? (
+            <div className="text-center py-6">
+              <p className="text-slate-400 mb-4 text-sm font-Poppins">Login to share your experience.</p>
+              <Link to="/login" className="btn-neon inline-flex px-5 py-2 text-sm rounded-full font-semibold">
+                Login to Review
+              </Link>
+            </div>
+          ) : (
+            <form onSubmit={submit} className="space-y-4">
+              <div>
+                <label className="block text-[#00CBB8] font-semibold mb-2 text-xs uppercase tracking-wider">Rating</label>
+                <div className="flex items-center gap-1.5">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <button key={i} type="button" onClick={() => setRating(i + 1)} aria-label={`${i + 1} stars`} className="p-1 hover:scale-110 transition-transform">
+                      <IconStar className={`w-5 h-5 ${i < rating ? 'text-amber-400' : 'text-slate-600'}`} />
+                    </button>
+                  ))}
+                  <span className="text-slate-400 ml-1 text-xs font-Poppins">{rating}/5</span>
+                </div>
+              </div>
+              <textarea
+                value={comment}
+                onChange={(e) => setComment(e.target.value)}
+                placeholder="Share your experience with this course…"
+                className="khub-input resize-none h-28 text-sm"
+                required
+              />
+              <div className="flex gap-2">
+                <button type="submit" disabled={loading} className="btn-neon flex-1 py-2.5 text-sm rounded-full disabled:opacity-50 font-semibold">
+                  {loading ? 'Submitting…' : editing ? 'Update Review' : 'Submit Review'}
+                </button>
+                {editing && (
+                  <button type="button" onClick={cancelEdit} className="px-4 py-2.5 rounded-full border border-white/20 text-slate-300 text-sm hover:border-white/50 transition-colors">
+                    Cancel
+                  </button>
+                )}
+              </div>
+            </form>
+          )}
+
+          {/* Compact distribution */}
+          {totalReviews > 0 && (
+            <div className="mt-5 pt-4 border-t border-white/10 space-y-1.5">
+              {[5, 4, 3, 2, 1].map((stars) => {
+                const count = ratingStats
+                  ? (stars === 5 ? ratingStats.fiveStar || 0 :
+                     stars === 4 ? ratingStats.fourStar || 0 :
+                     stars === 3 ? ratingStats.threeStar || 0 :
+                     stars === 2 ? ratingStats.twoStar || 0 :
+                     ratingStats.oneStar || 0)
+                  : reviews.filter((r) => Math.floor(r.rating) === stars).length;
+                const pct = totalReviews ? (count / totalReviews) * 100 : 0;
+                return (
+                  <div key={stars} className="flex items-center gap-2 text-[11px]">
+                    <span className="text-slate-500 w-6">{stars}★</span>
+                    <div className="flex-1 h-1.5 rounded-full bg-white/[0.07] overflow-hidden">
+                      <div className="h-full rounded-full bg-gradient-to-r from-[#00CBB8] to-[#5B72EE] transition-all duration-500" style={{ width: `${pct}%` }} />
+                    </div>
+                    <span className="text-slate-500 w-7 text-right">{count}</span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       </div>
     </section>

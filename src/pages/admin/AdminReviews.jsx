@@ -22,7 +22,7 @@ function ReviewCard({ review, onDelete, user }) {
             {Array.from({ length: 5 }).map((_, i) => (
               <IconStar
                 key={i}
-                className={`text-sm ${i < review.rating ? 'text-yellow-400' : 'text-gray-600'}`}
+                className={`w-3 h-3 ${i < review.rating ? 'text-yellow-400' : 'text-slate-600'}`}
               />
             ))}
             <span className="text-slate-400 text-sm ml-2">({review.rating}/5)</span>
@@ -173,7 +173,7 @@ export default function AdminReviews({ user }) {
             <div className="text-sm text-slate-400">Average Rating</div>
             <div className="text-2xl font-bold text-yellow-400 mt-1 flex items-center gap-2">
               {stats.avgRating.toFixed(1)}
-              <IconStar className="text-base" />
+              <IconStar className="w-3.5 h-3.5" />
             </div>
           </div>
           <div className="p-4 bg-white/[0.05] rounded-xl border border-white/10">
@@ -191,13 +191,13 @@ export default function AdminReviews({ user }) {
           <div>
             <label className="block text-sm text-slate-400 mb-2">Search</label>
             <div className="relative">
-              <IconSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500" />
+              <IconSearch className="w-4 h-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-500" />
               <input
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Search reviews..."
-                className="w-full pl-10 pr-4 py-2 bg-white/[0.05] border border-white/10 rounded-lg text-white placeholder-gray-500 focus:border-[#00CBB8] focus:outline-none"
+                className="w-full pl-9 pr-4 py-2 bg-white/[0.05] border border-white/10 rounded-lg text-white placeholder-gray-500 focus:border-[#00CBB8] focus:outline-none"
               />
             </div>
           </div>

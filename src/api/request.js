@@ -99,6 +99,27 @@ export const apiSettings = () => `${getApiBase()}/settings`;
 export const getR2Url = (key) =>
   key ? `${getApiOrigin()}/r2/${encodeURIComponent(String(key))}` : null;
 
+/**
+ * Resolve any media URL stored in the database to an absolute URL:
+ * - absolute http(s), data:, blob: pass through
+ * - legacy "/r2/<key>" relative paths resolve against the API origin
+ */
+export function resolveMediaUrl(url) {
+  if (!url || typeof url !== 'string') return null;
+  const trimmed = url.trim();
+  if (!trimmed) return null;
+  if (/^(https?:|data:|blob:)/i.test(trimmed)) return trimmed;
+  if (trimmed.startsWith('/r2/')) {
+    try {
+      return getR2Url(decodeURIComponent(trimmed.slice(4)));
+    } catch {
+      return `${getApiOrigin()}${trimmed}`;
+    }
+  }
+  if (trimmed.startsWith('/')) return trimmed; // same-origin static asset
+  return getR2Url(trimmed); // bare R2 key
+}
+
 export async function uploadFile(file) {
   if (!file) return null;
   if (IS_WORKER_HOST) {

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchCourses } from '../api/coursesApi';
+import { resolveMediaUrl } from '../api/request';
 import { fetchCategories } from '../api/categoriesApi';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
@@ -187,16 +188,16 @@ export default function Course() {
                         </div>
                         <Link
                           to={`/course/${current.id}`}
-                          className="btn-neon inline-flex items-center gap-2 px-6 py-3 rounded-full text-white font-semibold shadow-lg transform hover:scale-105 transition"
+                          className="btn-neon inline-flex items-center gap-2 px-4 py-2 text-sm rounded-full font-semibold shadow-md transform hover:scale-105 transition"
                         >
-                          <IconPlay />
+                          <IconPlay className="w-3.5 h-3.5" />
                           Start Learning
                         </Link>
                       </div>
                     </div>
                     <div className="relative">
                       <img
-                        src={current.thumbnail}
+                        src={resolveMediaUrl(current.thumbnail) || FALLBACK_IMG}
                         alt={current.title}
                         className="w-full h-64 object-cover rounded-xl"
                         onError={(e) => {
@@ -280,7 +281,7 @@ export default function Course() {
               >
                 <div className="relative">
                   <img
-                    src={course.thumbnail}
+                    src={resolveMediaUrl(course.thumbnail) || FALLBACK_IMG}
                     alt={course.title}
                     className="w-full h-48 object-cover"
                     onError={(e) => {

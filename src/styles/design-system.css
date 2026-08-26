@@ -220,6 +220,39 @@ button.text-white.btn-neon { color: #06202b; }
 .khub-overlay-card img { transition: transform 0.3s ease; }
 .khub-overlay-card:hover img { transform: scale(1.06); }
 
+/* glassmorphism animated button (admin platform settings) */
+.khub-glass-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: var(--khub-text);
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.khub-glass-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 20%, rgba(0, 203, 184, 0.22) 50%, transparent 80%);
+  transform: translateX(-120%);
+  transition: transform 0.6s ease;
+}
+.khub-glass-btn:hover {
+  transform: translateY(-2px);
+  border-color: rgba(0, 203, 184, 0.55);
+  box-shadow: 0 8px 26px rgba(0, 203, 184, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.khub-glass-btn:hover::before { transform: translateX(120%); }
+.khub-glass-btn:active { transform: translateY(0) scale(0.98); }
+.khub-glass-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
 /* ---------- forms ---------- */
 .khub-input {
   width: 100%;

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { fetchCourses } from '../api/coursesApi';
+import { resolveMediaUrl } from '../api/request';
 
 const GRADIENTS = [
   'linear-gradient(135deg,#00CBB8,#3b82f6)',
@@ -129,8 +130,8 @@ export default function CourseCarousel({ limit = 8, interval = 5000, category = 
               <div className="card" style={{ background: GRADIENTS[index % GRADIENTS.length] }}>
                 <div className="flex items-center gap-4">
                   <div className="w-28 h-20 rounded overflow-hidden flex-shrink-0">
-                    {course.cover ? (
-                      <img src={course.cover} alt={course.title} className="w-full h-full object-cover" />
+                    {resolveMediaUrl(course.cover) ? (
+                      <img src={resolveMediaUrl(course.cover)} alt={course.title} onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} className="w-full h-full object-cover" />
                     ) : (
                       <div className="w-full h-full bg-black/20 flex items-center justify-center text-gray-200">No Image</div>
                     )}

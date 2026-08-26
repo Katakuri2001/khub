@@ -4,7 +4,6 @@ import { fetchBundles } from '../api/bundlesApi';
 import { MdGroups } from 'react-icons/md';
 import StatsBar from '../components/StatsBar';
 import LiveReviews from '../components/LiveReviews';
-import PopularCourses from '../components/PopularCourses';
 import AnimatedCourses from '../components/AnimatedCourses';
 import Faq from '../components/Faq';
 import Footer from '../components/Footer';
@@ -22,8 +21,6 @@ const IMAGES = {
   banner: '/assets/Rectangle%20323-uFC9lA8I.png',
   teacher: '/assets/confident-teacher-explaining-lesson-pupils%201-DsB1U4nv.png',
   zoom: '/assets/Rectangle%2032-DJorTyOY.png',
-  instructors: '/assets/Rectangle%2019-Bq8nVZiE.png',
-  students: '/assets/Rectangle%2021-DsLz5l0O.png',
 };
 
 const FEATURES = [
@@ -52,24 +49,6 @@ const MEETING_STEPS = [
   { step: '2', title: 'We Review', text: 'The teacher or admin instantly receives your request in their dashboard notifications.' },
   { step: '3', title: 'You Get Notified', text: 'Once confirmed, a reply notification lands straight in your account with the details.' },
 ];
-
-function OverlayCard({ img, alt, title, cta, to }) {
-  return (
-    <Link to={to} className="khub-overlay-card relative w-full lg:w-auto group cursor-pointer mt-6 lg:mt-10">
-      <div className="w-full h-[280px] sm:h-[300px] lg:w-[500px] lg:h-[350px] overflow-hidden rounded-2xl brightness-[0.72]">
-        <img src={img} alt={alt} loading="lazy" className="w-full h-full object-cover" />
-      </div>
-      <div className="absolute inset-0 flex justify-center items-center w-full h-full">
-        <div className="flex flex-col justify-center items-center px-4 text-center">
-          <h3 className="font-Poppins text-xl md:text-2xl text-white font-semibold uppercase drop-shadow">{title}</h3>
-          <span className="mt-5 inline-flex justify-center items-center px-8 h-[48px] rounded-full border border-white/70 bg-white/10 backdrop-blur-sm font-Poppins text-white text-sm group-hover:bg-[#00CBB8] group-hover:border-[#00CBB8] group-hover:text-[#06202b] transition-all duration-200">
-            {cta}
-          </span>
-        </div>
-      </div>
-    </Link>
-  );
-}
 
 export default function Home() {
   const [bundles, setBundles] = useState([]);
@@ -239,26 +218,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* For Instructors / Students */}
-      <section className="w-full py-10 px-4 sm:px-6 flex justify-center items-center mt-10">
-        <div className="w-full flex flex-col lg:flex-row justify-evenly items-center gap-x-[60px]">
-          <OverlayCard
-            img={IMAGES.instructors}
-            alt="Teaching on K-Hub"
-            title="For Instructors"
-            cta="Start a class today"
-            to="/TeacherApplicationForm"
-          />
-          <OverlayCard
-            img={IMAGES.students}
-            alt="Learning on K-Hub"
-            title="For Students"
-            cta="Explore Courses Now!"
-            to="/Course"
-          />
-        </div>
-      </section>
-
       {/* ================= SERVICES ================= */}
       <section className="container mx-auto px-4 sm:px-6 lg:px-12 mt-14">
         <div className="text-center mb-10 fade-in-up">
@@ -311,8 +270,6 @@ export default function Home() {
 
       {/* ================= LIVE COURSES FROM BACKEND ================= */}
       <AnimatedCourses limit={6} />
-
-      <PopularCourses />
 
       {bundles && bundles.length > 0 && (
         <section className="container mx-auto px-4 sm:px-6 lg:px-12 mt-12">

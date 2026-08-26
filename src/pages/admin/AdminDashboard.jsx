@@ -542,19 +542,21 @@ function MembershipPlans() {
             visible when at least 1 plan exists.
           </p>
         </div>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
           <button
             onClick={addPlan}
-            className="btn-neon px-3 py-1 flex items-center gap-2 text-sm bg-blue-600 border border-blue-400/50"
+            className="khub-glass-btn px-4 py-2 flex items-center gap-2 text-sm group"
           >
-            <IconPlus /> Add Plan
+            <IconPlus className="w-4 h-4 transition-transform duration-300 group-hover:rotate-90" />
+            <span className="relative z-10">Add Plan</span>
           </button>
           <button
             onClick={savePlans}
             disabled={saving}
-            className="btn-neon px-3 py-1 flex items-center gap-2 text-sm"
+            className="khub-glass-btn px-4 py-2 flex items-center gap-2 text-sm group"
           >
-            <IconSave /> {saving ? "Saving..." : "Save All Active Plans"}
+            <IconSave className={`w-4 h-4 relative z-10 ${saving ? 'animate-pulse' : ''}`} />
+            <span className="relative z-10">{saving ? "Saving..." : "Save All Active Plans"}</span>
           </button>
         </div>
       </div>
