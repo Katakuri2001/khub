@@ -1,93 +1,98 @@
-import { clearSession, setAccessToken, setSession } from '../utils/auth';
-import { requestJson } from './client';
+import { getAuthBase, getApiOrigin, fetchWithTimeout } from './request';
+import { getToken, setAuthStorage, clearAuthStorage, setStoredUser } from '../utils/auth';
 
-export async function signIn(email, password) {
-  const payload = await requestJson('/auth/login', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, password })
-  });
+const BASE = getAuthBase();
 
-  if (payload?.accessToken) {
-    setAccessToken(payload.accessToken);
-    setSession(payload.user, payload.accessToken);
+export async function signin(email, password) {
+  const candidates = [`${BASE}/login`, `${BASE}/signin`];
+  let res = null;
+  for (const url of candidates) {
+    try {
+      res = await fetchWithTimeout(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ email, password }),
+      });
+      if (res.ok || res.status === 401 || res.status === 400 || res.status === 429) break;
+    } catch {
+      /* try next candidate */
+    }
   }
-
-  return payload;
+  if (!res)
+    throw new Error('Network error: could not reach authentication server');
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({ message: 'Sign in failed' }));
+    throw new Error(data.message || 'Sign in failed');
+  }
+  const data = await res.json();
+  return { ...data, token: data.accessToken || data.token };
 }
 
-export async function registerUser(payload) {
-  const response = await requestJson('/auth/register', {
+export async function signup(username, email, password) {
+  const res = await fetchWithTimeout(`${BASE}/signup`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
+    credentials: 'include',
+    body: JSON.stringify({ username, email, password }),
   });
-
-  if (response?.accessToken) {
-    setAccessToken(response.accessToken);
-    setSession(response.user, response.accessToken);
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({ message: 'Sign up failed' }));
+    throw new Error(data.message || 'Sign up failed');
   }
-
-  return response;
+  const data = await res.json();
+  return { ...data, token: data.accessToken || data.token };
 }
 
-export async function getCurrentUser() {
+export async function validateSession(token) {
+  const getReq = token
+    ? { method: 'GET', headers: { Authorization: `Bearer ${token}` } }
+    : { method: 'GET', credentials: 'include' };
+  const postReq = {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    credentials: 'include',
+    body: JSON.stringify(token ? { token } : {}),
+  };
+  const candidates = [
+    [`${BASE}/validate`, getReq],
+    [`${getApiOrigin()}/api/auth/validate`, getReq],
+    [`${BASE}/validate`, postReq],
+  ];
+  for (const [url, options] of candidates) {
+    try {
+      const res = await fetchWithTimeout(url, options);
+      if (!res.ok) continue;
+      return res.json();
+    } catch {
+      /* try next */
+    }
+  }
+  return { valid: false };
+}
+
+export async function apiLogout() {
   try {
-    const payload = await requestJson('/auth/validate');
-    return payload?.user || null;
-  } catch (error) {
-    return null;
+    await fetchWithTimeout(`${getAuthBase()}/logout`, { method: 'POST', credentials: 'include' });
+  } catch {
+    /* best effort */
   }
 }
 
-export async function validateToken() {
-  try {
-    const payload = await requestJson('/auth/validate');
-    return payload;
-  } catch (error) {
-    return { valid: false };
-  }
+export function persistAuth(token, user) {
+  setAuthStorage(token, user);
+  setStoredUser(user);
 }
 
-export async function logout() {
-  try {
-    await requestJson('/auth/logout', {
-      method: 'POST'
-    });
-  } catch (error) {
-    // Ignore logout errors and clear the client session anyway.
-  }
-  clearSession();
+export function persistUser(user) {
+  setStoredUser(user);
 }
 
-export async function requestPasswordReset(email) {
-  return requestJson('/auth/password-reset/request', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email })
-  });
+export function wipeAuth() {
+  clearAuthStorage();
 }
 
-export async function confirmPasswordReset(token, password) {
-  return requestJson('/auth/password-reset/confirm', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ token, password })
-  });
-}
-
-export async function resendVerificationEmail(email) {
-  return requestJson('/auth/email-verification/resend', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email })
-  });
-}
-
-export async function confirmEmailVerification(token) {
-  return requestJson('/auth/email-verification/confirm', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ token })
-  });
-}
+export { getToken };

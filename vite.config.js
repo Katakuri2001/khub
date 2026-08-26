@@ -31,5 +31,8 @@ export default defineConfig({
   server: {
     port: 3000,
     strictPort: true,
+    watch: globalThis.process?.env?.VITE_WATCH_POLLING === '1'
+      ? { usePolling: true, interval: 600 }
+      : undefined,
   },
 })

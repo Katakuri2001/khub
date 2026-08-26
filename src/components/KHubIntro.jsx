@@ -6,6 +6,7 @@ import AdminPanel from './AdminPanel';
 import TeacherDashboard from './teacher/TeacherDashboard';
 import UserDashboard from './user/UserDashboard';
 import { getUser } from '../utils/auth';
+import Loader from './Loader';
 
 export default function KHubIntro() {
   const [user, setUser] = useState(null);
@@ -20,6 +21,7 @@ export default function KHubIntro() {
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-b from-[#021428] via-[#041e34] to-[#081624]">
+      <Loader />
       <div className="p-6 rounded-xl neon-glow shadow-xl mb-6">
         <KnowledgeHubLogoIntro />
       </div>

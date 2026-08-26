@@ -1,4 +1,4 @@
-/* Minimal futuristic accents: neon glows and glass panels */
+/* Enhanced futuristic accents: cyan and blue glass panels (matching live site) */
 .neon-glow {
   box-shadow: 0 4px 30px rgba(0,255,255,0.07), 0 0 12px rgba(0,200,255,0.12);
 }
@@ -12,16 +12,29 @@
   text-shadow: 0 0 6px rgba(0,240,255,0.4);
 }
 
-/* small rounded gradient buttons */
-.btn-neon { background: linear-gradient(90deg,#0ea5e9,#a78bfa); box-shadow: 0 6px 18px rgba(167,139,250,0.12); color: white; }
+/* Enhanced gradient buttons - cyan to blue (matching live site) */
+.btn-neon { 
+  background: linear-gradient(135deg,#06b6d4,#3b82f6); 
+  background-size: 200% 200%;
+  box-shadow: 0 6px 18px rgba(6,182,212,0.12); 
+  color: white;
+  animation: gradientShift 3s ease infinite;
+}
 
-/* Improved card */
+/* Improved card with enhanced effects - matching live site */
 .card-futuristic {
   padding: 1rem;
   border-radius: 12px;
-  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
-  border: 1px solid rgba(0,255,255,0.06);
-  box-shadow: 0 6px 20px rgba(2,6,23,0.6), inset 0 1px 0 rgba(255,255,255,0.02);
+  background: linear-gradient(180deg, rgba(31,41,55,0.5), rgba(17,24,39,0.4));
+  border: 1px solid rgba(6,182,212,0.2);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.02);
+  transition: all 0.3s ease;
+}
+
+.card-futuristic:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 30px rgba(6,182,212,0.15), inset 0 1px 0 rgba(255,255,255,0.05);
+  border-color: rgba(6,182,212,0.4);
 }
 
 .card-title {
@@ -32,7 +45,10 @@
   text-shadow: 0 1px 0 rgba(0,0,0,0.35);
 }
 
-.btn-neon:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(167,139,250,0.18); }
+.btn-neon:hover { 
+  transform: translateY(-2px); 
+  box-shadow: 0 10px 26px rgba(6,182,212,0.18); 
+}
 
 .muted { color: rgba(255,255,255,0.6); }
 
@@ -41,3 +57,242 @@
 .small { font-size: 0.85rem; }
 
 .rounded-image { border-radius: 8px; overflow: hidden; }
+
+/* New enhanced gradients and animations - cyan to blue (matching live site) */
+.gradient-text {
+  background: linear-gradient(135deg, #22d3ee, #3b82f6);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: gradientText 3s linear infinite;
+}
+
+.gradient-border {
+  position: relative;
+  background: rgba(255,255,255,0.05);
+  border-radius: 12px;
+}
+
+.gradient-border::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 14px;
+  background: linear-gradient(45deg, #22d3ee, #3b82f6, #06b6d4, #22d3ee);
+  background-size: 300% 300%;
+  animation: gradientBorder 4s ease infinite;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.gradient-border:hover::before {
+  opacity: 1;
+}
+
+.pulse-glow {
+  animation: pulseGlow 2s ease-in-out infinite;
+}
+
+.float-animation {
+  animation: float 6s ease-in-out infinite;
+}
+
+.shine-effect {
+  position: relative;
+  overflow: hidden;
+}
+
+.shine-effect::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(255,255,255,0.1) 50%,
+    transparent 100%
+  );
+  transform: rotate(45deg);
+  animation: shine 3s ease-in-out infinite;
+}
+
+.glass-morphism {
+  background: rgba(31, 41, 55, 0.5);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(6,182,212,0.2);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+/* Animation keyframes */
+@keyframes gradientShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes gradientText {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+@keyframes gradientBorder {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 20px rgba(6,182,212,0.3); }
+  50% { box-shadow: 0 0 40px rgba(59,130,246,0.5); }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-20px); }
+}
+
+@keyframes shine {
+  0% { transform: translateX(-100%) rotate(45deg); }
+  100% { transform: translateX(100%) rotate(45deg); }
+}
+
+/* Enhanced hover effects */
+.hover-lift {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.hover-lift:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 20px 40px rgba(6,182,212,0.2);
+}
+
+.hover-scale {
+  transition: transform 0.3s ease;
+}
+
+.hover-scale:hover {
+  transform: scale(1.05);
+}
+
+/* Background effects - matching live site */
+.bg-animated {
+  background: linear-gradient(-45deg, #000000, #111827, #1f2937, #000000);
+  background-size: 400% 400%;
+  animation: bgShift 15s ease infinite;
+}
+
+@keyframes bgShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Scroll animations */
+.fade-in-up {
+  opacity: 0;
+  transform: translateY(30px);
+  animation: fadeInUp 0.8s ease forwards;
+}
+
+@keyframes fadeInUp {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fade-in-left {
+  opacity: 0;
+  transform: translateX(-30px);
+  animation: fadeInLeft 0.8s ease forwards;
+}
+
+@keyframes fadeInLeft {
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.fade-in-right {
+  opacity: 0;
+  transform: translateX(30px);
+  animation: fadeInRight 0.8s ease forwards;
+}
+
+@keyframes fadeInRight {
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Marquee testimonials */
+.marquee-container {
+  overflow: hidden;
+  position: relative;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.marquee-track {
+  display: flex;
+  gap: 1.25rem;
+  width: max-content;
+  animation: marqueeScroll 45s linear infinite;
+}
+
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+@keyframes marqueeScroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.tilt-card {
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease, border-color 0.4s ease;
+  transform-style: preserve-3d;
+}
+
+.tilt-card:hover {
+  transform: perspective(900px) rotateX(4deg) rotateY(-6deg) translateY(-6px);
+}
+
+.glow-border-cyan:hover {
+  border-color: rgba(34, 211, 238, 0.6);
+  box-shadow: 0 0 30px rgba(34, 211, 238, 0.18), inset 0 0 20px rgba(34, 211, 238, 0.05);
+}
+
+.glow-border-purple:hover {
+  border-color: rgba(167, 139, 250, 0.6);
+  box-shadow: 0 0 30px rgba(147, 51, 234, 0.2), inset 0 0 20px rgba(147, 51, 234, 0.06);
+}
+
+.word-rotate {
+  display: inline-block;
+  position: relative;
+}
+
+.step-line::after {
+  content: '';
+  position: absolute;
+  top: 44px;
+  left: calc(50% + 32px);
+  width: calc(100% - 64px);
+  height: 2px;
+  background: linear-gradient(90deg, rgba(34,211,238,0.5), rgba(107,107,255,0.15));
+}
+
+@media (max-width: 767px) {
+  .step-line::after {
+    display: none;
+  }
+}

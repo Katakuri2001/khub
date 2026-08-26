@@ -1,0 +1,38 @@
+name: Build and Deploy Frontend to z.com
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch: {}
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build (set API URL)
+        env:
+          VITE_API_URL: ${{ secrets.FRONTEND_API_URL }}
+        run: npm run build
+
+      - name: Prepare deploy folder
+        run: npm run prepare-deploy
+
+      - name: Deploy to z.com via FTP
+        uses: SamKirkland/FTP-Deploy-Action@4.3.0
+        with:
+          server: ${{ secrets.Z_FTP_HOST }}
+          username: ${{ secrets.Z_FTP_USERNAME }}
+          password: ${{ secrets.Z_FTP_PASSWORD }}
+          local-dir: server/public
+          remote-dir: ${{ secrets.Z_FTP_REMOTE_PATH }}

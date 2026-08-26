@@ -1,18 +1,15 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
 import { logout } from '../api/authApi';
 
 /**
  * SignOut button component
  * Props:
- *  - onSignOut() optional callback called after sign-out.
+ *  - onSignOut() optional callback called after sign-out
  */
 export default function SignOut({ onSignOut }) {
-  const navigate = useNavigate();
   const handleSignOut = async () => {
     await logout();
     if (typeof onSignOut === 'function') onSignOut();
-    navigate('/login');
   };
 
   return (

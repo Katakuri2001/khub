@@ -1,0 +1,1055 @@
+import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { fetchCourses } from '../api/coursesApi';
+import { fetchSubscriptions } from '../api/subscriptionsApi';
+import { getStoredUser, setStoredUser, clearAuthStorage } from '../utils/auth';
+import { getApiBase, fetchWithTimeout, authHeaders, normalizeList } from '../api/request';
+import { createNotification, updateNotification } from '../api/notificationsApi';
+import Navbar from '../components/Navbar';
+import Footer from '../components/Footer';
+
+async function fetchNotifications() {
+  const res = await fetchWithTimeout(`${getApiBase()}/notifications`, {
+    headers: authHeaders(),
+    credentials: 'include',
+  });
+  if (!res.ok) throw new Error('Failed to fetch notifications');
+  return normalizeList(await res.json());
+}
+
+async function fetchLessons(courseId) {
+  const res = await fetchWithTimeout(`${getApiBase()}/courses/${courseId}/lessons`, {
+    headers: authHeaders(),
+    credentials: 'include',
+  });
+  if (!res.ok) throw new Error('Failed to fetch lessons');
+  return res.json();
+}
+
+async function createLesson(courseId, payload) {
+  const res = await fetchWithTimeout(`${getApiBase()}/courses/${courseId}/lessons`, {
+    method: 'POST',
+    headers: authHeaders(true),
+    credentials: 'include',
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({ message: 'Failed to create lesson' }));
+    throw new Error(data.message || 'Failed to create lesson');
+  }
+  return res.json();
+}
+
+async function deleteLesson(id) {
+  const res = await fetchWithTimeout(`${getApiBase()}/lessons/${id}`, {
+    method: 'DELETE',
+    headers: authHeaders(),
+    credentials: 'include',
+  });
+  if (!res.ok) throw new Error('Failed to delete lesson');
+  return res.json();
+}
+
+async function uploadPdf(file) {
+  if (!file) return null;
+  const form = new FormData();
+  form.append('pdf', file);
+  const res = await fetchWithTimeout(`${getApiBase()}/uploads/pdf`, {
+    method: 'POST',
+    credentials: 'include',
+    body: form,
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({ message: 'Upload failed' }));
+    throw new Error(data.message || 'Upload failed');
+  }
+  return res.json();
+}
+
+const labelStyle = {
+  display: 'block',
+  fontSize: '0.8rem',
+  fontWeight: 500,
+  color: 'rgba(126,242,214,0.8)',
+  marginBottom: '0.35rem',
+};
+
+const inputStyle = {
+  width: '100%',
+  padding: '0.65rem 0.85rem',
+  borderRadius: '0.5rem',
+  background: 'rgba(255,255,255,0.05)',
+  border: '1px solid rgba(255,255,255,0.12)',
+  color: '#fff',
+  fontSize: '0.9rem',
+  outline: 'none',
+  boxSizing: 'border-box',
+  transition: 'border-color 0.15s ease',
+};
+
+export function LessonManager({ courseId }) {
+  const [courses, setCourses] = useState([]);
+  const [selectedId, setSelectedId] = useState(courseId || '');
+  const [lessons, setLessons] = useState([]);
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [isFree, setIsFree] = useState(false);
+  const [videoUrl, setVideoUrl] = useState('');
+  const [pdfFile, setPdfFile] = useState(null);
+  const [pdfLink, setPdfLink] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [loadingCourses, setLoadingCourses] = useState(true);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+  const [openLessonId, setOpenLessonId] = useState(null);
+
+  useEffect(() => {
+    loadCourses();
+  }, []);
+
+  useEffect(() => {
+    selectedId ? loadLessons() : setLessons([]);
+  }, [selectedId]);
+
+  async function loadCourses() {
+    setLoadingCourses(true);
+    try {
+      const data = await fetchCourses();
+      const list = Array.isArray(data) ? data : data && Array.isArray(data.results) ? data.results : [];
+      setCourses(list);
+      if (!courseId && list.length > 0 && !selectedId) setSelectedId(String(list[0].id));
+    } catch {
+      setError('Failed to load courses');
+      setCourses([]);
+    }
+    setLoadingCourses(false);
+  }
+
+  async function loadLessons() {
+    try {
+      const data = await fetchLessons(selectedId);
+      setLessons(Array.isArray(data) ? data : data && Array.isArray(data.results) ? data.results : []);
+    } catch {
+      setError('Failed to load lessons');
+      setLessons([]);
+    }
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    if (!selectedId) {
+      setError('Please select a course first');
+      return;
+    }
+    setError('');
+    setSuccess('');
+    setSubmitting(true);
+    try {
+      let uploaded = null;
+      if (pdfFile) uploaded = await uploadPdf(pdfFile);
+      const pdfUrl = uploaded ? uploaded.url : pdfLink || null;
+      const payload = {
+        title,
+        description,
+        isFree,
+        videoUrl: videoUrl || null,
+        pdfKey: uploaded ? uploaded.key : null,
+        pdfUrl,
+        pdfSize: uploaded ? uploaded.size : 0,
+        orderIndex: lessons.length,
+      };
+      await createLesson(selectedId, payload);
+      setTitle('');
+      setDescription('');
+      setPdfFile(null);
+      setPdfLink('');
+      setVideoUrl('');
+      setIsFree(false);
+      setSuccess('Lesson added successfully!');
+      setTimeout(() => setSuccess(''), 3000);
+      await loadLessons();
+    } catch (err) {
+      setError(err.message || 'Failed to create lesson');
+    }
+    setSubmitting(false);
+  }
+
+  async function handleDelete(id) {
+    if (confirm('Delete this lesson? This action cannot be undone.'))
+      try {
+        await deleteLesson(id);
+        setSuccess('Lesson deleted');
+        setTimeout(() => setSuccess(''), 3000);
+        await loadLessons();
+      } catch {
+        setError('Delete failed');
+      }
+  }
+
+  const selectedCourse = courses.find((c) => String(c.id) === String(selectedId));
+
+  return (
+    <div
+      style={{
+        background:
+          'linear-gradient(135deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.01) 100%)',
+        borderRadius: '1rem',
+        border: '1px solid rgba(255,255,255,0.08)',
+        backdropFilter: 'blur(12px)',
+        overflow: 'hidden',
+      }}
+    >
+      <div
+        style={{
+          padding: '1.5rem',
+          borderBottom: '1px solid rgba(255,255,255,0.06)',
+          background:
+            'linear-gradient(135deg, rgba(14,165,163,0.08) 0%, rgba(107,107,255,0.08) 100%)',
+        }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.75rem',
+            marginBottom: '0.5rem',
+          }}
+        >
+          <div
+            style={{
+              width: '2.5rem',
+              height: '2.5rem',
+              borderRadius: '0.75rem',
+              background: 'linear-gradient(135deg, #00CBB8, #5B72EE)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: '1.2rem',
+            }}
+          >
+            📚
+          </div>
+          <div>
+            <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 700, color: '#fff' }}>
+              Lesson Manager
+            </h3>
+            <p style={{ margin: 0, fontSize: '0.8rem', color: 'rgba(255,255,255,0.5)' }}>
+              Upload and manage course lessons
+            </p>
+          </div>
+        </div>
+      </div>
+      <div style={{ padding: '1.5rem' }}>
+        <div style={{ marginBottom: '1.5rem' }}>
+          <label
+            style={{
+              display: 'block',
+              fontSize: '0.85rem',
+              fontWeight: 600,
+              color: '#7ef2d6',
+              marginBottom: '0.5rem',
+              textTransform: 'uppercase',
+              letterSpacing: '0.05em',
+            }}
+          >
+            Select Course *
+          </label>
+          {loadingCourses ? (
+            <div
+              style={{
+                padding: '0.75rem',
+                borderRadius: '0.5rem',
+                background: 'rgba(255,255,255,0.05)',
+                color: 'rgba(255,255,255,0.5)',
+                fontSize: '0.9rem',
+                textAlign: 'center',
+              }}
+            >
+              <span style={{ display: 'inline-block', animation: 'spin 1s linear infinite' }}>
+                ⟳
+              </span>{' '}
+              Loading courses...
+            </div>
+          ) : courses.length === 0 ? (
+            <div
+              style={{
+                padding: '1rem',
+                borderRadius: '0.5rem',
+                background: 'rgba(239,68,68,0.1)',
+                border: '1px solid rgba(239,68,68,0.2)',
+                color: '#fca5a5',
+                fontSize: '0.9rem',
+                textAlign: 'center',
+              }}
+            >
+              No courses found. Create a course first before adding lessons.
+            </div>
+          ) : (
+            <select
+              value={selectedId}
+              onChange={(e) => setSelectedId(e.target.value)}
+              style={{
+                width: '100%',
+                padding: '0.75rem 1rem',
+                borderRadius: '0.5rem',
+                background: '#0f172a',
+                border: '1px solid rgba(255,255,255,0.15)',
+                color: '#fff',
+                fontSize: '0.95rem',
+                cursor: 'pointer',
+                appearance: 'menulist',
+                outline: 'none',
+              }}
+            >
+              <option value="">— Choose a course —</option>
+              {courses.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.title} {c.status === 'draft' ? '(Draft)' : ''}{' '}
+                  {c.category_name ? `[${c.category_name}]` : ''}
+                </option>
+              ))}
+            </select>
+          )}
+          {selectedCourse && (
+            <div
+              style={{
+                marginTop: '0.75rem',
+                padding: '0.6rem 1rem',
+                borderRadius: '0.5rem',
+                background: 'rgba(0,230,208,0.08)',
+                border: '1px solid rgba(0,230,208,0.15)',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.75rem',
+                flexWrap: 'wrap',
+              }}
+            >
+              <span
+                style={{
+                  fontSize: '0.75rem',
+                  fontWeight: 600,
+                  color: '#7ef2d6',
+                  background: 'rgba(0,230,208,0.15)',
+                  padding: '0.2rem 0.5rem',
+                  borderRadius: '0.25rem',
+                }}
+              >
+                {selectedCourse.level || 'N/A'}
+              </span>
+              <span style={{ fontSize: '0.85rem', color: 'rgba(255,255,255,0.7)' }}>
+                {selectedCourse.title}
+              </span>
+              <span style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.4)', marginLeft: 'auto' }}>
+                {lessons.length} lesson{lessons.length !== 1 ? 's' : ''}
+              </span>
+            </div>
+          )}
+        </div>
+        {selectedId && (
+          <div style={{ marginBottom: '1.5rem' }}>
+            <h4
+              style={{
+                fontSize: '0.9rem',
+                fontWeight: 600,
+                color: 'rgba(255,255,255,0.8)',
+                marginBottom: '0.75rem',
+                textTransform: 'uppercase',
+                letterSpacing: '0.04em',
+              }}
+            >
+              Current Lessons ({lessons.length})
+            </h4>
+            {lessons.length === 0 ? (
+              <div
+                style={{
+                  padding: '2rem',
+                  borderRadius: '0.75rem',
+                  border: '1px dashed rgba(255,255,255,0.1)',
+                  textAlign: 'center',
+                  color: 'rgba(255,255,255,0.4)',
+                  fontSize: '0.9rem',
+                }}
+              >
+                No lessons yet. Add your first lesson below.
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                {lessons.map((lesson, index) => (
+                  <div
+                    key={lesson.id}
+                    style={{
+                      padding: '0.75rem 1rem',
+                      borderRadius: '0.5rem',
+                      background:
+                        openLessonId === lesson.id
+                          ? 'rgba(255,255,255,0.06)'
+                          : 'rgba(255,255,255,0.03)',
+                      border: '1px solid rgba(255,255,255,0.06)',
+                      transition: 'all 0.2s ease',
+                      cursor: 'pointer',
+                    }}
+                    onClick={() => setOpenLessonId(openLessonId === lesson.id ? null : lesson.id)}
+                  >
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '0.75rem',
+                      }}
+                    >
+                      <div
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '0.75rem',
+                          flex: 1,
+                          minWidth: 0,
+                        }}
+                      >
+                        <span
+                          style={{
+                            width: '1.75rem',
+                            height: '1.75rem',
+                            borderRadius: '50%',
+                            background: 'linear-gradient(135deg, #5B72EE, #00CBB8)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            fontSize: '0.75rem',
+                            fontWeight: 700,
+                            color: '#000',
+                            flexShrink: 0,
+                          }}
+                        >
+                          {index + 1}
+                        </span>
+                        <span
+                          style={{
+                            fontSize: '0.9rem',
+                            color: '#fff',
+                            fontWeight: 500,
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                          }}
+                        >
+                          {lesson.title}
+                        </span>
+                        {lesson.isFree ? (
+                          <span
+                            style={{
+                              fontSize: '0.65rem',
+                              fontWeight: 700,
+                              color: '#34d399',
+                              background: 'rgba(52,211,153,0.15)',
+                              padding: '0.15rem 0.4rem',
+                              borderRadius: '0.25rem',
+                              textTransform: 'uppercase',
+                              flexShrink: 0,
+                            }}
+                          >
+                            Free
+                          </span>
+                        ) : null}
+                      </div>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDelete(lesson.id);
+                        }}
+                        style={{
+                          background: 'rgba(239,68,68,0.1)',
+                          border: '1px solid rgba(239,68,68,0.2)',
+                          color: '#f87171',
+                          fontSize: '0.75rem',
+                          padding: '0.3rem 0.6rem',
+                          borderRadius: '0.35rem',
+                          cursor: 'pointer',
+                          fontWeight: 500,
+                          transition: 'all 0.15s ease',
+                          flexShrink: 0,
+                        }}
+                        onMouseEnter={(e) => {
+                          e.target.style.background = 'rgba(239,68,68,0.2)';
+                        }}
+                        onMouseLeave={(e) => {
+                          e.target.style.background = 'rgba(239,68,68,0.1)';
+                        }}
+                      >
+                        Delete
+                      </button>
+                    </div>
+                    {openLessonId === lesson.id && (
+                      <div
+                        style={{
+                          marginTop: '0.75rem',
+                          paddingTop: '0.75rem',
+                          borderTop: '1px solid rgba(255,255,255,0.06)',
+                          fontSize: '0.85rem',
+                          color: 'rgba(255,255,255,0.6)',
+                        }}
+                      >
+                        {lesson.description && (
+                          <p style={{ margin: '0 0 0.5rem' }}>{lesson.description}</p>
+                        )}
+                        <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
+                          {lesson.videoUrl && (
+                            <a
+                              href={lesson.videoUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              style={{
+                                color: '#8fd8ff',
+                                textDecoration: 'none',
+                                fontSize: '0.8rem',
+                              }}
+                            >
+                              🎥 Video Link
+                            </a>
+                          )}
+                          {lesson.pdfUrl && (
+                            <a
+                              href={lesson.pdfUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              style={{
+                                color: '#d6a5ff',
+                                textDecoration: 'none',
+                                fontSize: '0.8rem',
+                              }}
+                            >
+                              📄 PDF File
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+        {selectedId && (
+          <>
+            <div
+              style={{
+                height: '1px',
+                background:
+                  'linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent)',
+                margin: '1.5rem 0',
+              }}
+            />
+            <h4
+              style={{
+                fontSize: '0.9rem',
+                fontWeight: 600,
+                color: 'rgba(255,255,255,0.8)',
+                marginBottom: '1rem',
+                textTransform: 'uppercase',
+                letterSpacing: '0.04em',
+              }}
+            >
+              ➕ Add New Lesson
+            </h4>
+            {error && (
+              <div
+                style={{
+                  padding: '0.75rem 1rem',
+                  borderRadius: '0.5rem',
+                  marginBottom: '1rem',
+                  background: 'rgba(239,68,68,0.1)',
+                  border: '1px solid rgba(239,68,68,0.2)',
+                  color: '#fca5a5',
+                  fontSize: '0.85rem',
+                }}
+              >
+                {error}
+              </div>
+            )}
+            {success && (
+              <div
+                style={{
+                  padding: '0.75rem 1rem',
+                  borderRadius: '0.5rem',
+                  marginBottom: '1rem',
+                  background: 'rgba(52,211,153,0.1)',
+                  border: '1px solid rgba(52,211,153,0.2)',
+                  color: '#6ee7b7',
+                  fontSize: '0.85rem',
+                }}
+              >
+                {success}
+              </div>
+            )}
+            <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              <div>
+                <label style={labelStyle}>Title *</label>
+                <input
+                  style={inputStyle}
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  required
+                  placeholder="Lesson title"
+                />
+              </div>
+              <div>
+                <label style={labelStyle}>Description</label>
+                <textarea
+                  style={{ ...inputStyle, minHeight: '5rem', resize: 'vertical' }}
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="Brief lesson description (optional)"
+                />
+              </div>
+              <div>
+                <label style={labelStyle}>Video Link (YouTube, Vimeo, etc.)</label>
+                <input
+                  style={inputStyle}
+                  value={videoUrl}
+                  onChange={(e) => setVideoUrl(e.target.value)}
+                  placeholder="https://youtube.com/watch?v=..."
+                />
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                <div>
+                  <label style={labelStyle}>Upload PDF (Max 100MB)</label>
+                  <input
+                    style={{ ...inputStyle, padding: '0.5rem' }}
+                    type="file"
+                    accept="application/pdf"
+                    onChange={(e) => setPdfFile(e.target.files[0])}
+                  />
+                </div>
+                <div>
+                  <label style={labelStyle}>OR Paste PDF Link</label>
+                  <input
+                    style={{ ...inputStyle, opacity: pdfFile ? 0.4 : 1 }}
+                    value={pdfLink}
+                    onChange={(e) => setPdfLink(e.target.value)}
+                    placeholder="https://..."
+                    disabled={!!pdfFile}
+                  />
+                </div>
+              </div>
+              <div>
+                <label
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '0.5rem',
+                    cursor: 'pointer',
+                    fontSize: '0.85rem',
+                    color: '#7ef2d6',
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={isFree}
+                    onChange={(e) => setIsFree(e.target.checked)}
+                    style={{ accentColor: '#00CBB8' }}
+                  />
+                  Mark as Free Preview
+                </label>
+              </div>
+              <button
+                type="submit"
+                disabled={submitting || !title}
+                style={{
+                  padding: '0.75rem 1.5rem',
+                  borderRadius: '0.5rem',
+                  background: submitting
+                    ? 'rgba(255,255,255,0.1)'
+                    : 'linear-gradient(135deg, #00CBB8, #5B72EE)',
+                  color: submitting ? 'rgba(255,255,255,0.5)' : '#000',
+                  fontWeight: 700,
+                  fontSize: '0.9rem',
+                  border: 'none',
+                  cursor: submitting ? 'not-allowed' : 'pointer',
+                  transition: 'all 0.2s ease',
+                  alignSelf: 'flex-start',
+                }}
+              >
+                {submitting ? '⟳ Uploading...' : '+ Add Lesson'}
+              </button>
+            </form>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function TeacherPortal({ user }) {
+  const navigate = useNavigate();
+  const [tab, setTab] = useState('courses');
+  const [userData, setUserData] = useState(user || getStoredUser());
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [courses, setCourses] = useState([]);
+  const [subs, setSubs] = useState([]);
+  const [notifications, setNotifications] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [replyTo, setReplyTo] = useState(null);
+  const [replyText, setReplyText] = useState('');
+  const [replySending, setReplySending] = useState(false);
+
+  useEffect(() => {
+    const current = userData || getStoredUser();
+    if (!current || current.role !== 'teacher') {
+      navigate('/');
+      return;
+    }
+  }, [userData, navigate]);
+
+  useEffect(() => {
+    loadData();
+  }, [userData]);
+
+  const loadData = async () => {
+    setLoading(true);
+    try {
+      const courseData = await fetchCourses();
+      const all = Array.isArray(courseData) ? courseData : courseData.results || [];
+      const myEmail = String(userData?.email || '').toLowerCase();
+      const mine = all.filter(
+        (course) => String(course.author || '').toLowerCase() === myEmail || String(course.instructor_id) === String(userData.id),
+      );
+      setCourses(mine);
+      const subData = await fetchSubscriptions();
+      setSubs(Array.isArray(subData) ? subData : subData.results || []);
+      const notes = await fetchNotifications();
+      setNotifications(Array.isArray(notes) ? notes : notes.results || []);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const meetingRequests = notifications.filter((n) => n.type === 'meeting' && !n.handled);
+  const handledMeetings = notifications.filter((n) => (n.type === 'meeting' && n.handled) || n.type === 'meeting_reply').slice(0, 10);
+
+  const sendReply = async (note) => {
+    if (!replyText.trim()) return;
+    setReplySending(true);
+    try {
+      await createNotification({
+        type: 'meeting_reply',
+        to: note.fromEmail,
+        message: `Re: "${String(note.message).slice(0, 60)}" — ${replyText.trim()}`,
+      });
+      await updateNotification(note.id, { handled: true });
+      setReplyTo(null);
+      setReplyText('');
+      await loadData();
+    } catch (err) {
+      console.error('Failed to reply', err);
+      alert('Failed to send reply');
+    } finally {
+      setReplySending(false);
+    }
+  };
+
+  const saveProfile = () => {
+    setStoredUser(userData);
+    alert('Account updated');
+    setMenuOpen(false);
+  };
+
+  const handleLogout = () => {
+    clearAuthStorage();
+    navigate('/');
+  };
+
+  const renderCourses = () => (
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {courses.map((course) => (
+          <div
+            key={course.id}
+            className="p-5 rounded-2xl bg-[#f6f8fc] border border-[#2F327D]/10 hover:border-[#00CBB8]/50 transition-all backdrop-blur-md group relative overflow-hidden"
+          >
+            <div className="absolute inset-0 bg-gradient-to-br from-[#00CBB8]/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+            <div className="relative z-10">
+              <h3 className="text-xl font-bold text-[#2F327D] mb-2">{course.title}</h3>
+              <p className="text-sm text-[#696984]/90 line-clamp-2 mb-4">{course.description}</p>
+              <div className="flex justify-between items-center mt-4">
+                <span className="px-3 py-1 bg-[#eef1f7] rounded-full text-xs font-medium text-[#00CBB8]">
+                  {course.status || 'Draft'}
+                </span>
+                <span className="text-sm font-semibold text-[#2F327D]">
+                  {`$${course.price || 0}`}
+                </span>
+              </div>
+            </div>
+          </div>
+        ))}
+        {courses.length === 0 && (
+          <div className="col-span-full py-12 text-center text-gray-500 bg-[#f6f8fc] rounded-2xl border border-dashed border-[#2F327D]/10">
+            No courses assigned to you yet. Admin needs to create a course and tag your account.
+          </div>
+        )}
+      </div>
+      <div className="mt-8">
+        <h3 className="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#7ef2d6] to-[#8fd8ff] mb-4">
+          Manage My Lessons
+        </h3>
+        <p className="text-[#696984]/90 mb-6">
+          Select a course ID from above to edit its lessons, add PDFs, or attach videos.
+        </p>
+        <LessonManager courseId={courses[0]?.id || ''} />
+      </div>
+    </div>
+  );
+
+  const renderSubscribers = () => (
+    <div className="bg-[#f6f8fc] rounded-2xl border border-[#2F327D]/10 p-6 backdrop-blur-md">
+      <h3 className="text-xl font-bold text-[#2F327D] mb-4">Course Subscribers</h3>
+      <div className="overflow-x-auto">
+        <table className="w-full text-left border-collapse">
+          <thead>
+            <tr className="border-b border-[#2F327D]/10 text-[#696984]/90 text-sm">
+              <th className="pb-3 px-4">Student</th>
+              <th className="pb-3 px-4">Course</th>
+              <th className="pb-3 px-4">Plan</th>
+              <th className="pb-3 px-4">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {subs.map((sub) => {
+              const course = courses.find((c) => String(c.id) === String(sub.courseId));
+              return (
+                <tr key={sub.id} className="border-b border-[#2F327D]/10 hover:bg-[#f6f8fc] transition">
+                  <td className="py-4 px-4 font-medium text-[#2F327D]">{sub.userEmail}</td>
+                  <td className="py-4 px-4 text-[#696984] text-sm">{course ? course.title : sub.courseId}</td>
+                  <td className="py-4 px-4 text-[#00CBB8]">{sub.paymentPlan === 'half' ? '2-time' : 'Full'}</td>
+                  <td className="py-4 px-4">
+                    <span
+                      className={`px-2 py-1 rounded text-xs font-bold ${sub.active ? 'bg-emerald-500/20 text-emerald-400' : 'bg-yellow-500/20 text-yellow-400'}`}
+                    >
+                      {sub.active ? 'Active' : 'Pending Review'}
+                    </span>
+                  </td>
+                </tr>
+              );
+            })}
+            {subs.length === 0 && (
+              <tr>
+                <td colSpan="4" className="py-8 text-center text-gray-500">
+                  No subscribers found.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+
+  const renderComments = () => (
+    <div className="bg-[#f6f8fc] rounded-2xl border border-[#2F327D]/10 p-6 backdrop-blur-md">
+      <h3 className="text-xl font-bold text-[#2F327D] mb-4">Course Feedback & Comments</h3>
+      <div className="space-y-4">
+        <div className="p-4 bg-[#f6f8fc] rounded-xl border-l-[3px] border-[#5B72EE]">
+          <p className="text-[#2F327D]">&quot;The React modules are incredibly well explained!&quot;</p>
+          <div className="mt-2 text-sm text-[#696984]/90 flex justify-between">
+            <span>Posted by: john.doe@example.com</span>
+            <span>Course: Advanced React Design</span>
+          </div>
+        </div>
+        <div className="p-4 bg-[#f6f8fc] rounded-xl border-l-[3px] border-[#00CBB8]">
+          <p className="text-[#2F327D]">
+            &quot;Can we get a PDF for the third lesson? The video was clear but I want notes.&quot;
+          </p>
+          <div className="mt-2 text-sm text-[#696984]/90 flex justify-between">
+            <span>Posted by: alice.w@example.com</span>
+            <span>Course: UI/UX Principles</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  const renderAppointments = () => (
+    <div className="space-y-6">
+      <div className="bg-[#f6f8fc] rounded-2xl border border-[#2F327D]/10 p-6 backdrop-blur-md">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-xl font-bold text-[#2F327D]">Meeting Requests</h3>
+          <span className="px-3 py-1 rounded-full bg-[#00CBB8]/10 text-[#00CBB8] text-sm font-semibold border border-[#00CBB8]/30">
+            {meetingRequests.length} pending
+          </span>
+        </div>
+        {meetingRequests.length === 0 ? (
+          <div className="py-10 text-center text-gray-500 border border-dashed border-[#2F327D]/10 rounded-xl">
+            No pending meeting requests right now.
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {meetingRequests.map((note) => (
+              <div key={note.id} className="p-4 rounded-xl bg-white border border-[#2F327D]/10 shadow-[var(--khub-shadow-sm)] hover:border-[#00CBB8]/40 transition-all">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
+                  <span className="font-semibold text-[#2F327D]">{note.fromEmail}</span>
+                  <span className="text-xs text-gray-500">{new Date(note.createdAt).toLocaleString()}</span>
+                </div>
+                <p className="text-[#696984] text-sm">{note.message}</p>
+                {replyTo === note.id ? (
+                  <div className="mt-3 space-y-3">
+                    <textarea
+                      value={replyText}
+                      onChange={(e) => setReplyText(e.target.value)}
+                      placeholder="Propose a time or share the Zoom link..."
+                      rows={3}
+                      className="w-full px-4 py-2.5 bg-[#f6f8fc] border border-[#2F327D]/10 focus:border-[#00CBB8] rounded-lg text-[#2F327D] text-sm outline-none transition resize-none"
+                    />
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => sendReply(note)}
+                        disabled={replySending || !replyText.trim()}
+                        className="px-4 py-2 bg-gradient-to-r from-[#00F0D0] to-[#5B72EE] text-black font-bold rounded-lg text-sm hover:shadow-[0_0_15px_rgba(0,240,208,0.4)] transition disabled:opacity-50"
+                      >
+                        {replySending ? 'Sending...' : 'Send & Notify'}
+                      </button>
+                      <button onClick={() => setReplyTo(null)} className="px-4 py-2 bg-[#eef1f7] rounded-lg text-sm hover:bg-white/20 transition">
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <button
+                    onClick={() => { setReplyTo(note.id); setReplyText(''); }}
+                    className="mt-3 px-4 py-1.5 rounded-lg text-sm font-medium bg-[#00CBB8]/10 text-[#00CBB8] border border-[#00CBB8]/30 hover:bg-[#00CBB8]/20 transition"
+                  >
+                    Reply to student
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+      {handledMeetings.length > 0 && (
+        <div className="bg-[#f6f8fc] rounded-2xl border border-[#2F327D]/10 p-6 backdrop-blur-md">
+          <h3 className="text-xl font-bold text-[#2F327D] mb-4">Recent History</h3>
+          <div className="space-y-3">
+            {handledMeetings.map((note) => (
+              <div key={note.id} className="p-3.5 rounded-xl bg-black/30 border border-[#2F327D]/10 flex items-start justify-between gap-4 opacity-80">
+                <div>
+                  <div className="text-sm font-medium text-[#2F327D]">{note.type === 'meeting_reply' ? `You → ${note.toEmail}` : note.fromEmail}</div>
+                  <div className="text-xs text-[#696984]/90 mt-1 line-clamp-2">{note.message}</div>
+                </div>
+                <span className={`flex-shrink-0 text-xs px-2 py-1 rounded-full ${note.type === 'meeting_reply' ? 'bg-indigo-500/20 text-indigo-300' : 'bg-emerald-500/20 text-emerald-400'}`}>
+                  {note.type === 'meeting_reply' ? 'Replied' : 'Handled'}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen w-full relative bg-gradient-to-br from-[#05060f] via-[#091124] to-[#0a152e] text-[#2F327D]">
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute -top-[20%] -left-[10%] w-[60%] h-[60%] rounded-full bg-[#5B72EE] opacity-[0.05] blur-[120px]" />
+        <div className="absolute top-[40%] -right-[10%] w-[50%] h-[50%] rounded-full bg-[#00CBB8] opacity-[0.05] blur-[100px]" />
+      </div>
+      <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-12 py-8">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12">
+          <div>
+            <h1 className="text-4xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-[#7ef2d6] via-[#d6a5ff] to-[#8fd8ff]">
+              Teacher Portal
+            </h1>
+            <p className="text-[#696984]/90 mt-2 text-lg">
+              Manage your assigned courses, engage with students, and track your performance.
+            </p>
+          </div>
+          <div className="relative z-50 self-start md:self-auto">
+            <button
+              onClick={() => setMenuOpen((v) => !v)}
+              className="flex items-center gap-3 px-4 py-2 bg-[#f6f8fc] border border-[#2F327D]/10 hover:bg-[#f6f8fc] text-[#2F327D] rounded-full transition shadow-lg"
+            >
+              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#5B72EE] to-[#00CBB8] flex items-center justify-center font-bold text-sm text-black">
+                {userData?.username?.charAt(0)?.toUpperCase() || 'T'}
+              </div>
+              <span className="font-medium mr-2">{userData?.username || 'Teacher'}</span>
+            </button>
+            {menuOpen && (
+              <div className="absolute right-0 mt-3 w-72 bg-white border border-[#2F327D]/10 rounded-2xl shadow-[var(--khub-shadow-lg)] p-5">
+                <div className="mb-4 text-sm font-semibold text-[#696984]/90 uppercase tracking-wider">
+                  Profile Settings
+                </div>
+                <input
+                  className="w-full mb-3 px-4 py-2 bg-[#f6f8fc] border border-[#2F327D]/15 focus:border-[#00CBB8] rounded-lg text-[#2F327D] outline-none transition"
+                  value={userData?.username || ''}
+                  onChange={(e) => setUserData({ ...userData, username: e.target.value })}
+                  placeholder="Username"
+                />
+                <div className="flex justify-between gap-3 mt-4">
+                  <button
+                    onClick={saveProfile}
+                    className="flex-1 py-2 bg-gradient-to-r from-[#00F0D0] to-[#5B72EE] text-black font-bold rounded-lg hover:shadow-[0_0_15px_rgba(0,240,208,0.4)] transition"
+                  >
+                    Save
+                  </button>
+                  <button
+                    onClick={handleLogout}
+                    className="px-4 py-2 bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-[#2F327D] border border-red-500/20 rounded-lg transition font-medium"
+                  >
+                    Logout
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2 mb-8 border-b border-[#2F327D]/10 pb-4">
+          {[
+            { id: 'courses', label: 'My Courses' },
+            { id: 'subscribers', label: 'Subscribers' },
+            { id: 'comments', label: 'Comments' },
+            { id: 'appointments', label: 'Appointments', badge: meetingRequests.length },
+          ].map((item) => (
+            <button
+              key={item.id}
+              onClick={() => setTab(item.id)}
+              className={`relative px-6 py-2.5 rounded-full font-medium text-sm transition-all duration-300 ${tab === item.id ? 'bg-[#00CBB8]/10 text-[#00CBB8] border border-[#00CBB8]/30 shadow-[0_0_15px_rgba(0,230,208,0.1)]' : 'bg-transparent text-[#696984]/90 hover:text-[#2F327D] hover:bg-[#f6f8fc] border border-transparent'}`}
+            >
+              {item.label}
+              {item.badge > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-gradient-to-r from-pink-500 to-red-500 text-white text-[11px] font-bold flex items-center justify-center pulse-glow">
+                  {item.badge}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+        <div className="min-h-[400px]">
+          {loading ? (
+            <div className="flex items-center justify-center h-64">
+              <div className="w-12 h-12 border-4 border-[#00CBB8]/20 border-t-[#00CBB8] rounded-full animate-spin" />
+            </div>
+          ) : (
+            <div className="animate-in fade-in duration-500">
+              {tab === 'courses' && renderCourses()}
+              {tab === 'subscribers' && renderSubscribers()}
+              {tab === 'comments' && renderComments()}
+              {tab === 'appointments' && renderAppointments()}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function Teacher() {
+  return (
+    <>
+      <Navbar />
+      <TeacherPortal />
+      <Footer />
+    </>
+  );
+}

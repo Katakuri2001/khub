@@ -1,8 +1,36 @@
-import React from "react";
+import React from 'react';
+import SignIn from '../SignIn';
+import { useNavigate } from 'react-router-dom';
+
+// export default function LoginForm() {
+//   const navigate = useNavigate();
+
+//   const handleSignIn = (user) => {
+//     if (!user) return;
+//     if (user.role === 'admin') return navigate('/admin');
+//     if (user.role === 'teacher') return navigate('/teacher');
+//     return navigate('/');
+//   };
+
+//   return (
+//     <div className="min-h-screen flex items-center justify-center">
+//       <SignIn onSignIn={handleSignIn} />
+//     </div>
+//   );
+// }
 import retangle from '../../assets/image/Rectangle 334.png'
 
 
 const LoginForm = () => {
+    const navigate = useNavigate();
+
+        const handleSignIn = (user) => {
+            if (!user) return;
+            if (user.role === 'admin') return navigate('/admin');
+            if (user.role === 'teacher') return navigate('/teacher');
+            return navigate('/');
+        };
+
     return (
         <div className="w-full 2xl:w-[1920px] relative overflow-hidden ">
             <div className="min-h-screen w-full relative bg-black flex justify-center items-center">
@@ -43,7 +71,7 @@ const LoginForm = () => {
                             </div>
                             <div className="w-full mt-[20px] flex justify-center items-center">
                                 <div className="w-[200px] h-[50px] flex justify-center items-center font-Lexend  bg-linear-to-r from-[#a1a1a1] to-[#7A89EB] rounded-[40px] cursor-pointer hover:bg-linear-to-l transition-all duration-300">
-                                    <h1>Sign In</h1>
+                                    <SignIn onSignIn={handleSignIn}>Sign In</SignIn>
                                 </div>
                             </div>
                         </form>

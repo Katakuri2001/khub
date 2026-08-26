@@ -1,0 +1,797 @@
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import {
+  fetchNews,
+  createNews,
+  deleteNews,
+} from "../../api/newsApi";
+import {
+  fetchSubscriptions,
+  updateSubscription,
+} from "../../api/subscriptionsApi";
+import { fetchStats } from "../../api/statsApi";
+import {
+  getPaymentQr,
+  setPaymentQr,
+  getSetting,
+  setSetting,
+} from "../../api/settingsApi";
+import { uploadFile } from "../../api/request";
+import { getStoredUser, clearAuthStorage } from "../../utils/auth";
+import { IconPlus, IconSave, IconTrash } from "../../components/Icons";
+import TeacherApplications from "./AdminNotifications";
+import CourseManagement from "./AdminCourseManagement";
+import CourseVideosManager from "./CourseVideosManager";
+import SystemAccountsManager from "./SystemAccountsManager";
+import FaqManager from "./AdminUsers";
+import CourseBundlesManager from "./AdminSubscriptions";
+import UploadManager from "./UploadManager";
+import AdminReviews from "./AdminReviews";
+
+function NewsSection() {
+  const [news, setNews] = useState([]),
+    [title, setTitle] = useState(""),
+    [body, setBody] = useState(""),
+    [publishing, setPublishing] = useState(false),
+    [error, setError] = useState(""),
+    storedUser = getStoredUser();
+  async function loadNews() {
+    try {
+      const data = await fetchNews();
+      setNews(data || []);
+    } catch (err) {
+      console.error("Failed to load news", err);
+    }
+  }
+  useEffect(() => {
+    loadNews();
+  }, []);
+  async function handleSubmit(e) {
+    if ((e.preventDefault(), setError(""), !title.trim() || !body.trim()))
+      return setError("Title and body required");
+    setPublishing(true);
+    try {
+      const payload = { title: title.trim(), body: body.trim() };
+      await createNews(payload);
+      setTitle("");
+      setBody("");
+      await loadNews();
+    } catch (err) {
+      setError(err.message || "Failed");
+    } finally {
+      setPublishing(false);
+    }
+  }
+  async function handleDelete(id) {
+    if (confirm("Delete this news item?"))
+      try {
+        await deleteNews(id);
+        loadNews();
+      } catch (err) {
+        alert("Delete failed: " + (err.message || err));
+      }
+  }
+  const canDelete = storedUser && (storedUser.role === "admin" || storedUser.isAdmin);
+  return (
+    <div className="bg-[#f6f8fc] border border-[#2F327D]/10 rounded-2xl p-4">
+      <h3 className="text-lg font-semibold text-[#2F327D] mb-3">
+        News & Announcements
+      </h3>
+      <form onSubmit={handleSubmit} className="space-y-3 mb-4">
+        <input
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="Headline"
+          className="w-full px-3 py-2 rounded bg-white/6 text-[#2F327D]"
+        />
+        <textarea
+          value={body}
+          onChange={(e) => setBody(e.target.value)}
+          placeholder="Message"
+          className="w-full px-3 py-2 rounded bg-white/6 text-[#2F327D]"
+          rows={3}
+        />
+        <div className="flex gap-2">
+          <button
+            disabled={publishing}
+            className="px-4 py-2 bg-gradient-to-r from-[#00F0D0] to-[#5B72EE] text-black rounded"
+          >
+            Publish
+          </button>
+          {error && <div className="text-sm text-yellow-300">{error}</div>}
+        </div>
+      </form>
+      <div className="space-y-2">
+        {news.map((item) => (
+          <div
+            key={item.id}
+            className="p-3 bg-white/4 rounded flex justify-between items-start"
+          >
+            <div>
+              <div className="font-semibold text-[#2F327D]">{item.title}</div>
+              <div className="text-sm text-[#2F327D]/60 mt-1">{item.body}</div>
+              <div className="text-xs text-[#2F327D]/60 mt-1">
+                {item.author_name || "Admin"} {" • "}
+                {item.created_at
+                  ? new Date(item.created_at).toLocaleString()
+                  : ""}
+              </div>
+            </div>
+            {canDelete && (
+              <div>
+                <button
+                  onClick={() => handleDelete(item.id)}
+                  className="px-2 py-1 bg-red-600 rounded text-[#2F327D]"
+                >
+                  Delete
+                </button>
+              </div>
+            )}
+          </div>
+        ))}
+        {news.length === 0 && (
+          <div className="text-[#2F327D]/60">No announcements yet.</div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function RevenueChart({ days = 14 }) {
+  const [data, setData] = useState([]);
+  useEffect(() => {
+    let mounted = true;
+    async function load() {
+      try {
+        const subs = await fetchSubscriptions();
+        const list = (Array.isArray(subs) ? subs : []) || [];
+        const now = new Date();
+        const buckets = {};
+        for (let i = 0; i < days; i++) {
+          const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (days - 1 - i))
+            .toISOString()
+            .slice(0, 10);
+          buckets[date] = 0;
+        }
+        list.forEach((sub) => {
+          const created = sub.createdAt || sub.created_at || null;
+          if (!created) return;
+          const date = new Date(created).toISOString().slice(0, 10);
+          if (buckets[date] !== undefined) buckets[date] += 1;
+        });
+        const series = Object.keys(buckets).map((date) => ({ date, count: buckets[date] }));
+        mounted && setData(series);
+      } catch (err) {
+        console.error("SalesGraph load failed", err);
+      }
+    }
+    load();
+    return () => {
+      mounted = false;
+    };
+  }, [days]);
+  if (!data || data.length === 0)
+    return <div className="p-4 rounded bg-white/4 text-[#2F327D]">No sales data</div>;
+  const max = Math.max(...data.map((d) => d.count), 1);
+  return (
+    <div className="p-4 rounded-2xl bg-[#f6f8fc] border border-[#2F327D]/10">
+      <div className="flex items-center justify-between mb-3">
+        <div className="text-[#2F327D] font-semibold">
+          Course Sales (last {data.length} days)
+        </div>
+        <div className="text-sm text-[#2F327D]/60">
+          Total: {data.reduce((sum, d) => sum + d.count, 0)}
+        </div>
+      </div>
+      <div className="w-full h-36 flex items-end gap-2">
+        {data.map((d) => (
+          <div key={d.date} className="flex-1 flex flex-col items-center group">
+            <div
+              className="w-full bg-gradient-to-t from-[#00F0D0] to-[#5B72EE] rounded-t opacity-80 group-hover:opacity-100 transition-all duration-300 group-hover:shadow-[0_0_15px_rgba(0,240,208,0.4)]"
+              style={{ height: `${(d.count / max) * 100}%`, minHeight: d.count > 0 ? '8px' : '2px' }}
+            />
+            <div className="text-xs text-[#2F327D]/60 mt-2">{d.count}</div>
+            <div className="text-[10px] text-[#2F327D]/60 mt-1">{d.date.slice(5)}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function SubscriptionAnalytics() {
+  const [stats, setStats] = useState(null);
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    fetchStats()
+      .then((s) => setStats(s))
+      .catch(() => setStats(null))
+      .finally(() => setLoading(false));
+  }, []);
+  if (loading)
+    return (
+      <div className="p-4 rounded-2xl bg-[#f6f8fc] border border-[#2F327D]/10 text-center text-[#00CBB8]">
+        Loading analytics...
+      </div>
+    );
+  if (!stats)
+    return (
+      <div className="p-4 rounded-2xl bg-[#f6f8fc] border border-[#2F327D]/10 text-center text-[#696984]/90">
+        Analytics unavailable.
+      </div>
+    );
+  const breakdown = Array.isArray(stats.courseBreakdown) ? stats.courseBreakdown : [];
+  const maxSubs = Math.max(...breakdown.map((b) => b.totalSubscribers), 1);
+  const cards = [
+    { label: 'Students', value: stats.students ?? 0, grad: 'from-cyan-500/20 to-blue-600/10', accent: 'text-[#00CBB8]' },
+    { label: 'Courses', value: stats.courses ?? 0, grad: 'from-blue-500/20 to-indigo-600/10', accent: 'text-blue-400' },
+    { label: 'Active Subscriptions', value: stats.activeSubscriptions ?? 0, grad: 'from-emerald-500/20 to-teal-600/10', accent: 'text-emerald-400' },
+    { label: 'Est. Revenue', value: `$${Number(stats.revenue || 0).toLocaleString()}`, grad: 'from-purple-500/20 to-fuchsia-600/10', accent: 'text-purple-400' },
+  ];
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {cards.map((c, i) => (
+          <div
+            key={c.label}
+            className={`p-5 rounded-2xl bg-gradient-to-br ${c.grad} border border-[#2F327D]/10 backdrop-blur-sm hover:-translate-y-1 hover:border-[#2F327D]/10 transition-all duration-300 fade-in-up`}
+            style={{ animationDelay: `${i * 0.07}s` }}
+          >
+            <div className="text-xs text-[#696984]/90 uppercase tracking-wider">{c.label}</div>
+            <div className={`text-2xl font-bold mt-2 ${c.accent}`}>{c.value}</div>
+          </div>
+        ))}
+      </div>
+      <div className="p-4 rounded-2xl bg-[#f6f8fc] border border-[#2F327D]/10">
+        <div className="flex items-center justify-between mb-4">
+          <div className="font-semibold text-[#2F327D]">Subscription Rate per Course</div>
+          <div className="text-xs text-[#696984]/90">{stats.subscriptions ?? 0} total signups</div>
+        </div>
+        {breakdown.length === 0 ? (
+          <div className="py-6 text-center text-gray-500">No course data yet.</div>
+        ) : (
+          <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
+            {breakdown.map((b, i) => (
+              <div key={b.id} className="group fade-in-up" style={{ animationDelay: `${i * 0.05}s` }}>
+                <div className="flex justify-between text-sm mb-1">
+                  <span className="text-[#475069] truncate max-w-[60%] group-hover:text-[#00CBB8] transition-colors">{b.title}</span>
+                  <span className="text-[#696984]/90 whitespace-nowrap ml-2">
+                    <span className="text-[#2F327D] font-semibold">{b.totalSubscribers}</span> subs ·{' '}
+                    <span className="text-emerald-400">{b.conversionRate}%</span> of signups · ${b.price}
+                  </span>
+                </div>
+                <div className="h-2.5 rounded-full bg-[#f6f8fc] overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-[#00F0D0] via-[#29B9E7] to-[#5B72EE] transition-all duration-700 group-hover:shadow-[0_0_12px_rgba(0,240,208,0.5)]"
+                    style={{ width: `${Math.max((b.totalSubscribers / maxSubs) * 100, b.totalSubscribers > 0 ? 6 : 1)}%` }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function SubscriptionsManager() {
+  const [subscriptions, setSubscriptions] = useState([]),
+    [approvingId, setApprovingId] = useState(null);
+  useNavigate();
+  function loadSubscriptions() {
+    fetchSubscriptions()
+      .then(setSubscriptions)
+      .catch(() => setSubscriptions([]));
+  }
+  useEffect(() => {
+    loadSubscriptions();
+  }, []);
+  const setSubActive = async (sub, active) => {
+    setApprovingId(sub.id);
+    try {
+      await updateSubscription(sub.id, { active });
+      loadSubscriptions();
+    } catch (err) {
+      console.error("Failed to update subscription", err);
+      alert("Failed to update subscription. Please try again.");
+    } finally {
+      setApprovingId(null);
+    }
+  };
+  return (
+    <div className="card-futuristic">
+      <div className="flex justify-between items-center mb-4">
+        <div>
+          <h2 className="card-title text-[#00CBB8]">Subscriptions Manager</h2>
+          <p className="small muted">Verify payments and grant course access</p>
+        </div>
+        <button
+          onClick={() => loadSubscriptions()}
+          className="btn-neon px-3 py-1"
+        >
+          Refresh
+        </button>
+      </div>
+      <div className="mt-4 space-y-3">
+        {subscriptions.length === 0 && (
+          <div className="muted text-center py-4">No subscriptions found</div>
+        )}
+        {subscriptions.map((sub) => {
+          const pending = !sub.active,
+            payments = Array.isArray(sub.payments) ? sub.payments : [],
+            paidCount = payments.filter((p) => p.paid).length,
+            screenshotUrl = payments.find((p) => p.screenshotUrl)?.screenshotUrl || null,
+            isHalf = sub.paymentPlan === "half";
+          const planLabel = isHalf ? `2-time (${paidCount}/2 paid)` : "Full payment";
+          return (
+            <div
+              key={sub.id}
+              className="p-4 bg-white border border-[#2F327D]/10 shadow-[var(--khub-shadow-sm)] hover:border-[#00CBB8]/50 transition-all rounded-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4"
+            >
+              <div className="flex flex-col gap-1 min-w-0">
+                <div className="text-[#2F327D] font-medium flex items-center gap-2 flex-wrap">
+                  <span className="text-[#00CBB8] truncate">{sub.userEmail}</span>
+                  <span className="text-gray-500 text-sm">→ Course {String(sub.courseId).slice(0, 8)}…</span>
+                </div>
+                <div className="text-sm text-[#696984]/90 flex items-center gap-2 flex-wrap">
+                  {"Plan: "}
+                  <span className="text-[#475069]">{planLabel}</span>
+                  {" • Status:"}
+                  <span
+                    className={`ml-1 px-2 py-0.5 rounded text-xs font-bold ${pending ? "bg-yellow-500/20 text-yellow-400" : "bg-green-500/20 text-green-400"}`}
+                  >
+                    {pending ? (isHalf && paidCount >= 2 ? "FINAL PAYMENT — VERIFY" : "PENDING") : "ACTIVE"}
+                  </span>
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto mt-2 sm:mt-0">
+                {screenshotUrl && (
+                  <a
+                    href={screenshotUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-sm px-3 py-1.5 bg-blue-500/20 text-blue-400 rounded-lg hover:bg-blue-500/30 transition-colors"
+                  >
+                    View Proof
+                  </a>
+                )}
+                {pending && (
+                  <button
+                    onClick={() => setSubActive(sub, true)}
+                    disabled={approvingId === sub.id}
+                    className="px-4 py-1.5 bg-gradient-to-r from-emerald-500 to-teal-600 text-white rounded-lg hover:from-emerald-400 hover:to-teal-500 transition-all shadow-[0_0_10px_rgba(16,185,129,0.3)] disabled:opacity-50"
+                  >
+                    {approvingId === sub.id ? "Approving..." : "Approve & Grant Access"}
+                  </button>
+                )}
+                {!pending && (
+                  <button
+                    onClick={() => confirm("Revoke access for this subscription?") && setSubActive(sub, false)}
+                    disabled={approvingId === sub.id}
+                    className="px-3 py-1.5 bg-red-500/10 text-red-400 border border-red-500/30 rounded-lg hover:bg-red-500/20 transition-all text-sm"
+                  >
+                    Revoke
+                  </button>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function PaymentQrSettings() {
+  const [qrUrl, setQrUrl] = useState(""),
+    [uploading, setUploading] = useState(false),
+    [message, setMessage] = useState("");
+  useEffect(() => {
+    loadQr();
+  }, []);
+  async function loadQr() {
+    try {
+      const url = await getPaymentQr();
+      url && setQrUrl(url);
+    } catch (err) {
+      console.error(err);
+    }
+  }
+  const handleUpload = async (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setUploading(true);
+      setMessage("Uploading file...");
+      try {
+        const result = await uploadFile(file);
+        result && result.url
+          ? (await setPaymentQr(result.url),
+            setQrUrl(result.url),
+            setMessage("Payment QR Code updated successfully!"))
+          : setMessage("Upload failed. No URL returned.");
+      } catch (err) {
+        setMessage("Upload failed: " + err.message);
+      } finally {
+        setUploading(false);
+        setTimeout(() => setMessage(""), 3000);
+      }
+    }
+  };
+  return (
+    <div className="card-futuristic">
+      <div className="card-title text-[#00CBB8]">Payment Routing Settings</div>
+      <div className="text-[#696984]/90 text-sm mb-4">
+        Upload the global PDF or Image containing the Payment QR Code
+        instructions. Users will view this on the Checkout page to process
+        their payment.
+      </div>
+      <div className="flex flex-col gap-4 bg-white p-6 rounded-xl border border-[#2F327D]/10 shadow-[var(--khub-shadow-sm)]">
+        <div>
+          <label className="block text-sm font-medium text-[#696984] mb-2">
+            Current QR Code Link
+          </label>
+          <div className="flex items-center gap-4">
+            <input
+              type="text"
+              readOnly
+              value={qrUrl || "No QR Code uploaded yet."}
+              className="flex-1 bg-[#f6f8fc] border border-[#2F327D]/10 rounded-lg py-2 px-3 text-[#2F327D] focus:outline-none"
+            />
+            {qrUrl && (
+              <a
+                href={qrUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="btn-neon px-4 py-2"
+              >
+                View
+              </a>
+            )}
+          </div>
+        </div>
+        <div className="mt-4">
+          <label className="block text-sm font-medium text-[#00CBB8] mb-2">
+            Upload New Payment QR (PDF/Image)
+          </label>
+          <input
+            type="file"
+            accept="image/*,application/pdf"
+            onChange={handleUpload}
+            disabled={uploading}
+            className={`block w-full text-sm text-[#696984]/90
+              file:mr-4 file:py-2 file:px-4
+              file:rounded-full file:border-0
+              file:text-sm file:font-semibold
+              file:bg-cyan-500/20 file:text-[#00CBB8]
+              hover:file:bg-cyan-500/30 cursor-pointer`}
+          />
+        </div>
+        {message && (
+          <div
+            className={`text-sm mt-2 ${message.includes("fail") ? "text-red-400" : "text-green-400"}`}
+          >
+            {message}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function MembershipPlans() {
+  const [plans, setPlans] = useState([]),
+    [loading, setLoading] = useState(true),
+    [saving, setSaving] = useState(false);
+  useEffect(() => {
+    loadPlans();
+  }, []);
+  async function loadPlans() {
+    setLoading(true);
+    try {
+      const stored = await getSetting("membership_plans");
+      setPlans(Array.isArray(stored) ? stored : []);
+    } catch (err) {
+      console.error(err);
+      setPlans([]);
+    } finally {
+      setLoading(false);
+    }
+  }
+  const savePlans = async () => {
+      setSaving(true);
+      try {
+        await setSetting("membership_plans", plans);
+        alert("Membership plans successfully updated globally.");
+      } catch (err) {
+        alert("Failed to save plans: " + err.message);
+      } finally {
+        setSaving(false);
+      }
+    },
+    addPlan = () => {
+      setPlans([
+        ...plans,
+        {
+          id: Date.now(),
+          name: "New Plan",
+          duration: "Monthly",
+          price: "0",
+          features: ["Feature 1"],
+        },
+      ]);
+    },
+    updateField = (id, field, value) => {
+      setPlans(plans.map((p) => (p.id === id ? { ...p, [field]: value } : p)));
+    },
+    deletePlan = (id) => {
+      window.confirm("Are you sure you want to delete this plan?") &&
+        setPlans(plans.filter((p) => p.id !== id));
+    };
+  return loading ? (
+    <div className="card-futuristic min-h-[200px] flex items-center justify-center text-[#00CBB8]">
+      Loading Memberships...
+    </div>
+  ) : (
+    <div className="card-futuristic">
+      <div className="flex justify-between items-center mb-6">
+        <div>
+          <h2 className="card-title text-[#00CBB8]">Membership Plans Manager</h2>
+          <p className="text-[#696984]/90 text-sm">
+            Create plans for your users. The Membership page only becomes
+            visible when at least 1 plan exists.
+          </p>
+        </div>
+        <div className="flex gap-3">
+          <button
+            onClick={addPlan}
+            className="btn-neon px-3 py-1 flex items-center gap-2 text-sm bg-blue-600 border border-blue-400/50"
+          >
+            <IconPlus /> Add Plan
+          </button>
+          <button
+            onClick={savePlans}
+            disabled={saving}
+            className="btn-neon px-3 py-1 flex items-center gap-2 text-sm"
+          >
+            <IconSave /> {saving ? "Saving..." : "Save All Active Plans"}
+          </button>
+        </div>
+      </div>
+      {plans.length === 0 ? (
+        <div className="p-8 text-center text-gray-500 bg-[#f6f8fc] border border-[#2F327D]/10 rounded-xl border-dashed">
+          No membership plans exist. The Membership navigation link is
+          currently hidden from users.
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {plans.map((plan) => (
+            <div
+              key={plan.id}
+              className="p-4 bg-white border border-[#2F327D]/10 shadow-[var(--khub-shadow-sm)] rounded-xl relative group"
+            >
+              <button
+                onClick={() => deletePlan(plan.id)}
+                className="absolute top-4 right-4 text-gray-500 hover:text-red-500 transition-colors"
+                title="Delete Plan"
+              >
+                <IconTrash />
+              </button>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4 pr-8">
+                <div>
+                  <label className="block text-xs text-[#696984]/90 mb-1">
+                    Plan Name (e.g. Free, Premium, Gold)
+                  </label>
+                  <input
+                    type="text"
+                    value={plan.name}
+                    onChange={(e) => updateField(plan.id, "name", e.target.value)}
+                    className="w-full bg-[#f6f8fc] border border-[#2F327D]/10 rounded px-3 py-1.5 focus:outline-none focus:border-cyan-500 text-[#2F327D]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs text-[#696984]/90 mb-1">
+                    Duration (e.g. Forever, Monthly, Yearly)
+                  </label>
+                  <input
+                    type="text"
+                    value={plan.duration}
+                    onChange={(e) =>
+                      updateField(plan.id, "duration", e.target.value)
+                    }
+                    className="w-full bg-[#f6f8fc] border border-[#2F327D]/10 rounded px-3 py-1.5 focus:outline-none focus:border-cyan-500 text-[#2F327D]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs text-[#696984]/90 mb-1">
+                    Price Label (e.g. Free, $9.99)
+                  </label>
+                  <input
+                    type="text"
+                    value={plan.price}
+                    onChange={(e) => updateField(plan.id, "price", e.target.value)}
+                    className="w-full bg-[#f6f8fc] border border-[#2F327D]/10 rounded px-3 py-1.5 focus:outline-none focus:border-cyan-500 text-[#2F327D]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs text-[#00CBB8] mb-1">
+                    Highlight Mode
+                  </label>
+                  <select
+                    value={plan.highlight || "false"}
+                    onChange={(e) =>
+                      updateField(plan.id, "highlight", e.target.value)
+                    }
+                    className="khub-input"
+                  >
+                    <option value="false">Standard Card</option>
+                    <option value="true">Highlighted / Featured Card</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs text-[#696984]/90 mb-1">
+                  Plan Features (One per line)
+                </label>
+                <textarea
+                  rows={4}
+                  value={(plan.features || []).join("\n")}
+                  onChange={(e) =>
+                    updateField(plan.id, "features", e.target.value.split("\n"))
+                  }
+                  placeholder={`Unlimited Courses
+Priority Support
+Certificate Verification`}
+                  className="w-full bg-[#f6f8fc] border border-[#2F327D]/10 rounded px-3 py-1.5 focus:outline-none focus:border-cyan-500 text-[#2F327D] resize-y"
+                />
+                <div className="text-xs text-gray-500 mt-1">
+                  Separate features with a new line. Empty lines are ignored.
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function AdminDashboard({ user }) {
+  const navigate = useNavigate(),
+    [currentUser] = useState(user || getStoredUser()),
+    [activeTab, setActiveTab] = useState("analytics");
+  useEffect(() => {
+    const resolved = currentUser || getStoredUser();
+    if (!resolved) {
+      navigate("/");
+      return;
+    }
+    const role = String(resolved.role).toLowerCase();
+    role !== "admin" && role !== "subadmin" && navigate("/");
+  }, [currentUser, navigate]);
+  const logout = () => {
+      clearAuthStorage();
+      navigate("/");
+    },
+    tabs = [
+      { id: "analytics", label: "Overview & Analytics" },
+      { id: "courses", label: "Course Management" },
+      { id: "users", label: "Users & Subscriptions" },
+      { id: "reviews", label: "Reviews Management" },
+      { id: "platform", label: "Platform Settings" },
+      { id: "content", label: "Content & Uploads" },
+    ];
+  return (
+    <div className="min-h-screen w-full bg-animated">
+      <div className="flex min-h-screen md:h-screen md:overflow-hidden">
+        <div className="w-64 shrink-0 bg-white border-r border-[#2F327D]/10 flex flex-col hidden md:flex">
+          <div className="p-6">
+            <h2 className="text-2xl font-bold font-Lexend"><span className="text-[#2F327D]">Khub </span><span className="text-[#00CBB8]">Admin</span></h2>
+            <p className="text-xs text-[#696984] mt-1 uppercase tracking-widest font-Poppins">
+              {currentUser?.role || "Admin"} Portal
+            </p>
+          </div>
+          <div className="flex-1 overflow-y-auto py-4">
+            <nav className="space-y-1 px-3">
+              {tabs.map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`w-full text-left px-4 py-3 rounded-lg transition-all ${activeTab === tab.id ? "bg-[#00CBB8]/10 border border-[#00CBB8]/50 text-[#2F327D] font-medium" : "text-[#696984]/90 hover:text-[#2F327D] hover:bg-[#f6f8fc]"}`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </nav>
+          </div>
+          <div className="p-4 border-t border-[#2F327D]/10">
+            <button
+              onClick={() => navigate("/admin/support")}
+              className="w-full mb-3 px-4 py-2 bg-[#5B72EE]/10 text-[#5B72EE] hover:bg-[#5B72EE]/20 rounded-lg text-sm text-left transition-colors"
+            >
+              Support Messages
+            </button>
+            <button
+              onClick={logout}
+              className="w-full px-4 py-2 bg-red-500/10 text-red-500 hover:bg-red-500/20 rounded-lg text-sm text-left transition-colors"
+            >
+              Logout
+            </button>
+          </div>
+        </div>
+        <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-6 lg:p-8">
+          <div className="md:hidden flex justify-between items-center mb-6">
+            <h2 className="text-xl font-bold text-[#2F327D] font-Lexend">
+              Khub {currentUser?.role || "Admin"}
+            </h2>
+            <select
+              value={activeTab}
+              onChange={(e) => setActiveTab(e.target.value)}
+              className="khub-input"
+            >
+              {tabs.map((tab) => (
+                <option key={tab.id} value={tab.id}>
+                  {tab.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="max-w-7xl mx-auto space-y-6 pb-20">
+            {activeTab === "analytics" && (
+              <div className="space-y-6">
+                <SubscriptionAnalytics />
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  <RevenueChart />
+                  <TeacherApplications />
+                </div>
+              </div>
+            )}
+            {activeTab === "courses" && (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div className="space-y-6">
+                  <CourseManagement />
+                </div>
+                <div className="space-y-6">
+                  <CourseVideosManager />
+                </div>
+              </div>
+            )}
+            {activeTab === "users" && (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <SystemAccountsManager
+                  isSubadmin={currentUser?.role?.toLowerCase() === "subadmin"}
+                />
+                <SubscriptionsManager />
+              </div>
+            )}
+            {activeTab === "reviews" && (
+              <div className="grid grid-cols-1 gap-6">
+                <AdminReviews user={currentUser} />
+              </div>
+            )}
+            {activeTab === "platform" && (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div className="space-y-6">
+                  <MembershipPlans />
+                  <FaqManager />
+                </div>
+                <div className="space-y-6">
+                  <PaymentQrSettings />
+                  <CourseBundlesManager />
+                </div>
+              </div>
+            )}
+            {activeTab === "content" && (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <NewsSection />
+                <UploadManager />
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default AdminDashboard;

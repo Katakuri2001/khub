@@ -1,0 +1,13 @@
+@keyframes gradient-anim {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+.animate-gradient {
+  background-size: 300% 300% !important;
+  animation: gradient-anim 8s ease infinite;
+}

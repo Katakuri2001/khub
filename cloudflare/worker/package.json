@@ -6,4 +6,9 @@
   "dependencies": {
     "bcryptjs": "^2.4.3"
   }
+  ,
+  "scripts": {
+    "dev": "wrangler dev",
+    "publish": "wrangler publish --env production"
+  }
 }

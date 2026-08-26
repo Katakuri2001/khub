@@ -7,12 +7,7 @@ async function main() {
   const dist = path.join(root, 'dist');
   const dest = path.join(root, 'server', 'public');
 
-  try {
-    // remove existing public folder
-    await rm(dest, { recursive: true, force: true });
-  } catch (e) {
-    // ignore
-  }
+  await rm(dest, { recursive: true, force: true });
 
   await mkdir(dest, { recursive: true });
 

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { listNotifications, updateNotification, seedDemoNotifications } from '../../api/notificationsApi';
+import TeacherApplicationForm from '../user/TeacherApplicationForm';
 
 export default function NotificationsPanel() {
   const [notes, setNotes] = useState([]);
@@ -31,6 +32,8 @@ export default function NotificationsPanel() {
           </div>
         ))}
       </div>
+      {/* Teacher application form appears here for admins to view/submit */}
+      <TeacherApplicationForm />
     </div>
   );
 }

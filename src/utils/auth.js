@@ -1,112 +1,76 @@
 const USER_KEY = 'khub_user';
 const AUTH_KEY = 'khub_auth';
-const ACCESS_TOKEN_KEY = 'khub_access_token';
+const TOKEN_KEY = 'khub_token';
 
-function readStorage(key) {
+export function normalizeUser(s) {
+  if (!s) return null;
+  const t = s.email || s.username || '';
+  const r =
+    s.role ||
+    s.roleName ||
+    (Array.isArray(s.roles) && s.roles[0]) ||
+    (s.isAdmin ? 'admin' : undefined) ||
+    null;
+  return {
+    id: s.id || t || (typeof t === 'string' ? t.toLowerCase() : null),
+    email: t,
+    role: r,
+  };
+}
+
+export function getStoredUser() {
   try {
-    return sessionStorage.getItem(key) || localStorage.getItem(key);
-  } catch (error) {
+    const s = localStorage.getItem(USER_KEY);
+    return s ? JSON.parse(s) : null;
+  } catch {
     return null;
   }
 }
 
-function writeStorage(key, value) {
+export function setStoredUser(s) {
   try {
-    sessionStorage.setItem(key, value);
-    localStorage.setItem(key, value);
-  } catch (error) {
-    // Ignore storage issues.
+    const t = normalizeUser(s) || null;
+    localStorage.setItem(USER_KEY, JSON.stringify(t));
+    return true;
+  } catch {
+    return false;
   }
 }
 
-function removeStorage(key) {
+export function clearAuthStorage() {
   try {
-    sessionStorage.removeItem(key);
-    localStorage.removeItem(key);
-  } catch (error) {
-    // Ignore storage issues.
+    localStorage.removeItem(USER_KEY);
+    localStorage.removeItem(AUTH_KEY);
+    localStorage.removeItem(TOKEN_KEY);
+    return true;
+  } catch {
+    return false;
   }
 }
 
-export function getUser() {
+export function setAuthStorage(token, user) {
   try {
-    const raw = readStorage(USER_KEY);
-    return raw ? JSON.parse(raw) : null;
-  } catch (error) {
-    return null;
-  }
-}
-
-export function setUser(user) {
-  try {
-    const payload = user ? JSON.stringify(user) : null;
-    if (payload) {
-      writeStorage(USER_KEY, payload);
-      return true;
+    if (user) {
+      const r = normalizeUser(user) || null;
+      localStorage.setItem(USER_KEY, JSON.stringify(r));
+      localStorage.setItem(AUTH_KEY, JSON.stringify({ user: r }));
     }
-    removeStorage(USER_KEY);
+    if (token) localStorage.setItem(TOKEN_KEY, token);
     return true;
-  } catch (error) {
+  } catch {
     return false;
   }
 }
 
-export function clearUser() {
+export function getToken() {
   try {
-    removeStorage(USER_KEY);
-    removeStorage(AUTH_KEY);
-    removeStorage(ACCESS_TOKEN_KEY);
-    return true;
-  } catch (error) {
-    return false;
-  }
-}
-
-export function setSession(user, accessToken) {
-  setUser(user);
-  if (accessToken) {
-    writeStorage(ACCESS_TOKEN_KEY, accessToken);
-  }
-  try {
-    writeStorage(AUTH_KEY, JSON.stringify({ user }));
-  } catch (error) {
-    // Ignore storage issues.
-  }
-  return true;
-}
-
-export function getSession() {
-  try {
-    const raw = readStorage(AUTH_KEY);
-    const parsed = raw ? JSON.parse(raw) : null;
-    const user = parsed?.user || getUser();
-    return user ? { user } : null;
-  } catch (error) {
+    return localStorage.getItem(TOKEN_KEY) || null;
+  } catch {
     return null;
   }
 }
 
-export function getAccessToken() {
-  try {
-    return readStorage(ACCESS_TOKEN_KEY) || '';
-  } catch (error) {
-    return '';
-  }
-}
-
-export function setAccessToken(accessToken) {
-  try {
-    if (accessToken) {
-      writeStorage(ACCESS_TOKEN_KEY, accessToken);
-      return true;
-    }
-    removeStorage(ACCESS_TOKEN_KEY);
-    return true;
-  } catch (error) {
-    return false;
-  }
-}
-
-export function clearSession() {
-  return clearUser();
-}
+export const getUser = getStoredUser;
+export const setUser = setStoredUser;
+export const clearAuth = clearAuthStorage;
+export const setAuth = setAuthStorage;

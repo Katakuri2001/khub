@@ -1,12 +1,48 @@
-// Common API configuration. Prefer Vite env var `VITE_API_URL` when set.
-const config = {
-  development: {
-    API_URL: import.meta.env.VITE_API_URL || 'http://localhost:4000',
-  },
-  production: {
-    API_URL: import.meta.env.VITE_API_URL || 'https://your-api-domain.z.com',
-  }
+const API_CONFIG = {
+  development: { API_URL: 'https://api.knowledgehubmm.com' },
+  production: { API_URL: 'https://api.knowledgehubmm.com' },
 };
 
-const environment = import.meta.env.MODE || 'development';
-export const API_CONFIG = config[environment];
+const MODE = import.meta.env?.MODE || 'development';
+
+const resolved = API_CONFIG[MODE] || API_CONFIG.development;
+
+const stripBase = (s) =>
+  String(s || '')
+    .replace(/\/+$/, '')
+    .replace(/\/api$/i, '');
+
+const resolveBase = () => {
+  const fromEnv = import.meta.env?.VITE_API_URL;
+  const base = fromEnv || resolved.API_URL;
+  return stripBase(base);
+};
+
+const API_BASE = resolveBase();
+
+export function getApiOrigin() {
+  return API_BASE;
+}
+
+export function getApiBase() {
+  return `${API_BASE}/api`;
+}
+
+export function getAuthBase() {
+  return `${API_BASE}/auth`;
+}
+
+export const IS_WORKER_HOST = (() => {
+  try {
+    const t = new URL(API_BASE);
+    return (
+      t.hostname.includes('workers.dev') ||
+      t.hostname.includes('cloudflare') ||
+      t.hostname.includes('workers')
+    );
+  } catch {
+    return false;
+  }
+})();
+
+export default API_BASE;

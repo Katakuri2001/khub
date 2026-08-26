@@ -8,6 +8,7 @@ import { FaRegClock } from "react-icons/fa6";
 import { MdKeyboardArrowLeft } from "react-icons/md";
 import { MdKeyboardArrowRight } from "react-icons/md";
 import { Footer } from "../../footers/Footer";
+import CoursesCarousel from '../../user/CoursesCarousel';
 
 
 export const AutoCAD = () => {
@@ -15,6 +16,9 @@ export const AutoCAD = () => {
         <div className="w-full 2xl:w-[1920px] relative overflow-hidden">
             <div className="w-full">
                 <ClientNav />
+            </div>
+            <div className="w-full px-6 mt-6">
+                <CoursesCarousel category="AutoCAD" />
             </div>
             {/* Autocad Section 1 */}
             <section className="w-full bg-[#9DCCFF]/40 px-[20px] lg:px-[30px] py-[30px]">

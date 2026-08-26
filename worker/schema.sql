@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS users (
   role TEXT NOT NULL DEFAULT 'user',
   status TEXT NOT NULL DEFAULT 'active',
   emailVerifiedAt TEXT,
+  deletedAt TEXT,
   createdAt TEXT NOT NULL,
   updatedAt TEXT NOT NULL
 );
@@ -49,6 +50,7 @@ CREATE TABLE IF NOT EXISTS courses (
   author TEXT,
   parts INTEGER NOT NULL DEFAULT 1,
   cover TEXT,
+  deletedAt TEXT,
   createdAt TEXT NOT NULL,
   updatedAt TEXT NOT NULL
 );
@@ -57,6 +59,8 @@ CREATE TABLE IF NOT EXISTS notifications (
   id TEXT PRIMARY KEY,
   type TEXT,
   fromEmail TEXT,
+  toEmail TEXT,
+  toRole TEXT,
   message TEXT,
   handled INTEGER NOT NULL DEFAULT 0,
   createdAt TEXT NOT NULL,
@@ -68,6 +72,7 @@ CREATE TABLE IF NOT EXISTS teachers (
   name TEXT NOT NULL,
   email TEXT NOT NULL,
   permitted INTEGER NOT NULL DEFAULT 1,
+  deletedAt TEXT,
   createdAt TEXT NOT NULL,
   updatedAt TEXT NOT NULL
 );
@@ -91,3 +96,103 @@ CREATE TABLE IF NOT EXISTS uploads (
   contentType TEXT,
   createdAt TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS lessons (
+  id TEXT PRIMARY KEY,
+  courseId TEXT NOT NULL,
+  title TEXT NOT NULL,
+  description TEXT,
+  isFree INTEGER NOT NULL DEFAULT 0,
+  videoUrl TEXT,
+  pdfKey TEXT,
+  pdfUrl TEXT,
+  pdfSize INTEGER NOT NULL DEFAULT 0,
+  orderIndex INTEGER NOT NULL DEFAULT 0,
+  deletedAt TEXT,
+  createdAt TEXT NOT NULL,
+  updatedAt TEXT
+);
+
+CREATE TABLE IF NOT EXISTS settings (
+  key TEXT PRIMARY KEY,
+  value TEXT,
+  updatedAt TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS system_settings (
+  key TEXT PRIMARY KEY,
+  value TEXT
+);
+
+CREATE TABLE IF NOT EXISTS categories (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  icon TEXT,
+  createdAt TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS bundles (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  courseIds TEXT,
+  discountPercent INTEGER NOT NULL DEFAULT 0,
+  createdAt TEXT NOT NULL,
+  updatedAt TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS news (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  body TEXT,
+  authorName TEXT,
+  visible INTEGER NOT NULL DEFAULT 1,
+  deletedAt TEXT,
+  createdAt TEXT NOT NULL,
+  updatedAt TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS blog (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  excerpt TEXT,
+  content TEXT,
+  authorName TEXT,
+  tags TEXT,
+  cover TEXT,
+  createdAt TEXT NOT NULL,
+  updatedAt TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS reviews (
+  id TEXT PRIMARY KEY,
+  courseId TEXT,
+  userId TEXT,
+  userEmail TEXT,
+  username TEXT,
+  rating INTEGER NOT NULL DEFAULT 5,
+  comment TEXT,
+  deletedAt TEXT,
+  createdAt TEXT NOT NULL,
+  updatedAt TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS lesson_progress (
+  id TEXT PRIMARY KEY,
+  userId TEXT NOT NULL,
+  courseId TEXT NOT NULL,
+  lessonId TEXT NOT NULL,
+  completedAt TEXT NOT NULL,
+  UNIQUE(userId, lessonId)
+);
+
+CREATE TABLE IF NOT EXISTS legacy_courses (
+  id TEXT PRIMARY KEY,
+  title TEXT,
+  createdAt TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_subscriptions_user ON subscriptions(userEmail);
+CREATE INDEX IF NOT EXISTS idx_subscriptions_course ON subscriptions(courseId);
+CREATE INDEX IF NOT EXISTS idx_lessons_course ON lessons(courseId);
+CREATE INDEX IF NOT EXISTS idx_reviews_course ON reviews(courseId);
+CREATE INDEX IF NOT EXISTS idx_progress_user_course ON lesson_progress(userId, courseId);

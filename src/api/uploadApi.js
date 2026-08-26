@@ -1,6 +1,4 @@
-import { requestJson } from './client';
-
-const API_URL = '/api/uploads';
+import { apiFetch } from './request.js';
 
 export async function uploadFile(file) {
   if (!file) return null;
@@ -8,26 +6,24 @@ export async function uploadFile(file) {
   const formData = new FormData();
   formData.append('file', file);
 
-  return requestJson(API_URL, {
+  return apiFetch('/api/uploads', {
     method: 'POST',
     body: formData
   });
 }
 
 export async function listUploads() {
-  return requestJson(API_URL);
+  return apiFetch('/api/uploads');
 }
 
 export async function deleteUpload(id) {
-  return requestJson(`${API_URL}/${id}`, { method: 'DELETE' });
+  return apiFetch(`/api/uploads/${id}`, { method: 'DELETE' });
 }
 
-// Attempt to clear uploads. If server exposes a clear endpoint, call it; otherwise no-op.
 export async function clearUploads() {
   try {
-    return requestJson('/api/uploads/clear', { method: 'POST' });
+    return await apiFetch('/api/uploads', { method: 'DELETE' });
   } catch (err) {
-    // fallback: return null — not critical for production
     return null;
   }
 }

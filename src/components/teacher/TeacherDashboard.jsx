@@ -1,10 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { listSubscriptions, makePayment } from '../../api/subscriptionsApi';
 import { listNotifications } from '../../api/notificationsApi';
+import { getUser, setUser, clearUser } from '../../utils/auth';
+import { useNavigate } from 'react-router-dom';
 
 export default function TeacherDashboard({ user }) {
+  const navigate = useNavigate();
   const [subs, setSubs] = useState([]);
   const [notes, setNotes] = useState([]);
+  const [me, setMe] = useState(user || getUser());
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(()=>{ listSubscriptions().then(setSubs); listNotifications().then(setNotes); }, []);
 
@@ -14,8 +19,36 @@ export default function TeacherDashboard({ user }) {
     alert('Respond to user (demo): ' + id);
   };
 
+  const handleSave = () => {
+    setUser(me);
+    alert('Account updated (demo)');
+    setMenuOpen(false);
+  };
+
+  const handleLogout = () => {
+    clearUser();
+    navigate('/');
+  };
+
   return (
     <div className="space-y-4">
+      <div className="flex justify-end">
+        <div className="relative">
+          <button onClick={()=>setMenuOpen(s=>!s)} className="px-3 py-2 bg-white/5 text-white rounded">Account</button>
+          {menuOpen && (
+            <div className="absolute right-0 mt-2 w-56 bg-white rounded shadow p-3 text-black">
+              <div className="mb-2">Edit Account</div>
+              <input className="w-full mb-2 p-2 border" value={me?.photo||''} onChange={(e)=>setMe({...me, photo: e.target.value})} placeholder="Photo URL" />
+              <input className="w-full mb-2 p-2 border" type="password" placeholder="New password" />
+              <div className="flex justify-between">
+                <button onClick={handleSave} className="px-2 py-1 bg-blue-600 text-white rounded">Save</button>
+                <button onClick={handleLogout} className="px-2 py-1 bg-red-600 text-white rounded">Logout</button>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
       <div className="bg-white/5 p-4 rounded border border-white/10">
         <div className="text-white font-semibold">Teacher Dashboard</div>
         <div className="text-sm text-white/70 mt-2">Hello {user?.username}</div>

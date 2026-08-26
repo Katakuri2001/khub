@@ -11,7 +11,10 @@ node_modules
 dist
 dist-ssr
 *.local
+.dev.vars
 .env
+.wrangler
+*.zip
 .env.local
 .env.production
 server/.env

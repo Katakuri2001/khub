@@ -1,0 +1,7 @@
+ALTER TABLE users ADD COLUMN deletedAt TEXT;
+ALTER TABLE courses ADD COLUMN deletedAt TEXT;
+ALTER TABLE teachers ADD COLUMN deletedAt TEXT;
+ALTER TABLE lessons ADD COLUMN deletedAt TEXT;
+ALTER TABLE news ADD COLUMN deletedAt TEXT;
+ALTER TABLE notifications ADD COLUMN toEmail TEXT;
+ALTER TABLE notifications ADD COLUMN toRole TEXT;

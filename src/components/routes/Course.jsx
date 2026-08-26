@@ -17,7 +17,6 @@ import { FaRegClock } from "react-icons/fa6";
 import s3 from '../../assets/image/Rectangle 33.png'
 import { Footer } from "../footers/Footer";
 import {Link } from 'react-router-dom'
-import { ClientFooter } from "../footers/ClientFooter";
 
 
 export const Course = () => {
@@ -371,7 +370,7 @@ export const Course = () => {
                 </div>
             </section>
             {/* Footer */}
-            <ClientFooter/>
+            <Footer/>
         </div>
     )
 }

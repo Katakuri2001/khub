@@ -1,0 +1,68 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { getStoredUser, getToken, clearAuthStorage, setStoredUser } from '../utils/auth';
+import { validateSession } from '../api/authApi';
+import { apiLogout } from '../api/authApi';
+
+const AuthContext = createContext(null);
+
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(() => getStoredUser());
+  const [loading, setLoading] = useState(!getStoredUser());
+
+  useEffect(() => {
+    let alive = true;
+    async function run() {
+      setLoading(true);
+      try {
+        const token = getToken();
+        const result = await validateSession(token);
+        if (!alive) return;
+        if (result?.valid) {
+          const nextUser = result.user || result;
+          setUser(nextUser);
+          setStoredUser(nextUser);
+        } else {
+          clearAuthStorage();
+          setUser(null);
+        }
+      } catch {
+        if (!alive) return;
+        clearAuthStorage();
+        setUser(null);
+      } finally {
+        if (alive) setLoading(false);
+      }
+    }
+    if (getStoredUser()) run();
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const logout = useCallback(() => {
+    apiLogout().catch(() => {});
+    clearAuthStorage();
+    setUser(null);
+    window.location.href = '/';
+  }, []);
+
+  const setUserContext = useCallback((nextUser) => {
+    try {
+      setStoredUser(nextUser);
+    } catch {
+      /* ignore */
+    }
+    setUser(nextUser);
+  }, []);
+
+  const value = useMemo(() => ({ user, loading, logout, setUserContext }), [user, loading, logout, setUserContext]);
+
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+// eslint-disable-next-line react-refresh/only-export-components
+export const useAuth = () => useContext(AuthContext);

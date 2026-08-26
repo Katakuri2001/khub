@@ -1,23 +1,98 @@
-# React + Vite
+# K-Hub — Futuristic Learning Platform (React + Cloudflare Workers)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Frontend: React 19 + Vite (rolldown) + Tailwind v4 · hosted on z.com
+Backend: Cloudflare Worker (`worker/index.js`) + D1 + R2 · JWT auth
 
-Currently, two official plugins are available:
+## Local development
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+```bash
+npm install
+npm run dev            # frontend on :3000 (or --port 5173 if 3000 is busy)
+```
 
-## React Compiler
+Backend (works on Node 20 via the compatibility-date fallback):
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+npm run dev:api        # = wrangler dev -e local --port 8787
+```
 
-## Expanding the ESLint configuration
+- `[env.local]` in `wrangler.toml` pins `compatibility_date = "2026-05-03"` so wrangler 4.86's
+  bundled runtime can run on Node 20. Production (`npm run deploy`) keeps `2026-08-09`.
+- If you ever switch between wrangler major versions locally and D1 fails to start with a
+  `_cf_ALARM`/SQLite error, wipe `.wrangler/state` and re-run `npm run db:migrate:local`.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Point the frontend at the local worker:
 
+```bash
+VITE_API_URL=http://localhost:8787 npm run dev
+```
 
-Cloudflare account ID : e86299bf709f164c49c7743f56829687 .
- D1 database name : khub . 
- D1 database ID : 31607932-ab93-4309-a539-ac297a6ea620 . 
- Frontend URL : https://knowledgehubmm.z.com . Backend URL (Worker) : https://khub-api.kaungsethmue2001.workers.dev/ . 
- Backend type : Worker.# khub
+If inotify watchers are exhausted (`ENOSPC`), enable polling:
+
+```bash
+VITE_WATCH_POLLING=1 npm run dev
+```
+
+`.dev.vars` (local only, never commit real values):
+
+```
+JWT_SECRET=<long-random-secret>
+JWT_REFRESH_SECRET=<different-long-random-secret>
+ADMIN_SETUP_KEY=<strong-random-setup-key>
+AUTH_COOKIE_SECURE=false
+AUTH_COOKIE_SAME_SITE=Lax
+```
+
+## Database migrations
+
+Fresh install:
+
+```bash
+npx wrangler d1 execute KHUB_DB --local --file worker/schema.sql
+```
+
+Existing remote DB (already applied 2026-08): see `worker/migrations/`.
+
+- `0002_soft_delete_and_targeting.sql` — deletedAt columns + notification targeting
+- `0003_lessons_camelcase_rename.sql` — legacy snake_case lessons (optional)
+- `0004_remote_canonical_migration.sql` — canonical lessons/reviews swap
+
+## Roles & permissions
+
+| Action | user | teacher | sub-admin | admin |
+|---|---|---|---|---|
+| Browse free lessons / previews | ✔ | ✔ | ✔ | ✔ |
+| Subscribe (full or 2-time) | ✔ | ✔ | ✔ | ✔ |
+| Create courses | — | ✔ if `permitted` | ✔ | ✔ |
+| Upload lessons/PDF/videos | — | own courses | ✔ | ✔ |
+| Approve subscriptions | — | — | ✔ | ✔ |
+| Create teachers | — | — | ✔ | ✔ |
+| Delete users / teachers | — | — | ✘ | ✔ (soft delete only) |
+| View analytics / stats | — | — | ✔ | ✔ |
+
+## Access gating (server-enforced)
+
+- Anonymous / non-subscriber → free lessons only, paid URLs stripped
+- Half-plan with 1 payment → first half of lessons unlocked
+- Admin approval required before any subscription becomes active
+- Second installment: student submits proof from My Courses → admin verifies
+
+## Testing
+
+End-to-end API suite (41 assertions): see `/tmp/opencode/e2e.sh` pattern — covers auth,
+gating, subscriptions, reviews, progress, notifications, role restrictions and soft delete.
+
+```bash
+npm run lint
+npm run build
+```
+
+## Deployment
+
+```bash
+npm run deploy               # backend to Cloudflare (compat date 2026-08-09)
+npm run build                # frontend bundle -> dist/ (upload to z.com)
+```
+
+Note: never deploy with `-e local` — that env is dev-only (older compat date, separate
+worker name `khub-api-local`).
