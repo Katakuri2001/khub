@@ -5,9 +5,10 @@ import { fetchSubscriptions } from '../api/subscriptionsApi';
 import { fetchReviews, createReview, updateReview, deleteReview } from '../api/reviewsApi';
 import { listNotifications } from '../api/notificationsApi';
 import { getStoredUser, clearAuthStorage } from '../utils/auth';
-import { IconStar, IconEdit, IconTrash, IconBookOpen, IconBell, IconCalendar, IconCheck } from '../components/Icons';
+import { IconStar, IconEdit, IconTrash, IconBookOpen, IconBell, IconCalendar, IconCheck, IconLock } from '../components/Icons';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import ChangePasswordForm from '../components/common/ChangePasswordForm';
 
 function CourseCard({ course, subscription, onReview, userReview }) {
   const progress = subscription?.progress || 0;
@@ -404,6 +405,7 @@ export default function UserDashboard() {
             { id: 'courses', label: 'My Courses', icon: <IconBookOpen className="text-sm" /> },
             { id: 'reviews', label: 'My Reviews', icon: <IconStar className="text-sm" /> },
             { id: 'meetings', label: 'Meetings', icon: <IconBell className="text-sm" />, badge: notifications.filter((n) => n.type === 'meeting_reply' && String(n.toEmail || '').toLowerCase() === String(user?.email || '').toLowerCase()).length },
+            { id: 'settings', label: 'Settings', icon: <IconLock className="text-sm" /> },
           ].map((item) => (
             <button
               key={item.id}
@@ -452,6 +454,12 @@ export default function UserDashboard() {
 
           {activeTab === 'meetings' && (
             <MeetingInbox notifications={notifications} user={user} />
+          )}
+
+          {activeTab === 'settings' && (
+            <div className="max-w-xl">
+              <ChangePasswordForm />
+            </div>
           )}
         </div>
       </div>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { fetchUploads, deleteUpload, clearUploads } from '../../api/uploadsApi';
 import { getR2Url } from '../../api/request';
+import ImageUploader from '../../components/common/ImageUploader';
 
 function resolveSrc(upload) {
   const url = upload?.url || '';
@@ -13,7 +14,7 @@ function resolveSrc(upload) {
   return getR2Url(key);
 }
 
-function Thumb({ upload }) {
+function Thumb({ upload, onReview }) {
   const [failed, setFailed] = useState(false);
   const src = resolveSrc(upload);
 
@@ -31,15 +32,26 @@ function Thumb({ upload }) {
   }
 
   return (
-    <div className="w-28 h-20 rounded-xl overflow-hidden border border-white/10 bg-black/30 shrink-0">
+    <button
+      type="button"
+      onClick={() => onReview && onReview(src, upload)}
+      title="Click to view"
+      className="group relative w-28 h-20 rounded-xl overflow-hidden border border-white/10 bg-black/30 shrink-0 cursor-pointer"
+    >
       <img
         src={src}
         alt={upload.originalName || upload.filename}
         loading="lazy"
         onError={() => setFailed(true)}
-        className="w-full h-full object-cover"
+        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
       />
-    </div>
+      <span className="absolute inset-0 flex items-center justify-center bg-black/0 group-hover:bg-black/40 transition-colors">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="w-6 h-6 text-white opacity-0 group-hover:opacity-100 transition-opacity drop-shadow">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m21 21-4.3-4.3" />
+        </svg>
+      </span>
+    </button>
   );
 }
 
@@ -47,10 +59,20 @@ export default function UploadManager() {
   const [uploads, setUploads] = useState([]);
   const [loading, setLoading] = useState(true);
   const [deleting, setDeleting] = useState(null);
+  const [review, setReview] = useState(null);
 
   useEffect(() => {
     load();
   }, []);
+
+  useEffect(() => {
+    if (!review) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setReview(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [review]);
 
   async function load() {
     setLoading(true);
@@ -88,23 +110,32 @@ export default function UploadManager() {
   }
 
   return (
-    <div className="space-y-3">
-      <div className="card-futuristic flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <div className="card-title">Uploaded Files</div>
-          <div className="small muted">
-            {loading ? 'Loading…' : `${uploads.length} file${uploads.length === 1 ? '' : 's'} stored in R2`}
+      <div className="space-y-3">
+        <div className="card-futuristic flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div className="card-title">Uploaded Files</div>
+            <div className="small muted">
+              {loading ? 'Loading…' : `${uploads.length} file${uploads.length === 1 ? '' : 's'} stored in R2`}
+            </div>
           </div>
+          <button
+            onClick={handleClear}
+            className="self-start sm:self-auto inline-flex items-center gap-2 px-4 py-2 text-sm rounded-full border border-red-500/40 text-red-400 hover:bg-red-500/10 hover:border-red-500/60 transition-colors"
+          >
+            Clear all
+          </button>
         </div>
-        <button
-          onClick={handleClear}
-          className="self-start sm:self-auto inline-flex items-center gap-2 px-4 py-2 text-sm rounded-full border border-red-500/40 text-red-400 hover:bg-red-500/10 hover:border-red-500/60 transition-colors"
-        >
-          Clear all
-        </button>
-      </div>
 
-      {loading ? (
+        <div className="card-futuristic !p-4">
+          <ImageUploader
+            label="Upload New Image"
+            accept="image/*"
+            resetAfterUpload
+            onChange={() => load()}
+          />
+        </div>
+
+        {loading ? (
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
           {[0, 1].map((i) => (
             <div key={i} className="card-futuristic !p-4 flex gap-3 items-center animate-pulse">
@@ -127,7 +158,7 @@ export default function UploadManager() {
               key={upload.filename}
               className="card-futuristic !p-4 flex gap-3 items-center hover:border-[#00CBB8]/40 transition-colors"
             >
-              <Thumb upload={upload} />
+              <Thumb upload={upload} onReview={(src, u) => setReview({ src, name: u.originalName || u.filename })} />
               <div className="flex-1 min-w-0">
                 <div className="font-medium text-white text-sm truncate" title={upload.originalName || upload.filename}>
                   {upload.originalName || upload.filename}
@@ -163,6 +194,38 @@ export default function UploadManager() {
               </button>
             </div>
           ))}
+        </div>
+      )}
+
+      {review && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/85 backdrop-blur-sm p-4"
+          onClick={() => setReview(null)}
+        >
+          <button
+            type="button"
+            onClick={() => setReview(null)}
+            aria-label="Close preview"
+            className="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-5 h-5">
+              <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          </button>
+          <div
+            className="max-w-5xl w-full max-h-[88vh] flex flex-col items-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <img
+              src={review.src}
+              alt={review.name}
+              className="max-w-full max-h-[78vh] rounded-xl object-contain shadow-2xl border border-white/10"
+            />
+            <div className="mt-3 text-center">
+              <div className="text-sm text-white font-medium truncate max-w-[80vw]">{review.name}</div>
+              <div className="text-xs text-slate-400 mt-1">Click outside or press Esc to close</div>
+            </div>
+          </div>
         </div>
       )}
     </div>

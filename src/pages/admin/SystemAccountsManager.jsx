@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { fetchAdminUsers, deleteAdminUser, deleteAdminTeacher, createSubAdmin } from '../../api/adminApi';
+import { fetchAdminUsers, deleteAdminUser, deleteAdminTeacher, createSubAdmin, createAdmin } from '../../api/adminApi';
 import { listTeachers, createTeacher } from '../../api/teachersApi';
 
 const searchIcon = (
@@ -18,6 +18,9 @@ const searchIcon = (
   </svg>
 );
 
+const inputCls =
+  'h-11 w-full px-4 bg-white/[0.04] border border-white/10 rounded-lg text-white placeholder-slate-500 focus:border-[#00CBB8] focus:outline-none focus:ring-2 focus:ring-[#00CBB8]/20 transition';
+
 export default function SystemAccountsManager({ isSubadmin }) {
   const [tab, setTab] = useState('users');
   const [users, setUsers] = useState([]);
@@ -25,8 +28,7 @@ export default function SystemAccountsManager({ isSubadmin }) {
   const [error, setError] = useState('');
   const [query, setQuery] = useState('');
   const [success, setSuccess] = useState('');
-  const [subForm, setSubForm] = useState({ username: '', email: '', password: '' });
-  const [teacherForm, setTeacherForm] = useState({ name: '', email: '' });
+  const [form, setForm] = useState({ name: '', email: '', password: '', role: 'teacher', adminKey: '' });
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
@@ -69,37 +71,44 @@ export default function SystemAccountsManager({ isSubadmin }) {
       }
   }
 
-  async function handleCreateSubAdmin(e) {
+  async function handleCreate(e) {
     e.preventDefault();
-    setSubmitting('sub');
+    setSubmitting(true);
     setError('');
     setSuccess('');
-    try {
-      await createSubAdmin(subForm);
-      setSubForm({ username: '', email: '', password: '' });
-      setSuccess('Sub-Admin created successfully!');
-      setTimeout(() => setSuccess(''), 3000);
-      await load();
-    } catch (err) {
-      setError(err.message || 'Failed to create sub-admin');
-    } finally {
+    const { name, email, password, role, adminKey } = form;
+    const emailOk = /\S+@\S+\.\S+/.test(email);
+    if (!name.trim() || !emailOk) {
+      setError('Name and a valid email are required');
       setSubmitting(false);
+      return;
     }
-  }
-
-  async function handleCreateTeacher(e) {
-    e.preventDefault();
-    setSubmitting('teacher');
-    setError('');
-    setSuccess('');
+    if ((role === 'subadmin' || role === 'admin') && password.length < 6) {
+      setError('Password must be at least 6 characters for this role');
+      setSubmitting(false);
+      return;
+    }
+    if (role === 'admin' && !adminKey.trim()) {
+      setError('Admin key is required to create an admin');
+      setSubmitting(false);
+      return;
+    }
     try {
-      await createTeacher({ ...teacherForm, permitted: true });
-      setTeacherForm({ name: '', email: '' });
-      setSuccess('Teacher account created successfully!');
+      if (role === 'teacher') {
+        await createTeacher({ name: name.trim(), email: email.trim(), permitted: true });
+        setSuccess('Teacher account created successfully!');
+      } else if (role === 'subadmin') {
+        await createSubAdmin({ username: name.trim(), email: email.trim(), password });
+        setSuccess('Sub-Admin created successfully!');
+      } else {
+        await createAdmin({ username: name.trim(), email: email.trim(), password, adminKey: adminKey.trim() });
+        setSuccess('Admin account created successfully!');
+      }
+      setForm({ name: '', email: '', password: '', role: 'teacher', adminKey: '' });
       setTimeout(() => setSuccess(''), 3000);
       await load();
     } catch (err) {
-      setError(err.message || 'Failed to create teacher');
+      setError(err.message || 'Failed to create account');
     } finally {
       setSubmitting(false);
     }
@@ -172,18 +181,18 @@ export default function SystemAccountsManager({ isSubadmin }) {
         </div>
       </div>
       <div className="p-6">
-        {tab !== 'create' && (
-          <div className="mb-6 relative">
-            <input
-              type="text"
-              placeholder="Search by name or email..."
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              className="khub-input"
-            />
-            {searchIcon}
-          </div>
-        )}
+          {tab !== 'create' && (
+            <div className="mb-6 relative">
+              <input
+                type="text"
+                placeholder="Search by name or email..."
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                className="h-11 w-full pl-11 pr-4 bg-white/[0.04] border border-white/10 rounded-lg text-white placeholder-slate-500 focus:border-[#00CBB8] focus:outline-none focus:ring-2 focus:ring-[#00CBB8]/20 transition"
+              />
+              {searchIcon}
+            </div>
+          )}
         <div className="space-y-3">
           {tab === 'users' &&
             (students.length === 0 ? (
@@ -284,66 +293,78 @@ export default function SystemAccountsManager({ isSubadmin }) {
               ))
             ))}
           {tab === 'create' && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              <div className="bg-white/[0.05] p-6 rounded-xl border border-white/10">
-                <h3 className="text-xl font-bold text-emerald-300 mb-4">Create Teacher Profile</h3>
-                <form onSubmit={handleCreateTeacher} className="space-y-4">
-                  <input
-                    placeholder="Name"
-                    value={teacherForm.name}
-                    onChange={(e) => setTeacherForm((p) => ({ ...p, name: e.target.value }))}
-                    className="khub-input"
-                    required
-                  />
-                  <input
-                    placeholder="Linked User Email"
-                    value={teacherForm.email}
-                    onChange={(e) => setTeacherForm((p) => ({ ...p, email: e.target.value }))}
-                    className="khub-input"
-                    type="email"
-                    required
-                  />
+            <div className="max-w-2xl">
+              <div className="bg-white/[0.05] p-6 rounded-xl border border-[#00CBB8]/25 backdrop-blur-sm">
+                <div className="mb-5 flex items-center gap-2">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#00CBB8]" />
+                  <h3 className="text-lg font-bold text-white">Create Account</h3>
+                  <span className="text-xs text-slate-400">Choose a role and fill the details</span>
+                </div>
+                <form onSubmit={handleCreate} className="space-y-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-300 mb-1.5">Role</label>
+                    <select
+                      value={form.role}
+                      onChange={(e) => setForm((p) => ({ ...p, role: e.target.value }))}
+                      className={inputCls}
+                    >
+                      <option value="teacher">Teacher</option>
+                      <option value="subadmin">Sub-Admin</option>
+                      <option value="admin">Admin</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-300 mb-1.5">Name / Username</label>
+                    <input
+                      placeholder="Full name or username"
+                      value={form.name}
+                      onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
+                      className={inputCls}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-300 mb-1.5">Email</label>
+                    <input
+                      placeholder="email@domain.com"
+                      type="email"
+                      value={form.email}
+                      onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
+                      className={inputCls}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                      Password {form.role === 'teacher' ? '(optional)' : ''}
+                    </label>
+                    <input
+                      placeholder={form.role === 'teacher' ? 'Optional' : 'Min 6 characters'}
+                      type="password"
+                      value={form.password}
+                      onChange={(e) => setForm((p) => ({ ...p, password: e.target.value }))}
+                      className={inputCls}
+                    />
+                  </div>
+                  {form.role === 'admin' && (
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-300 mb-1.5">Admin Key</label>
+                      <input
+                        placeholder="Admin setup key"
+                        type="password"
+                        value={form.adminKey}
+                        onChange={(e) => setForm((p) => ({ ...p, adminKey: e.target.value }))}
+                        className={inputCls}
+                        required
+                      />
+                    </div>
+                  )}
                   <button
                     type="submit"
-                    disabled={submitting === 'teacher'}
-                    className="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg font-bold transition-all shadow-[0_0_20px_rgba(5,150,105,0.4)]"
+                    disabled={submitting}
+                    className="w-full py-2.5 rounded-lg bg-gradient-to-r from-[#00CBB8] to-[#29B9E7] font-semibold text-[#06202b] transition disabled:opacity-50"
                   >
-                    {submitting === 'teacher' ? 'Creating...' : 'Create Teacher'}
-                  </button>
-                </form>
-              </div>
-              <div className="bg-white/[0.05] p-6 rounded-xl border border-[#5B72EE]/15">
-                <h3 className="text-xl font-bold text-purple-300 mb-4">Create Sub-Admin</h3>
-                <form onSubmit={handleCreateSubAdmin} className="space-y-4">
-                  <input
-                    placeholder="Username"
-                    value={subForm.username}
-                    onChange={(e) => setSubForm((p) => ({ ...p, username: e.target.value }))}
-                    className="khub-input"
-                    required
-                  />
-                  <input
-                    placeholder="Email"
-                    value={subForm.email}
-                    onChange={(e) => setSubForm((p) => ({ ...p, email: e.target.value }))}
-                    className="khub-input"
-                    type="email"
-                    required
-                  />
-                  <input
-                    placeholder="Password"
-                    value={subForm.password}
-                    onChange={(e) => setSubForm((p) => ({ ...p, password: e.target.value }))}
-                    className="khub-input"
-                    type="password"
-                    required
-                  />
-                  <button
-                    type="submit"
-                    disabled={submitting === 'sub'}
-                    className="w-full py-3 bg-purple-600 hover:bg-purple-500 text-white rounded-lg font-bold transition-all shadow-[0_0_20px_rgba(147,51,234,0.4)]"
-                  >
-                    {submitting === 'sub' ? 'Creating...' : 'Create Sub-Admin'}
+                    {submitting ? 'Creating...' : 'Create'}
                   </button>
                 </form>
               </div>

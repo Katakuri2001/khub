@@ -1959,10 +1959,10 @@ async function handleApiUploads(request, env, origin, user) {
     const params = url.searchParams;
     const rawKey = params.get('key');
     const original = params.get('original');
-    if (rawKey) {
-      if (!isAuthorized(user, ['admin', 'subadmin', 'teacher'])) {
-        return buildResponse({ message: 'Forbidden' }, 403, createHeaders(origin));
-      }
+      if (rawKey) {
+        if (!isAuthorized(user, ['admin', 'subadmin', 'teacher', 'user'])) {
+          return buildResponse({ message: 'Forbidden' }, 403, createHeaders(origin));
+        }
       const bytes = new Uint8Array(await request.arrayBuffer());
       const contentType = request.headers.get('Content-Type') || 'application/octet-stream';
       if (env.KHUB_UPLOADS) {
@@ -2198,6 +2198,48 @@ async function handlePasswordResetConfirm(request, env, origin) {
   return buildResponse({ message: 'Password reset successfully' }, 200, createHeaders(origin));
 }
 
+async function handleChangePassword(request, env, origin) {
+  const config = getConfig(env);
+  if (isRateLimited(request, config, 'AUTH_PASSWORD_RESET_CONFIRM_RATE_LIMIT')) {
+    return buildResponse({ message: 'Too many requests. Please try again later.' }, 429, createHeaders(origin));
+  }
+  const currentUser = await authenticateAccessToken(request, env);
+  if (!currentUser) {
+    return buildResponse({ message: 'Authentication required' }, 401, createHeaders(origin));
+  }
+  const body = await request.json().catch(() => ({}));
+  const currentPassword = String(body.currentPassword || '');
+  const newPassword = String(body.newPassword || '');
+  if (!currentPassword || !newPassword) {
+    return buildResponse({ message: 'Current and new password are required' }, 400, createHeaders(origin));
+  }
+  if (
+    newPassword.length < 12 ||
+    !/[a-z]/.test(newPassword) ||
+    !/[A-Z]/.test(newPassword) ||
+    !/[0-9]/.test(newPassword) ||
+    !/[^A-Za-z0-9]/.test(newPassword)
+  ) {
+    return buildResponse(
+      { message: 'New password must be at least 12 characters and include lower/upper case, a number, and a special character' },
+      400,
+      createHeaders(origin),
+    );
+  }
+  const user = await queryUserById(env.KHUB_DB, currentUser.id);
+  if (!user) {
+    return buildResponse({ message: 'Account not found' }, 404, createHeaders(origin));
+  }
+  const ok = await comparePassword(currentPassword, user.passwordHash);
+  if (!ok) {
+    return buildResponse({ message: 'Current password is incorrect' }, 400, createHeaders(origin));
+  }
+  const hashedPassword = await hashPassword(newPassword, config.bcryptRounds);
+  await updateUserPassword(env.KHUB_DB, user.id, hashedPassword);
+  await revokeUserRefreshSessions(env.KHUB_DB, user.id);
+  return buildResponse({ message: 'Password changed successfully' }, 200, createHeaders(origin));
+}
+
 async function handleEmailVerificationResend(request, env, origin) {
   const config = getConfig(env);
   if (isRateLimited(request, config, 'AUTH_EMAIL_VERIFICATION_RATE_LIMIT')) {
@@ -2353,6 +2395,9 @@ async function handleRequest(request, env) {
   }
   if (path === '/auth/password-reset/confirm' && request.method === 'POST') {
     return handlePasswordResetConfirm(request, env, origin);
+  }
+  if (path === '/auth/change-password' && request.method === 'POST') {
+    return handleChangePassword(request, env, origin);
   }
   if (path === '/auth/email-verification/resend' && request.method === 'POST') {
     return handleEmailVerificationResend(request, env, origin);

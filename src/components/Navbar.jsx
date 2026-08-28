@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
+import BackButton from './common/BackButton';
 import { useAuth } from '../hooks/useAuth';
 import { getStoredUser } from '../utils/auth';
 import { getSetting } from '../api/settingsApi';
@@ -22,6 +23,8 @@ export default function Navbar() {
   const [unreadCount, setUnreadCount] = useState(0);
   const dropdownRef = useRef(null);
   const { user: ctxUser } = useAuth();
+  const location = useLocation();
+  const hideBack = location.pathname === '/' || location.pathname === '/LoginForm';
 
   useEffect(() => {
     setUser(getStoredUser());
@@ -109,9 +112,10 @@ export default function Navbar() {
   );
 
   return (
-    <nav className="sticky top-0 z-40 w-full bg-[#10142a]/90 backdrop-blur-md border-b border-white/[0.07] shadow-lg shadow-black/20">
+    <nav className="sticky top-0 z-40 w-full border-b border-white/10 bg-white/[0.04] backdrop-blur-xl shadow-[0_4px_30px_rgba(0,0,0,0.35)]">
       <div className="max-w-[1400px] mx-auto w-full h-[64px] lg:h-[76px] flex items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         {/* Brand */}
+        {!hideBack && <BackButton />}
         <Link to="/" className="flex items-center gap-2.5 shrink-0 group" aria-label="K-Hub home">
           <img
             src={LOGO}

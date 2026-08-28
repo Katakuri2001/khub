@@ -65,7 +65,7 @@ export default function CourseDropdown({ onClose }) {
 
   return (
     <div className="absolute left-0 top-full mt-3 w-[min(720px,calc(100vw-40px))] z-50">
-      <div className="bg-white/[0.06] border border-white/10 rounded-2xl p-4 shadow-[0_18px_50px_rgba(47,50,125,0.18)]">
+      <div className="bg-[#0b1020]/95 backdrop-blur-xl border border-white/15 rounded-2xl p-4 shadow-[0_18px_50px_rgba(0,0,0,0.5)]">
         <div className="flex flex-col sm:flex-row justify-between items-start">
           <div className="flex-1 min-w-0">
             <div className="flex gap-4 items-center mb-2">
@@ -90,7 +90,7 @@ export default function CourseDropdown({ onClose }) {
               {subscribed.map((course) => (
                 <div
                   key={course.id}
-                  className="p-2 bg-white/[0.05] hover:bg-[#eef4f4] rounded-xl flex gap-2 items-center cursor-pointer transition-colors"
+                  className="p-2 bg-white/[0.06] border border-white/10 hover:bg-white/[0.12] hover:border-[#00CBB8]/40 rounded-xl flex gap-2 items-center cursor-pointer transition-colors"
                   onClick={() => {
                     navigate('/course-access', { state: { course, confirmed: true } });
                     onClose?.();
@@ -112,7 +112,7 @@ export default function CourseDropdown({ onClose }) {
               {recommended.map((course) => (
                 <div
                   key={course.id}
-                  className="flex items-center gap-3 p-2 bg-white/[0.05] hover:bg-[#eef4f4] rounded-xl cursor-pointer transition-colors"
+                  className="flex items-center gap-3 p-2 bg-white/[0.06] border border-white/10 hover:bg-white/[0.12] hover:border-[#00CBB8]/40 rounded-xl cursor-pointer transition-colors"
                   onClick={() => {
                     navigate('/Course/AutoCAD');
                     onClose?.();
