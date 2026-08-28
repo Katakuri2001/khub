@@ -19,6 +19,7 @@ import {
 import { uploadFile } from "../../api/request";
 import { getStoredUser, clearAuthStorage } from "../../utils/auth";
 import { IconPlus, IconSave, IconTrash } from "../../components/Icons";
+import BackButton from "../../components/common/BackButton";
 import TeacherApplications from "./AdminNotifications";
 import CourseManagement from "./AdminCourseManagement";
 import CourseVideosManager from "./CourseVideosManager";
@@ -27,6 +28,7 @@ import FaqManager from "./FaqManager";
 import CourseBundlesManager from "./AdminSubscriptions";
 import UploadManager from "./UploadManager";
 import AdminReviews from "./AdminReviews";
+import ChangePasswordForm from "../../components/common/ChangePasswordForm";
 
 function NewsSection() {
   const [news, setNews] = useState([]),
@@ -722,6 +724,9 @@ function AdminDashboard({ user }) {
           </div>
         </div>
         <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-6 lg:p-8">
+          <div className="mb-4">
+            <BackButton />
+          </div>
           <div className="md:hidden flex justify-between items-center mb-6">
             <h2 className="text-xl font-bold text-white font-Lexend">
               Khub {currentUser?.role || "Admin"}
@@ -753,7 +758,7 @@ function AdminDashboard({ user }) {
                 <div className="space-y-6">
                   <CourseManagement />
                 </div>
-                <div className="space-y-6">
+                <div className="space-y-6 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto lg:pr-1">
                   <CourseVideosManager />
                 </div>
               </div>
@@ -780,6 +785,7 @@ function AdminDashboard({ user }) {
                 <div className="space-y-6">
                   <PaymentQrSettings />
                   <CourseBundlesManager />
+                  <ChangePasswordForm />
                 </div>
               </div>
             )}

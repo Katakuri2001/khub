@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { fetchBundles } from '../api/bundlesApi';
 import { MdGroups } from 'react-icons/md';
 import StatsBar from '../components/StatsBar';
@@ -51,6 +51,7 @@ const MEETING_STEPS = [
 ];
 
 export default function Home() {
+  const navigate = useNavigate();
   const [bundles, setBundles] = useState([]);
 
   useEffect(() => {
@@ -277,15 +278,19 @@ export default function Home() {
             Bundles &amp; <span className="gradient-text">Discounts</span>
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {bundles.map((bundle) => (
-              <div key={bundle.id} className="card-futuristic">
-                <h4 className="card-title">{bundle.title}</h4>
-                <div className="text-sm font-semibold text-[#00CBB8]">{bundle.discount_percent}% off</div>
-                <div className="mt-2 text-sm text-slate-400">
-                  Includes {Array.isArray(bundle.course_ids) ? bundle.course_ids.length : 0} courses
+              {bundles.map((bundle) => (
+                <div
+                  key={bundle.id}
+                  onClick={() => navigate(`/bundle/${bundle.id}`)}
+                  className="card-futuristic cursor-pointer hover:border-[#00CBB8]/50 transition"
+                >
+                  <h4 className="card-title">{bundle.title}</h4>
+                  <div className="text-sm font-semibold text-[#00CBB8]">{bundle.discount_percent}% off</div>
+                  <div className="mt-2 text-sm text-slate-400">
+                    Includes {Array.isArray(bundle.course_ids) ? bundle.course_ids.length : 0} courses
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
           </div>
         </section>
       )}

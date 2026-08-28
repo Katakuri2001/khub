@@ -18,6 +18,7 @@ import AdminSupport from './pages/admin/AdminSupport'
 import Teacher from './pages/Teacher'
 import Support from './pages/Support'
 import Help from './pages/Help'
+import Bundle from './pages/Bundle'
 import CourseAccess from './pages/CourseAccess'
 import MyCourses from './pages/MyCourses'
 import UserDashboard from './pages/UserDashboard'
@@ -87,6 +88,7 @@ function App() {
         />
         <Route path="/support" element={<Support />} />
         <Route path="/help" element={<Help />} />
+        <Route path="/bundle/:id" element={<Bundle />} />
         <Route path="/course-access" element={<CourseAccess />} />
         <Route path="/course-access/:id" element={<CourseAccess />} />
         <Route

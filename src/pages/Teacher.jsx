@@ -7,6 +7,7 @@ import { getApiBase, fetchWithTimeout, authHeaders, normalizeList } from '../api
 import { createNotification, updateNotification } from '../api/notificationsApi';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import ChangePasswordForm from '../components/common/ChangePasswordForm';
 
 async function fetchNotifications() {
   const res = await fetchWithTimeout(`${getApiBase()}/notifications`, {
@@ -686,6 +687,7 @@ function TeacherPortal({ user }) {
   const [tab, setTab] = useState('courses');
   const [userData, setUserData] = useState(user || getStoredUser());
   const [menuOpen, setMenuOpen] = useState(false);
+  const [showPwd, setShowPwd] = useState(false);
   const [courses, setCourses] = useState([]);
   const [subs, setSubs] = useState([]);
   const [notifications, setNotifications] = useState([]);
@@ -998,6 +1000,32 @@ function TeacherPortal({ user }) {
                     className="px-4 py-2 bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white border border-red-500/20 rounded-lg transition font-medium"
                   >
                     Logout
+                  </button>
+                </div>
+                <button
+                  onClick={() => { setMenuOpen(false); setShowPwd(true); }}
+                  className="w-full mt-3 py-2 bg-white/[0.06] hover:bg-white/10 border border-white/15 rounded-lg text-sm text-white transition font-medium"
+                >
+                  Change Password
+                </button>
+              </div>
+            )}
+
+            {showPwd && (
+              <div
+                className="fixed inset-0 z-[70] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+                onClick={() => setShowPwd(false)}
+              >
+                <div
+                  className="w-full max-w-md"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <ChangePasswordForm />
+                  <button
+                    onClick={() => setShowPwd(false)}
+                    className="mt-4 w-full py-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-sm transition"
+                  >
+                    Close
                   </button>
                 </div>
               </div>

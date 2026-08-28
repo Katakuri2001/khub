@@ -95,4 +95,22 @@ export function wipeAuth() {
   clearAuthStorage();
 }
 
+export async function changePassword(currentPassword, newPassword) {
+  const token = getToken();
+  const res = await fetchWithTimeout(`${BASE}/change-password`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    credentials: 'include',
+    body: JSON.stringify({ currentPassword, newPassword }),
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({ message: 'Failed to change password' }));
+    throw new Error(data.message || 'Failed to change password');
+  }
+  return res.json();
+}
+
 export { getToken };

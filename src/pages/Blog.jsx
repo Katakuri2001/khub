@@ -3,6 +3,10 @@ import { Link } from 'react-router-dom';
 import { fetchPosts } from '../api/blogApi';
 import Navbar from '../components/Navbar';
 
+// Email subscription is temporarily hidden. Flip to true to re-enable the
+// "Subscribe" section in the blog sidebar without touching its markup.
+const ENABLE_EMAIL_SUBSCRIBE = false;
+
 export default function Blog() {
   const [search, setSearch] = useState('');
   const [activeTag, setActiveTag] = useState('');
@@ -224,6 +228,7 @@ export default function Blog() {
                 ))}
               </div>
             </div>
+            {ENABLE_EMAIL_SUBSCRIBE && (
             <div className="bg-white/[0.06] border border-white/10 rounded-2xl p-4">
               <h4 className="text-sm font-semibold text-white mb-2 font-Poppins">Subscribe</h4>
               <p className="text-slate-300 text-sm mb-3">Get the latest articles via email.</p>
@@ -237,6 +242,7 @@ export default function Blog() {
                 </button>
               </div>
             </div>
+            )}
           </aside>
         </main>
       </div>

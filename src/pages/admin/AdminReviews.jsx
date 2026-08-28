@@ -197,17 +197,17 @@ export default function AdminReviews({ user }) {
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Search reviews..."
-                className="w-full pl-9 pr-4 py-2 bg-white/[0.05] border border-white/10 rounded-lg text-white placeholder-gray-500 focus:border-[#00CBB8] focus:outline-none"
+                className="h-11 w-full pl-9 pr-4 bg-white/[0.05] border border-white/10 rounded-lg text-white placeholder-gray-500 focus:border-[#00CBB8] focus:outline-none"
               />
             </div>
           </div>
           <div>
             <label className="block text-sm text-slate-400 mb-2">Filter by Rating</label>
-            <select
-              value={filterRating}
-              onChange={(e) => setFilterRating(e.target.value)}
-              className="w-full px-4 py-2 bg-white/[0.05] border border-white/10 rounded-lg text-white focus:border-[#00CBB8] focus:outline-none"
-            >
+              <select
+                value={filterRating}
+                onChange={(e) => setFilterRating(e.target.value)}
+                className="h-11 w-full px-4 bg-white/[0.05] border border-white/10 rounded-lg text-white focus:border-[#00CBB8] focus:outline-none"
+              >
               <option value="all">All Ratings</option>
               <option value="5">5 Stars</option>
               <option value="4">4 Stars</option>
@@ -218,11 +218,11 @@ export default function AdminReviews({ user }) {
           </div>
           <div>
             <label className="block text-sm text-slate-400 mb-2">Sort By</label>
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              className="w-full px-4 py-2 bg-white/[0.05] border border-white/10 rounded-lg text-white focus:border-[#00CBB8] focus:outline-none"
-            >
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                className="h-11 w-full px-4 bg-white/[0.05] border border-white/10 rounded-lg text-white focus:border-[#00CBB8] focus:outline-none"
+              >
               <option value="newest">Newest First</option>
               <option value="oldest">Oldest First</option>
               <option value="highest">Highest Rating</option>

@@ -31,3 +31,10 @@ export async function createSubAdmin(payload) {
     body: JSON.stringify(payload),
   });
 }
+
+export async function createAdmin(payload) {
+  return adminFetch(`${getAuthBase()}/create-admin`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}

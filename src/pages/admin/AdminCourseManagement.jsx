@@ -10,6 +10,7 @@ import {
   seedDemoCourses,
 } from '../../api/coursesApi';
 import { fetchCategories, createCategory } from '../../api/categoriesApi';
+import ImageUploader from '../../components/common/ImageUploader';
 import { IconBook, IconDatabase, IconPlus } from '../../components/Icons';
 
 function CourseRow({ course, onEdit, onDelete }) {
@@ -18,14 +19,14 @@ function CourseRow({ course, onEdit, onDelete }) {
       ? course.cover
       : course?.cover || '/src/assets/image/Rectangle 33.png';
   return (
-    <div className="w-full bg-black h-auto rounded-2xl overflow-hidden py-4 px-4 shadow">
-      <div className="w-full h-40 sm:h-[200px] rounded-2xl overflow-hidden">
+    <div className="w-full h-auto rounded-2xl overflow-hidden bg-white/[0.05] border border-white/10 backdrop-blur-sm shadow-lg shadow-black/20 transition-colors hover:border-[#00CBB8]/40">
+      <div className="w-full h-40 sm:h-[200px] overflow-hidden">
         <img src={coverSrc} alt={course.title || 'course'} className="w-full h-full object-cover" />
       </div>
-      <div className="mt-3">
-        <div className="flex items-center justify-between">
-          <h3 className="text-[#252641] font-semibold">{course.title || 'Untitled'}</h3>
-          <div className="text-[16px] font-bold text-[#49BBBD]">
+      <div className="mt-3 px-4 pb-4">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="font-semibold text-white truncate">{course.title || 'Untitled'}</h3>
+          <div className="text-[16px] font-bold text-[#49BBBD] shrink-0">
             {course.price ? `$ ${course.price}` : 'Free'}
           </div>
         </div>
@@ -35,19 +36,19 @@ function CourseRow({ course, onEdit, onDelete }) {
             : course.description || ''}
         </p>
         <div className="mt-3 flex items-center justify-between">
-          <div className="flex items-center gap-x-3">
-            <div className="w-9 h-9 rounded-full overflow-hidden bg-gray-300">
+          <div className="flex items-center gap-x-3 min-w-0">
+            <div className="w-9 h-9 rounded-full overflow-hidden bg-white/10 shrink-0">
               <img src="/src/assets/image/Group 122.png" alt="author" className="w-full h-full object-cover" />
             </div>
-            <div className="text-sm font-semibold text-black">
+            <div className="text-sm font-semibold text-slate-200 truncate">
               {course.author_username || course.author || 'Instructor'}
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <button onClick={onEdit} className="px-3 py-1 bg-[#49BBBD]/20 text-[#49BBBD] border border-[#49BBBD]/40 hover:bg-[#49BBBD] hover:text-white transition-colors rounded">
               Edit
             </button>
-            <button onClick={onDelete} className="px-3 py-1 bg-white/[0.06] border border-white/15 text-white hover:border-red-400 rounded">
+            <button onClick={onDelete} className="px-3 py-1 bg-white/[0.06] border border-white/15 text-white hover:border-red-400 hover:text-red-400 transition-colors rounded">
               Delete
             </button>
           </div>
@@ -98,6 +99,7 @@ function CourseForm({ onCreate, editing, onUpdate, onCancel }) {
     level: 'beginner',
     isFeatured: false,
     published: false,
+    cover: '',
   });
   const [modules, setModules] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -120,6 +122,7 @@ function CourseForm({ onCreate, editing, onUpdate, onCancel }) {
         level: editing.level || 'beginner',
         isFeatured: editing.is_featured || editing.isFeatured || false,
         published: editing.status === 'published' || editing.published || false,
+        cover: editing.cover || '',
       });
       const category =
         editing.category_name ||
@@ -240,6 +243,7 @@ function CourseForm({ onCreate, editing, onUpdate, onCancel }) {
         durationHours: parseInt(form.durationHours) || 0,
         instructorId,
         status: form.published ? 'published' : 'draft',
+        cover: form.cover || null,
       };
       if (editing && onUpdate) {
         await onUpdate(editing.id, payload);
@@ -314,6 +318,12 @@ function CourseForm({ onCreate, editing, onUpdate, onCancel }) {
       )}
       <div className="space-y-4">
         <h2 className="text-lg font-semibold text-gray-100 mb-4">Basic Information</h2>
+        <ImageUploader
+          label="Course Cover Image"
+          value={form.cover}
+          onChange={(ref) => setForm((prev) => ({ ...prev, cover: ref }))}
+          onRemove={() => setForm((prev) => ({ ...prev, cover: '' }))}
+        />
         <div>
           <label className="block text-sm font-medium text-cyan-200 mb-2">Course Title *</label>
           <input
@@ -773,22 +783,25 @@ function AdminCourseManagement() {
               </div>
             </div>
           </div>
-          <div className="flex flex-col sm:flex-row justify-center gap-4 mb-8">
-            <button
-              onClick={() => setShowForm(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm rounded-full bg-gradient-to-r from-[#00CBB8] to-[#29B9E7] text-[#06202b] font-semibold shadow-md hover:shadow-lg transform hover:scale-[1.03] transition"
-            >
-              <IconPlus className="w-3.5 h-3.5" />
-              Create New Course
-            </button>
-            <button
-              onClick={handleSeed}
-              disabled={loading}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm rounded-full border border-white/20 text-slate-300 hover:bg-red-500/10 hover:border-red-500/40 hover:text-red-400 transition disabled:opacity-50"
-            >
-              <IconDatabase className="w-3.5 h-3.5" />
-              {loading ? 'Processing...' : 'Seed Demo Data'}
-            </button>
+          <div className="sticky top-[64px] lg:top-[76px] z-30 -mx-6 lg:-mx-12 mb-6 px-6 lg:px-12 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-b-2xl border-b border-white/10 bg-[#0a1024]/80 backdrop-blur-xl shadow-lg shadow-black/20">
+            <h2 className="font-Lexend text-lg font-bold text-white">Course Manager</h2>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                onClick={() => setShowForm(true)}
+                className="inline-flex items-center gap-2 px-4 py-2 text-sm rounded-full bg-gradient-to-r from-[#00CBB8] to-[#29B9E7] text-[#06202b] font-semibold shadow-md hover:shadow-lg transform hover:scale-[1.03] transition"
+              >
+                <IconPlus className="w-3.5 h-3.5" />
+                Create New Course
+              </button>
+              <button
+                onClick={handleSeed}
+                disabled={loading}
+                className="inline-flex items-center gap-2 px-4 py-2 text-sm rounded-full border border-white/20 text-slate-300 hover:bg-red-500/10 hover:border-red-500/40 hover:text-red-400 transition disabled:opacity-50"
+              >
+                <IconDatabase className="w-3.5 h-3.5" />
+                {loading ? 'Processing...' : 'Seed Demo Data'}
+              </button>
+            </div>
           </div>
           {showForm && (
             <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">

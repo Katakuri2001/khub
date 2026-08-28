@@ -105,24 +105,6 @@ export default function CourseDetail() {
         }
       }
       setVideos(videoList);
-      const direct = data?.videoKey || data?.video_key || data?.video || data?.cover;
-      const upload = data?.uploadId || data?.upload_id || data?.videoUploadId || data?.video_upload_id;
-      if (videoList.length > 0) {
-        playUrl(videoList[0].videoUrl || videoList[0].video_url || videoList[0].url);
-        return;
-      }
-      if (direct) {
-        playUrl(direct);
-        return;
-      }
-      if (upload) {
-        playUpload(upload);
-        return;
-      }
-      if (data?.cover) {
-        playUrl(data.cover);
-        return;
-      }
     } catch (err) {
       console.error('Failed to fetch course', err);
     } finally {
