@@ -8,6 +8,9 @@ import { createNotification, updateNotification } from '../api/notificationsApi'
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import ChangePasswordForm from '../components/common/ChangePasswordForm';
+import { IconBook, IconUsers, IconMessage, IconCalendar, IconSettings, IconLogout } from '../components/Icons';
+
+const LOGO = '/assets/Group%20111-DBo5oW6Z.png';
 
 async function fetchNotifications() {
   const res = await fetchWithTimeout(`${getApiBase()}/notifications`, {
@@ -685,8 +688,9 @@ export function LessonManager({ courseId }) {
 function TeacherPortal({ user }) {
   const navigate = useNavigate();
   const [tab, setTab] = useState('courses');
+  const [navOpen, setNavOpen] = useState(true);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const [userData, setUserData] = useState(user || getStoredUser());
-  const [menuOpen, setMenuOpen] = useState(false);
   const [showPwd, setShowPwd] = useState(false);
   const [courses, setCourses] = useState([]);
   const [subs, setSubs] = useState([]);
@@ -808,7 +812,7 @@ function TeacherPortal({ user }) {
   const renderSubscribers = () => (
     <div className="bg-white/[0.05] rounded-2xl border border-white/10 p-6 backdrop-blur-md">
       <h3 className="text-xl font-bold text-white mb-4">Course Subscribers</h3>
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto khub-table--cards">
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="border-b border-white/10 text-slate-400 text-sm">
@@ -823,10 +827,10 @@ function TeacherPortal({ user }) {
               const course = courses.find((c) => String(c.id) === String(sub.courseId));
               return (
                 <tr key={sub.id} className="border-b border-white/10 hover:bg-white/5 transition">
-                  <td className="py-4 px-4 font-medium text-white">{sub.userEmail}</td>
-                  <td className="py-4 px-4 text-slate-300 text-sm">{course ? course.title : sub.courseId}</td>
-                  <td className="py-4 px-4 text-[#00CBB8]">{sub.paymentPlan === 'half' ? '2-time' : 'Full'}</td>
-                  <td className="py-4 px-4">
+                  <td className="py-4 px-4 font-medium text-white" data-label="Student">{sub.userEmail}</td>
+                  <td className="py-4 px-4 text-slate-300 text-sm" data-label="Course">{course ? course.title : sub.courseId}</td>
+                  <td className="py-4 px-4 text-[#00CBB8]" data-label="Plan">{sub.paymentPlan === 'half' ? '2-time' : 'Full'}</td>
+                  <td className="py-4 px-4" data-label="Status">
                     <span
                       className={`px-2 py-1 rounded text-xs font-bold ${sub.active ? 'bg-emerald-500/20 text-emerald-400' : 'bg-yellow-500/20 text-yellow-400'}`}
                     >
@@ -951,65 +955,146 @@ function TeacherPortal({ user }) {
     </div>
   );
 
+  const teacherTabs = [
+    { id: 'courses', label: 'My Courses', icon: IconBook },
+    { id: 'subscribers', label: 'Subscribers', icon: IconUsers },
+    { id: 'comments', label: 'Comments', icon: IconMessage },
+    { id: 'appointments', label: 'Appointments', icon: IconCalendar },
+  ];
+
   return (
     <div className="min-h-screen w-full relative bg-gradient-to-br from-[#05060f] via-[#091124] to-[#0a152e] text-white">
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-[20%] -left-[10%] w-[60%] h-[60%] rounded-full bg-[#5B72EE] opacity-[0.05] blur-[120px]" />
         <div className="absolute top-[40%] -right-[10%] w-[50%] h-[50%] rounded-full bg-[#00CBB8] opacity-[0.05] blur-[100px]" />
       </div>
+      <div className="relative z-10 flex">
+        <aside
+          className={`flex flex-col border-r border-white/10 bg-[#0d1426]/85 backdrop-blur-xl transition-[width,transform] duration-300 ease-in-out
+            fixed inset-y-0 left-0 z-50 w-64
+            ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}
+            md:static md:z-auto md:translate-x-0 ${navOpen ? 'md:w-64' : 'md:w-[84px]'}`}
+        >
+          <button
+            type="button"
+            onClick={() => {
+              setNavOpen((v) => !v);
+              setMobileOpen(false);
+            }}
+            title="Toggle sidebar"
+            aria-label={navOpen ? 'Collapse sidebar' : 'Expand sidebar'}
+            className="flex items-center gap-3 p-5 w-full text-left hover:bg-white/5 transition-colors tap"
+          >
+            <img src={LOGO} alt="K-Hub" className="w-9 h-9 rounded-full ring-1 ring-white/15 shrink-0" />
+            {navOpen && (
+              <div className="min-w-0">
+                <h2 className="text-lg font-bold font-Lexend leading-tight truncate text-white">Teacher Portal</h2>
+                <p className="text-[10px] text-slate-300 uppercase tracking-widest font-Poppins">
+                  {userData?.username || 'Teacher'}
+                </p>
+              </div>
+            )}
+          </button>
+          <div className="flex-1 overflow-y-auto py-4">
+            <nav className="space-y-1 px-3">
+              {teacherTabs.map((t) => (
+                <button
+                  key={t.id}
+                  onClick={() => {
+                    setTab(t.id);
+                    setMobileOpen(false);
+                  }}
+                  title={!navOpen ? t.label : undefined}
+                  className={`relative w-full flex items-center gap-3 px-3 py-3 rounded-lg transition-all ${
+                    navOpen ? '' : 'justify-center'
+                  } ${
+                    tab === t.id
+                      ? 'bg-[#00CBB8]/10 border border-[#00CBB8]/50 text-white font-medium'
+                      : 'text-slate-400 hover:text-white hover:bg-white/5'
+                  }`}
+                >
+                  <t.icon className="w-5 h-5 shrink-0" />
+                  {navOpen && <span className="truncate">{t.label}</span>}
+                  {t.id === 'appointments' && meetingRequests.length > 0 && (
+                    navOpen ? (
+                      <span className="ml-auto text-[10px] font-bold px-2 py-0.5 rounded-full bg-gradient-to-r from-pink-500 to-red-500 text-white">
+                        {meetingRequests.length}
+                      </span>
+                    ) : (
+                      <span className="absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-gradient-to-r from-pink-500 to-red-500" />
+                    )
+                  )}
+                </button>
+              ))}
+            </nav>
+          </div>
+          <div className={`p-4 border-t border-white/10 ${navOpen ? '' : 'flex flex-col items-center gap-3'}`}>
+            {navOpen && (
+              <div className="mb-3">
+                <label className="block text-[10px] uppercase tracking-widest text-slate-400 mb-1 px-1">
+                  Profile
+                </label>
+                <input
+                  value={userData?.username || ''}
+                  onChange={(e) => setUserData({ ...userData, username: e.target.value })}
+                  placeholder="Username"
+                  className="w-full px-3 py-2 bg-white/[0.05] border border-white/15 focus:border-[#00CBB8] rounded-lg text-white text-sm outline-none transition"
+                />
+                <button
+                  onClick={saveProfile}
+                  className="mt-2 w-full py-2 bg-gradient-to-r from-[#00F0D0] to-[#5B72EE] text-black font-bold rounded-lg text-sm hover:shadow-[0_0_15px_rgba(0,240,208,0.4)] transition"
+                >
+                  Save Profile
+                </button>
+              </div>
+            )}
+            <button
+              onClick={() => setShowPwd(true)}
+              title={!navOpen ? 'Change Password' : undefined}
+              className={`w-full flex items-center gap-3 px-3 py-2 bg-white/[0.06] hover:bg-white/10 border border-white/15 rounded-lg text-sm transition-colors ${navOpen ? '' : 'justify-center'}`}
+            >
+              <IconSettings className="w-5 h-5 shrink-0" />
+              {navOpen && <span>Change Password</span>}
+            </button>
+            <button
+              onClick={handleLogout}
+              title={!navOpen ? 'Logout' : undefined}
+              className={`w-full flex items-center gap-3 px-3 py-2 bg-red-500/10 text-red-500 hover:bg-red-500/20 rounded-lg text-sm transition-colors ${navOpen ? 'mt-2' : 'mt-2 justify-center'}`}
+            >
+              <IconLogout className="w-5 h-5 shrink-0" />
+              {navOpen && <span>Logout</span>}
+            </button>
+          </div>
+        </aside>
+        {mobileOpen && (
+          <div
+            className="fixed inset-0 z-40 bg-black/50 md:hidden"
+            onClick={() => setMobileOpen(false)}
+            aria-hidden="true"
+          />
+        )}
+        <div className="flex-1 min-w-0">
       <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-12 py-8">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12">
           <div>
-            <h1 className="text-4xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-[#7ef2d6] via-[#d6a5ff] to-[#8fd8ff]">
-              Teacher Portal
-            </h1>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setMobileOpen(true)}
+                aria-label="Open navigation"
+                className="tap shrink-0 flex items-center rounded-xl border border-white/10 bg-white/5 px-2 py-1.5 md:hidden"
+              >
+                <img src={LOGO} alt="K-Hub" className="w-7 h-7 rounded-full ring-1 ring-white/15" />
+              </button>
+              <h1 className="text-4xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-[#7ef2d6] via-[#d6a5ff] to-[#8fd8ff]">
+                Teacher Portal
+              </h1>
+            </div>
             <p className="text-slate-400 mt-2 text-lg">
               Manage your assigned courses, engage with students, and track your performance.
             </p>
           </div>
           <div className="relative z-50 self-start md:self-auto">
-            <button
-              onClick={() => setMenuOpen((v) => !v)}
-              className="flex items-center gap-3 px-4 py-2 bg-white/[0.05] border border-white/10 hover:bg-white/5 text-white rounded-full transition shadow-lg"
-            >
-              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#5B72EE] to-[#00CBB8] flex items-center justify-center font-bold text-sm text-black">
-                {userData?.username?.charAt(0)?.toUpperCase() || 'T'}
-              </div>
-              <span className="font-medium mr-2">{userData?.username || 'Teacher'}</span>
-            </button>
-            {menuOpen && (
-              <div className="absolute right-0 mt-3 w-72 bg-white/[0.06] border border-white/10 rounded-2xl shadow-[var(--khub-shadow-lg)] p-5">
-                <div className="mb-4 text-sm font-semibold text-slate-400 uppercase tracking-wider">
-                  Profile Settings
-                </div>
-                <input
-                  className="w-full mb-3 px-4 py-2 bg-white/[0.05] border border-white/15 focus:border-[#00CBB8] rounded-lg text-white outline-none transition"
-                  value={userData?.username || ''}
-                  onChange={(e) => setUserData({ ...userData, username: e.target.value })}
-                  placeholder="Username"
-                />
-                <div className="flex justify-between gap-3 mt-4">
-                  <button
-                    onClick={saveProfile}
-                    className="flex-1 py-2 bg-gradient-to-r from-[#00F0D0] to-[#5B72EE] text-black font-bold rounded-lg hover:shadow-[0_0_15px_rgba(0,240,208,0.4)] transition"
-                  >
-                    Save
-                  </button>
-                  <button
-                    onClick={handleLogout}
-                    className="px-4 py-2 bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white border border-red-500/20 rounded-lg transition font-medium"
-                  >
-                    Logout
-                  </button>
-                </div>
-                <button
-                  onClick={() => { setMenuOpen(false); setShowPwd(true); }}
-                  className="w-full mt-3 py-2 bg-white/[0.06] hover:bg-white/10 border border-white/15 rounded-lg text-sm text-white transition font-medium"
-                >
-                  Change Password
-                </button>
-              </div>
-            )}
 
             {showPwd && (
               <div
@@ -1032,27 +1117,6 @@ function TeacherPortal({ user }) {
             )}
           </div>
         </div>
-        <div className="flex flex-wrap gap-2 mb-8 border-b border-white/10 pb-4">
-          {[
-            { id: 'courses', label: 'My Courses' },
-            { id: 'subscribers', label: 'Subscribers' },
-            { id: 'comments', label: 'Comments' },
-            { id: 'appointments', label: 'Appointments', badge: meetingRequests.length },
-          ].map((item) => (
-            <button
-              key={item.id}
-              onClick={() => setTab(item.id)}
-              className={`relative px-6 py-2.5 rounded-full font-medium text-sm transition-all duration-300 ${tab === item.id ? 'bg-[#00CBB8]/10 text-[#00CBB8] border border-[#00CBB8]/30 shadow-[0_0_15px_rgba(0,230,208,0.1)]' : 'bg-transparent text-slate-400 hover:text-white hover:bg-white/5 border border-transparent'}`}
-            >
-              {item.label}
-              {item.badge > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-gradient-to-r from-pink-500 to-red-500 text-white text-[11px] font-bold flex items-center justify-center pulse-glow">
-                  {item.badge}
-                </span>
-              )}
-            </button>
-          ))}
-        </div>
         <div className="min-h-[400px]">
           {loading ? (
             <div className="flex items-center justify-center h-64">
@@ -1068,8 +1132,10 @@ function TeacherPortal({ user }) {
           )}
         </div>
       </div>
+      </div>
     </div>
-  );
+  </div>
+);
 }
 
 export default function Teacher() {

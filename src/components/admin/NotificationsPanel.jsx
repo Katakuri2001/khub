@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { listNotifications, updateNotification, seedDemoNotifications } from '../../api/notificationsApi';
+import { listNotifications, updateNotification } from '../../api/notificationsApi';
 import TeacherApplicationForm from '../user/TeacherApplicationForm';
 
 export default function NotificationsPanel() {
@@ -14,7 +14,6 @@ export default function NotificationsPanel() {
     <div className="mt-4 bg-white/5 p-4 rounded border border-white/10">
       <div className="flex justify-between items-center">
         <div className="text-white font-semibold">Notifications</div>
-        <button className="px-2 py-1 bg-blue-600 rounded" onClick={()=>seedDemoNotifications().then(()=>load())}>Seed</button>
       </div>
 
       <div className="mt-3 space-y-2">

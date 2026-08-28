@@ -21,8 +21,8 @@ function LessonPlayer({ lesson, onClose }) {
   const embed = toEmbedUrl(lesson.videoUrl);
   const isVideoFile = /\.(mp4|webm|ogg|mov)(\?|$)/i.test(lesson.videoUrl || '');
   return (
-    <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 fade-in-up" onClick={onClose}>
-      <div className="w-full max-w-4xl" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 fade-in-up m-sheet-backdrop" onClick={onClose}>
+      <div className="w-full max-w-4xl m-sheet-on-mobile" onClick={(e) => e.stopPropagation()}>
         <div className="flex justify-between items-center mb-4">
           <h3 className="text-xl font-bold text-white">{lesson.title}</h3>
           <button onClick={onClose} className="w-10 h-10 rounded-full bg-white/10 border border-white/25 text-white hover:bg-white/20 transition-colors backdrop-blur-sm">

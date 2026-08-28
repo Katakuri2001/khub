@@ -157,8 +157,8 @@ function PayModal({ subscription, course, onClose, onPaid }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 fade-in-up">
-      <div className="glass-morphism rounded-3xl p-8 max-w-md w-full border border-purple-400/30 shadow-[0_0_60px_rgba(147,51,234,0.2)]">
+    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 fade-in-up m-sheet-backdrop">
+      <div className="glass-morphism rounded-3xl p-8 max-w-md w-full border border-purple-400/30 shadow-[0_0_60px_rgba(147,51,234,0.2)] m-sheet-on-mobile">
         <h3 className="text-2xl font-bold gradient-text mb-2">Final Installment</h3>
         <p className="text-slate-400 text-sm mb-6">
           Unlock the remaining half of <span className="text-white font-medium">{course?.title}</span>.

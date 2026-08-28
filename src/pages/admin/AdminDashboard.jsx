@@ -18,8 +18,10 @@ import {
 } from "../../api/settingsApi";
 import { uploadFile } from "../../api/request";
 import { getStoredUser, clearAuthStorage } from "../../utils/auth";
-import { IconPlus, IconSave, IconTrash } from "../../components/Icons";
+import { IconPlus, IconSave, IconTrash, IconBarChart, IconBook, IconUsers, IconStar, IconSettings, IconUpload, IconBell, IconLogout } from "../../components/Icons";
 import BackButton from "../../components/common/BackButton";
+
+const LOGO = "/assets/Group%20111-DBo5oW6Z.png";
 import TeacherApplications from "./AdminNotifications";
 import CourseManagement from "./AdminCourseManagement";
 import CourseVideosManager from "./CourseVideosManager";
@@ -663,7 +665,9 @@ Certificate Verification`}
 function AdminDashboard({ user }) {
   const navigate = useNavigate(),
     [currentUser] = useState(user || getStoredUser()),
-    [activeTab, setActiveTab] = useState("analytics");
+    [activeTab, setActiveTab] = useState("analytics"),
+    [navOpen, setNavOpen] = useState(true),
+    [mobileOpen, setMobileOpen] = useState(false);
   useEffect(() => {
     const resolved = currentUser || getStoredUser();
     if (!resolved) {
@@ -678,70 +682,121 @@ function AdminDashboard({ user }) {
       navigate("/");
     },
     tabs = [
-      { id: "analytics", label: "Overview & Analytics" },
-      { id: "courses", label: "Course Management" },
-      { id: "users", label: "Users & Subscriptions" },
-      { id: "reviews", label: "Reviews Management" },
-      { id: "platform", label: "Platform Settings" },
-      { id: "content", label: "Content & Uploads" },
+      { id: "analytics", label: "Overview & Analytics", icon: IconBarChart },
+      { id: "courses", label: "Course Management", icon: IconBook },
+      { id: "users", label: "Users & Subscriptions", icon: IconUsers },
+      { id: "reviews", label: "Reviews Management", icon: IconStar },
+      { id: "platform", label: "Platform Settings", icon: IconSettings },
+      { id: "content", label: "Content & Uploads", icon: IconUpload },
     ];
   return (
     <div className="min-h-screen w-full bg-animated">
       <div className="flex min-h-screen md:h-screen md:overflow-hidden">
-        <div className="w-64 shrink-0 bg-white/[0.06] border-r border-white/10 flex flex-col hidden md:flex">
-          <div className="p-6">
-            <h2 className="text-2xl font-bold font-Lexend"><span className="text-white">Khub </span><span className="text-[#00CBB8]">Admin</span></h2>
-            <p className="text-xs text-slate-300 mt-1 uppercase tracking-widest font-Poppins">
-              {currentUser?.role || "Admin"} Portal
-            </p>
-          </div>
+        <aside
+          className={`flex flex-col border-r border-white/10 bg-[#0d1426]/85 backdrop-blur-xl transition-[width,transform] duration-300 ease-in-out
+            fixed inset-y-0 left-0 z-50 w-64
+            ${mobileOpen ? "translate-x-0" : "-translate-x-full"}
+            md:static md:z-auto md:translate-x-0 ${navOpen ? "md:w-64" : "md:w-[84px]"}`}
+        >
+          <button
+            type="button"
+            onClick={() => {
+              setNavOpen((v) => !v);
+              setMobileOpen(false);
+            }}
+            title="Toggle sidebar"
+            aria-label={navOpen ? "Collapse sidebar" : "Expand sidebar"}
+            className="flex items-center gap-3 p-5 w-full text-left hover:bg-white/5 transition-colors tap"
+          >
+            <img src={LOGO} alt="K-Hub" className="w-9 h-9 rounded-full ring-1 ring-white/15 shrink-0" />
+            {navOpen && (
+              <div className="min-w-0">
+                <h2 className="text-xl font-bold font-Lexend leading-tight truncate">
+                  <span className="text-white">Khub </span>
+                  <span className="text-[#00CBB8]">Admin</span>
+                </h2>
+                <p className="text-[10px] text-slate-300 uppercase tracking-widest font-Poppins">
+                  {currentUser?.role || "Admin"} Portal
+                </p>
+              </div>
+            )}
+          </button>
           <div className="flex-1 overflow-y-auto py-4">
             <nav className="space-y-1 px-3">
               {tabs.map((tab) => (
                 <button
                   key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`w-full text-left px-4 py-3 rounded-lg transition-all ${activeTab === tab.id ? "bg-[#00CBB8]/10 border border-[#00CBB8]/50 text-white font-medium" : "text-slate-400 hover:text-white hover:bg-white/5"}`}
+                  onClick={() => {
+                    setActiveTab(tab.id);
+                    setMobileOpen(false);
+                  }}
+                  title={!navOpen ? tab.label : undefined}
+                  className={`w-full flex items-center gap-3 px-3 py-3 rounded-lg transition-all ${
+                    navOpen ? "" : "justify-center"
+                  } ${
+                    activeTab === tab.id
+                      ? "bg-[#00CBB8]/10 border border-[#00CBB8]/50 text-white font-medium"
+                      : "text-slate-400 hover:text-white hover:bg-white/5"
+                  }`}
                 >
-                  {tab.label}
+                  <tab.icon className="w-5 h-5 shrink-0" />
+                  {navOpen && <span className="truncate">{tab.label}</span>}
                 </button>
               ))}
             </nav>
           </div>
-          <div className="p-4 border-t border-white/10">
+          <div className={`p-4 border-t border-white/10 ${navOpen ? "" : "flex flex-col items-center gap-3"}`}>
             <button
-              onClick={() => navigate("/admin/support")}
-              className="w-full mb-3 px-4 py-2 bg-[#5B72EE]/10 text-[#5B72EE] hover:bg-[#5B72EE]/20 rounded-lg text-sm text-left transition-colors"
+              onClick={() => {
+                setMobileOpen(false);
+                navigate("/admin/support");
+              }}
+              title={!navOpen ? "Support Messages" : undefined}
+              className={`w-full flex items-center gap-3 px-3 py-2 bg-[#5B72EE]/10 text-[#5B72EE] hover:bg-[#5B72EE]/20 rounded-lg text-sm transition-colors ${
+                navOpen ? "mb-3" : "mb-0 justify-center"
+              }`}
             >
-              Support Messages
+              <IconBell className="w-5 h-5 shrink-0" />
+              {navOpen && <span>Support Messages</span>}
             </button>
             <button
-              onClick={logout}
-              className="w-full px-4 py-2 bg-red-500/10 text-red-500 hover:bg-red-500/20 rounded-lg text-sm text-left transition-colors"
+              onClick={() => {
+                setMobileOpen(false);
+                logout();
+              }}
+              title={!navOpen ? "Logout" : undefined}
+              className={`w-full flex items-center gap-3 px-3 py-2 bg-red-500/10 text-red-500 hover:bg-red-500/20 rounded-lg text-sm transition-colors ${
+                navOpen ? "" : "justify-center"
+              }`}
             >
-              Logout
+              <IconLogout className="w-5 h-5 shrink-0" />
+              {navOpen && <span>Logout</span>}
             </button>
           </div>
-        </div>
+        </aside>
+        {mobileOpen && (
+          <div
+            className="fixed inset-0 z-40 bg-black/50 md:hidden"
+            onClick={() => setMobileOpen(false)}
+            aria-hidden="true"
+          />
+        )}
         <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-6 lg:p-8">
           <div className="mb-4">
             <BackButton />
           </div>
-          <div className="md:hidden flex justify-between items-center mb-6">
-            <h2 className="text-xl font-bold text-white font-Lexend">
+          <div className="md:hidden flex items-center gap-3 mb-6">
+            <button
+              type="button"
+              onClick={() => setMobileOpen(true)}
+              aria-label="Open navigation"
+              className="tap shrink-0 flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-2.5 py-1.5"
+            >
+              <img src={LOGO} alt="K-Hub" className="w-7 h-7 rounded-full ring-1 ring-white/15" />
+            </button>
+            <h2 className="text-lg font-bold text-white font-Lexend truncate">
               Khub {currentUser?.role || "Admin"}
             </h2>
-            <select
-              value={activeTab}
-              onChange={(e) => setActiveTab(e.target.value)}
-              className="khub-input"
-            >
-              {tabs.map((tab) => (
-                <option key={tab.id} value={tab.id}>
-                  {tab.label}
-                </option>
-              ))}
-            </select>
           </div>
           <div className="max-w-7xl mx-auto space-y-6 pb-20">
             {activeTab === "analytics" && (
