@@ -64,13 +64,13 @@ export default function Blog() {
   }, [search, activeTag, list.length]);
 
   return (
-    <div className="min-h-screen bg-animated py-16">
-      <div className="max-w-6xl mx-auto px-6 lg:px-12">
+    <div className="min-h-screen bg-animated py-8 sm:py-12 lg:py-16">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-12">
         <Navbar />
         <header className="mb-10">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-4xl md:text-5xl font-extrabold text-white tracking-tight font-Lexend">
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight font-Lexend">
                 Knowledge Hub mm — Insights
               </h1>
               <p className="mt-2 text-slate-300 max-w-xl font-Poppins">
@@ -137,10 +137,10 @@ export default function Blog() {
             {currentPosts.map((post) => (
               <article
                 key={post.id}
-                className="group bg-white/[0.06] border border-white/10 shadow-[var(--khub-shadow-sm)] rounded-2xl p-6 hover:border-[#00CBB8]/50 hover:shadow-[var(--khub-shadow-lg)] transition"
+                className="group bg-white/[0.06] border border-white/10 shadow-[var(--khub-shadow-sm)] rounded-2xl p-4 sm:p-6 hover:border-[#00CBB8]/50 hover:shadow-[var(--khub-shadow-lg)] transition"
               >
-                <div className="flex items-start justify-between">
-                  <div>
+                <div className="flex flex-col sm:flex-row items-start justify-between">
+                  <div className="min-w-0">
                     <h2 className="text-2xl font-semibold text-white group-hover:text-[#00CBB8] font-Poppins">
                       <Link to={`/blog/${post.id}`}>{post.title}</Link>
                     </h2>
@@ -151,7 +151,7 @@ export default function Blog() {
                       <time>{post.created_at ? new Date(post.created_at).toLocaleDateString() : ''}</time>
                     </div>
                   </div>
-                  <div className="ml-4 flex-shrink-0">
+                  <div className="ml-0 mt-4 sm:ml-4 sm:mt-0 flex-shrink-0">
                     <div className="w-28 h-20 rounded-lg bg-gradient-to-tr from-[#eef1f7] to-[#e2e8f0] border border-white/10 flex items-center justify-center text-xs text-slate-300">
                       {(post.tags || '').split(',')[0] || ''}
                     </div>

@@ -691,12 +691,12 @@ function AdminDashboard({ user }) {
     ];
   return (
     <div className="min-h-screen w-full bg-animated">
-      <div className="flex min-h-screen md:h-screen md:overflow-hidden">
+      <div className="flex min-h-screen lg:h-screen lg:overflow-hidden">
         <aside
           className={`flex flex-col border-r border-white/10 bg-[#0d1426]/85 backdrop-blur-xl transition-[width,transform] duration-300 ease-in-out
             fixed inset-y-0 left-0 z-50 w-64
             ${mobileOpen ? "translate-x-0" : "-translate-x-full"}
-            md:static md:z-auto md:translate-x-0 ${navOpen ? "md:w-64" : "md:w-[84px]"}`}
+            lg:static lg:z-auto lg:translate-x-0 ${navOpen ? "lg:w-64" : "lg:w-[84px]"}`}
         >
           <button
             type="button"
@@ -776,7 +776,7 @@ function AdminDashboard({ user }) {
         </aside>
         {mobileOpen && (
           <div
-            className="fixed inset-0 z-40 bg-black/50 md:hidden"
+            className="fixed inset-0 z-40 bg-black/50 lg:hidden"
             onClick={() => setMobileOpen(false)}
             aria-hidden="true"
           />
@@ -785,7 +785,7 @@ function AdminDashboard({ user }) {
           <div className="mb-4">
             <BackButton />
           </div>
-          <div className="md:hidden flex items-center gap-3 mb-6">
+          <div className="lg:hidden flex items-center gap-3 mb-6">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}

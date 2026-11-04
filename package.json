@@ -5,12 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "dev:api": "wrangler dev -e local --port 8787",
+    "dev:api": "wrangler dev --env local --local --port 8787",
     "build": "vite build",
     "prepare-deploy": "node scripts/prepare_deploy.js",
     "lint": "eslint .",
     "preview": "vite preview",
-    "db:migrate:local": "wrangler d1 execute KHUB_DB --local --file worker/schema.sql",
+    "db:migrate:local": "wrangler d1 execute KHUB_DB --env local --local --file worker/schema.sql",
+    "db:setup:local": "node scripts/setup-local-test.js",
     "deploy": "wrangler deploy"
   },
   "engines": {
@@ -18,6 +19,7 @@
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.18",
+    "bcryptjs": "^3.0.3",
     "ogl": "^1.0.11",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",

@@ -973,7 +973,7 @@ function TeacherPortal({ user }) {
           className={`flex flex-col border-r border-white/10 bg-[#0d1426]/85 backdrop-blur-xl transition-[width,transform] duration-300 ease-in-out
             fixed inset-y-0 left-0 z-50 w-64
             ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}
-            md:static md:z-auto md:translate-x-0 ${navOpen ? 'md:w-64' : 'md:w-[84px]'}`}
+            lg:static lg:z-auto lg:translate-x-0 ${navOpen ? 'lg:w-64' : 'lg:w-[84px]'}`}
         >
           <button
             type="button"
@@ -1068,21 +1068,21 @@ function TeacherPortal({ user }) {
         </aside>
         {mobileOpen && (
           <div
-            className="fixed inset-0 z-40 bg-black/50 md:hidden"
+            className="fixed inset-0 z-40 bg-black/50 lg:hidden"
             onClick={() => setMobileOpen(false)}
             aria-hidden="true"
           />
         )}
         <div className="flex-1 min-w-0">
       <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-12 py-8">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-12">
           <div>
             <div className="flex items-center gap-3">
               <button
                 type="button"
                 onClick={() => setMobileOpen(true)}
                 aria-label="Open navigation"
-                className="tap shrink-0 flex items-center rounded-xl border border-white/10 bg-white/5 px-2 py-1.5 md:hidden"
+                className="tap shrink-0 flex items-center rounded-xl border border-white/10 bg-white/5 px-2 py-1.5 lg:hidden"
               >
                 <img src={LOGO} alt="K-Hub" className="w-7 h-7 rounded-full ring-1 ring-white/15" />
               </button>
@@ -1094,7 +1094,7 @@ function TeacherPortal({ user }) {
               Manage your assigned courses, engage with students, and track your performance.
             </p>
           </div>
-          <div className="relative z-50 self-start md:self-auto">
+          <div className="relative z-50 self-start lg:self-auto">
 
             {showPwd && (
               <div

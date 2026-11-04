@@ -683,14 +683,19 @@ function safeParseJsonArray(value) {
 
 function normalizeBundle(row) {
   if (!row) return null;
+  const courseIds = safeParseJsonArray(row.course_ids || row.courseIds);
+  const discountPercent = Number(row.discount_percent ?? row.discountPercent) || 0;
+  const isActive = row.is_active === undefined && row.isActive === undefined
+    ? true
+    : parseBoolean(row.is_active ?? row.isActive);
   return {
     ...row,
-    courseIds: safeParseJsonArray(row.course_ids || row.courseIds),
-    course_ids: safeParseJsonArray(row.course_ids || row.courseIds),
-    discountPercent: Number(row.discount_percent || row.discountPercent) || 0,
-    discount_percent: Number(row.discount_percent || row.discountPercent) || 0,
-    isActive: parseBoolean(row.is_active),
-    createdAt: row.created_at
+    courseIds,
+    course_ids: courseIds,
+    discountPercent,
+    discount_percent: discountPercent,
+    isActive,
+    createdAt: row.created_at || row.createdAt
   };
 }
 
@@ -929,30 +934,35 @@ async function listCategories(db) {
 }
 
 async function insertCategory(db, category) {
-  await db.prepare('INSERT INTO categories (id, name, icon, description) VALUES (?, ?, ?, ?)')
-    .bind(category.id || Date.now(), category.name, category.icon || null, category.description || null)
+  await db.prepare('INSERT INTO categories (id, name, icon, createdAt) VALUES (?, ?, ?, ?)')
+    .bind(category.id || crypto.randomUUID(), category.name, category.icon || null, category.createdAt || new Date().toISOString())
     .run();
 }
 
 async function listBundles(db) {
-  const rows = await db.prepare('SELECT * FROM course_bundles ORDER BY created_at DESC').all();
+  const rows = await db.prepare('SELECT * FROM bundles ORDER BY createdAt DESC').all();
   return rows.results.map(normalizeBundle);
 }
 
 async function insertBundle(db, bundle) {
-  await db.prepare('INSERT INTO course_bundles (id, title, description, discount_percent, course_ids, is_active, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
-    .bind(bundle.id, bundle.title, bundle.description || null, bundle.discountPercent || 0, JSON.stringify(bundle.courseIds || []), bundle.isActive !== false ? 1 : 0, bundle.createdAt)
+  await db.prepare('INSERT INTO bundles (id, title, courseIds, discountPercent, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?)')
+    .bind(bundle.id, bundle.title, JSON.stringify(bundle.courseIds || []), bundle.discountPercent || 0, bundle.createdAt, bundle.updatedAt || bundle.createdAt)
     .run();
 }
 
 async function listNews(db) {
-  const rows = await db.prepare('SELECT id, title, body, author_id, author_name, visible, created_at FROM news WHERE deletedAt IS NULL ORDER BY created_at DESC').all();
-  return rows.results.map((row) => ({ ...row, authorName: row.author_name, createdAt: row.created_at, updatedAt: row.created_at }));
+  const rows = await db.prepare('SELECT id, title, body, authorName, visible, createdAt, updatedAt FROM news WHERE deletedAt IS NULL ORDER BY createdAt DESC').all();
+  return rows.results.map((row) => ({
+    ...row,
+    author_name: row.authorName,
+    created_at: row.createdAt,
+    updatedAt: row.updatedAt || row.createdAt
+  }));
 }
 
 async function insertNews(db, item) {
-  await db.prepare('INSERT INTO news (id, title, body, author_name, visible, created_at) VALUES (?, ?, ?, ?, ?, ?)')
-    .bind(item.id || Date.now(), item.title, item.body || null, item.authorName || null, item.visible !== false ? 1 : 0, new Date().toISOString())
+  await db.prepare('INSERT INTO news (id, title, body, authorName, visible, deletedAt, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, NULL, ?, ?)')
+    .bind(item.id || crypto.randomUUID(), item.title, item.body || null, item.authorName || null, item.visible !== false ? 1 : 0, item.createdAt || new Date().toISOString(), item.updatedAt || item.createdAt || new Date().toISOString())
     .run();
 }
 
@@ -1229,7 +1239,13 @@ function isAuthorized(user, roles) {
 
 async function handleApiStats(request, env, origin, user) {
   if (!user || !isAuthorized(user, ['admin', 'subadmin'])) {
-    return buildResponse({ message: 'Forbidden' }, 403, createHeaders(origin));
+    const [students, courses, teachers, activeSubscriptions] = await Promise.all([
+      countRows(env.KHUB_DB, 'users', "role = 'user' AND deletedAt IS NULL"),
+      countRows(env.KHUB_DB, 'courses'),
+      countRows(env.KHUB_DB, 'teachers'),
+      countRows(env.KHUB_DB, 'subscriptions', 'active = 1')
+    ]);
+    return buildResponse({ students, courses, teachers, activeSubscriptions }, 200, createHeaders(origin));
   }
   const [students, courses, teachers, activeSubscriptions, subscriptions, revenueRows] = await Promise.all([
     countRows(env.KHUB_DB, 'users', "role = 'user' AND deletedAt IS NULL"),

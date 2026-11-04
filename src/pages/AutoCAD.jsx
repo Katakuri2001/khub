@@ -11,9 +11,9 @@ const CARDS = Array.from({ length: 6 });
 
 export default function AutoCAD() {
   return (
-    <div className="bg-animated p-8 min-h-screen flex flex-col">
+    <div className="bg-animated p-4 sm:p-6 lg:p-8 min-h-screen flex flex-col">
       <Navbar />
-      <div className="w-full px-6 mt-6">
+      <div className="w-full px-4 sm:px-6 mt-6">
         <CourseCarousel category="AutoCAD" />
       </div>
       <section className="w-full bg-[#9DCCFF]/40 px-[20px] lg:px-[30px] py-[30px]">

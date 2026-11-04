@@ -115,7 +115,7 @@ export default function Checkout() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#020617] via-[#0f172a] to-[#020617] text-white flex flex-col font-sans">
+    <div className="min-h-screen bg-animated text-white flex flex-col font-sans">
       <Navbar />
       <div className="flex-grow container mx-auto px-4 py-12 flex items-center justify-center">
         <div className="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-8">

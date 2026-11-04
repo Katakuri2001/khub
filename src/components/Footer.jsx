@@ -87,7 +87,7 @@ function PoweredBy() {
 
 export default function Footer() {
   return (
-    <footer className="w-full bg-gradient-to-t from-[#1a1b2e] to-[#252641] py-12">
+    <footer className="w-full py-12">
       <div className="w-full flex flex-col md:flex-row justify-center items-center gap-x-[30px] gap-y-6 md:gap-y-0 px-4">
         <div className="w-16 h-16 sm:w-[80px] sm:h-[80px] rounded-full p-2 bg-white/5 border border-white/10">
           <img src={LOGO} alt="K-Hub logo" className="w-full h-full object-contain" />

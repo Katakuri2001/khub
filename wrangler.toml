@@ -31,13 +31,25 @@ bucket_name = "khubvideos"
 [env.local]
 name = "khub-api-local"
 compatibility_date = "2026-05-03"
+workers_dev = false
+routes = []
+
+[env.local.vars]
+FRONTEND_URL = "http://localhost:3000"
+CORS_ORIGINS = "http://localhost:3000,http://127.0.0.1:3000"
+JWT_EXPIRES_IN = "15m"
+JWT_REFRESH_EXPIRES_IN = "7d"
+BCRYPT_ROUNDS = "4"
+AUTH_COOKIE_SECURE = "false"
+AUTH_COOKIE_SAME_SITE = "Lax"
+AUTH_COOKIE_PATH = "/"
+LEGACY_BACKEND_URL = ""
 
 [[env.local.d1_databases]]
 binding = "KHUB_DB"
-database_name = "khub"
-database_id = "31607932-ab93-4309-a539-ac297a6ea620"
+database_name = "khub-local"
+database_id = "f31f29c9-8c8a-4bd0-9e97-7a8a2c533f81"
 
 [[env.local.r2_buckets]]
 binding = "KHUB_UPLOADS"
-bucket_name = "khubvideos"
-
+bucket_name = "khub-local-uploads"
