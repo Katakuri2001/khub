@@ -1,13 +1,14 @@
 # K-Hub
 
-K-Hub is a React single-page learning platform. The production frontend is hosted on z.com, and its API is a Cloudflare Worker backed by D1 and R2.
+K-Hub is a React single-page learning platform. The frontend is hosted on Cloudflare Pages and its API is a Cloudflare Worker backed by D1 and R2.
 
 ## Current architecture
 
 - Frontend: React 19, Vite, Tailwind CSS 4, and React Router 7 (`src/`)
 - API: Cloudflare Worker in `worker/index.js`
 - Database and media: Cloudflare D1 (`KHUB_DB`) and R2 (`KHUB_UPLOADS`)
-- API URL: `https://api.knowledgehubmm.com` by default; override it at build time with `VITE_API_URL`
+- Frontend: `https://khub-ef0.pages.dev`
+- API: `https://khub-api.kaungsethmue2001.workers.dev` by default; override it at build time with `VITE_API_URL`
 
 `server/` contains an older Express/MongoDB backend and is not the production API. `cloudflare/worker/` is a separate scaffold, not the Worker configured by the root `wrangler.toml`.
 
@@ -56,11 +57,9 @@ Initialize or update the isolated local D1 schema:
 npm run db:migrate:local
 ```
 
-The test setup also applies `worker/seed.local.sql` using local Wrangler state only. The deploy workflow applies `worker/schema.sql`, not the local fixture file.
+The test setup also applies `worker/seed.local.sql` using local Wrangler state only. Local databases use the canonical `worker/schema.sql` structure; production deployments apply that schema and then the pending versioned migrations.
 
-- `0002_soft_delete_and_targeting.sql` adds soft-delete fields and notification targeting.
-- `0003_lessons_camelcase_rename.sql` supports the legacy lesson-column rename.
-- `0004_remote_canonical_migration.sql` performs the canonical lessons/reviews migration.
+Production D1 migrations are tracked in `worker/d1-migrations/` and are applied by the deployment workflow. The catalog migration canonicalizes categories, bundles, and news while retaining legacy snapshots; the course migration imports legacy course rows into the active catalog without deleting their source records. The older `worker/migrations/` scripts (including `0002_soft_delete_and_targeting.sql`, `0003_lessons_camelcase_rename.sql`, and `0004_remote_canonical_migration.sql`) are historical and must not be applied to the production database.
 
 ## Access behavior
 
@@ -79,11 +78,11 @@ node --test worker/tests/auth.test.js
 
 ## Deployment
 
-The GitHub Actions workflows deploy the frontend and Worker separately when `main` is updated:
+The GitHub Actions workflows deploy the frontend and Worker separately when `K-Hub-2.0-mobile-view` is updated:
 
-- Frontend: builds `dist/`, copies it to `server/public/` with `npm run prepare-deploy`, then uploads that directory to z.com over FTP. Configure `FRONTEND_API_URL`, `Z_FTP_HOST`, `Z_FTP_USERNAME`, `Z_FTP_PASSWORD`, and `Z_FTP_REMOTE_PATH` as repository secrets.
-- API: applies the root Worker schema, configures Worker secrets, and deploys using the root `wrangler.toml`. Configure `CF_API_TOKEN`, `JWT_SECRET`, and `JWT_REFRESH_SECRET` as repository secrets.
+- Frontend: builds `dist/` with the Workers.dev API URL and uploads it to the `khub` Pages project using Wrangler direct upload. Configure `CF_API_TOKEN` as a repository secret.
+- API: applies the root Worker schema and pending D1 migrations, then deploys using the root `wrangler.toml`. Configure `CF_API_TOKEN`, `JWT_SECRET`, and `JWT_REFRESH_SECRET` as repository secrets.
 
-For manual deployment, run `npm run build` for the frontend and `npm run deploy` for the Worker. Do not deploy the `local` Wrangler environment to production; it uses a separate Worker name and compatibility date.
+For manual deployment, run `VITE_API_URL=https://khub-api.kaungsethmue2001.workers.dev npm run build`, then `npx wrangler pages deploy dist --project-name khub --branch K-Hub-2.0-mobile-view` for Pages and `npm run deploy` for the Worker. The Pages and Worker use their Cloudflare-provided `pages.dev` and `workers.dev` hostnames; no custom domain is configured. Do not deploy the `local` Wrangler environment to production.
 
 The cPanel and old-backend documents describe legacy alternatives. See [CPANEL_GUIDE.md](./CPANEL_GUIDE.md) for static frontend hosting notes and [CPANEL_PRODUCTION.md](./CPANEL_PRODUCTION.md) for the legacy-backend warning.
