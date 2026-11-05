@@ -1,31 +1,27 @@
-import { useEffect, useState, lazy, Suspense } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams, useLocation, useNavigate } from 'react-router-dom';
 import { fetchCourses, fetchCourse, fetchCourseVideos } from '../api/coursesApi';
 import { resolveMediaUrl } from '../api/request';
+import { calculateCoursePricing } from '../utils/coursePricing';
+import { getCourseDecisionSections, getFreePreviewLessons } from '../utils/courseDetails';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import Reviews from '../components/Reviews';
 import {
   IconUser,
   IconGrid,
-  IconAward,
-  IconInfinity,
   IconPlay,
   IconCheck,
   IconCart,
 } from '../components/Icons';
 
-const R2VideoPlayer = lazy(() => import('../components/R2VideoPlayer'));
-
 export default function CourseDetail() {
-  const [showPlayer, setShowPlayer] = useState(false);
-  const [videoUrl, setVideoUrl] = useState(null);
-  const [uploadId, setUploadId] = useState(null);
   const [course, setCourse] = useState(null);
   const [courses, setCourses] = useState([]);
-  const [videos, setVideos] = useState([]);
+  const [lessons, setLessons] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [lessonError, setLessonError] = useState('');
   const [coverFailed, setCoverFailed] = useState(false);
 
   const navigate = useNavigate();
@@ -34,23 +30,6 @@ export default function CourseDetail() {
   const location = useLocation();
 
   const courseId = id || new URLSearchParams(location.search).get('id');
-
-  const playUrl = (url) => {
-    setUploadId(null);
-    setVideoUrl(url);
-    setShowPlayer(true);
-  };
-  const playUpload = (upload) => {
-    setVideoUrl(null);
-    setUploadId(upload);
-    setShowPlayer(true);
-  };
-  const closePlayer = () => {
-    setShowPlayer(false);
-    setVideoUrl(null);
-    setUploadId(null);
-    setLoading(false);
-  };
 
   useEffect(() => {
     let cancelled = false;
@@ -99,6 +78,7 @@ export default function CourseDetail() {
 
     setLoading(true);
     setError('');
+    setLessonError('');
     setCourse(null);
     setCoverFailed(false);
     const selectedId = isNaN(Number(courseId)) ? courseId : Number(courseId);
@@ -111,16 +91,15 @@ export default function CourseDetail() {
           return;
         }
         setCourse(data);
-        let videoList = Array.isArray(data.videos) ? data.videos : [];
-        if (videoList.length === 0) {
-          try {
-            const fallbackVideos = await fetchCourseVideos(selectedId);
-            videoList = Array.isArray(fallbackVideos) ? fallbackVideos : [];
-          } catch {
-            videoList = [];
+        let lessonList = [];
+        try {
+          lessonList = await fetchCourseVideos(selectedId);
+        } catch (lessonRequestError) {
+          if (active) {
+            setLessonError(lessonRequestError.message || 'Could not load the course curriculum. Please try again.');
           }
         }
-        if (active) setVideos(videoList);
+        if (active) setLessons(lessonList);
       } catch (requestError) {
         if (active) setError(requestError.message || 'Could not load this course. Please try again.');
       } finally {
@@ -142,6 +121,11 @@ export default function CourseDetail() {
     const { price, original_price } = course;
     return !original_price || original_price <= price ? 0 : Math.round(((original_price - price) / original_price) * 100);
   };
+  const decisionSections = getCourseDecisionSections(course || {});
+  const previewLessons = getFreePreviewLessons(lessons);
+  const pricing = calculateCoursePricing(course?.price);
+  const lessonCount = Number(course?.lessonCount) || lessons.length;
+  const durationHours = Number(course?.durationHours ?? course?.duration_hours);
   const coverUrl = course?.cover || course?.thumbnail;
 
   useEffect(() => {
@@ -202,6 +186,17 @@ export default function CourseDetail() {
                 <IconGrid className="text-[#00CBB8]" />
                 <span className="text-base sm:text-lg">{course.parts || 1} Modules</span>
               </div>
+              <span className="text-base sm:text-lg capitalize">{course.level || 'beginner'}</span>
+              {durationHours > 0 && (
+                <span className="text-base sm:text-lg">
+                  {durationHours} {durationHours === 1 ? 'hour' : 'hours'}
+                </span>
+              )}
+              {lessonCount > 0 && (
+                <span className="text-base sm:text-lg">
+                  {lessonCount} {lessonCount === 1 ? 'lesson' : 'lessons'}
+                </span>
+              )}
             </div>
           </div>
         </div>
@@ -211,58 +206,98 @@ export default function CourseDetail() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-8">
             <div className="bg-white/[0.06] border border-white/10 shadow-[var(--khub-shadow-sm)] rounded-2xl p-4 sm:p-6 lg:p-8">
-              <h2 className="text-2xl sm:text-3xl font-bold mb-6 font-Lexend"><span className="text-white">Course </span><span className="text-[#00CBB8]">Overview</span></h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-                <div className="bg-white/[0.05] rounded-xl p-6 border border-white/10">
-                  <div className="flex items-center space-x-3 mb-4">
-                    <IconAward className="w-5 h-5 text-[#00CBB8]" />
-                    <h3 className="text-xl font-semibold text-white">Learning outcomes</h3>
-                  </div>
-                  <p className="text-slate-300">Review the course description and curriculum to understand what you will learn.</p>
-                </div>
-                <div className="bg-white/[0.05] rounded-xl p-6 border border-white/10">
-                  <div className="flex items-center space-x-3 mb-4">
-                    <IconInfinity className="w-5 h-5 text-[#00CBB8]" />
-                    <h3 className="text-xl font-semibold text-white">Getting access</h3>
-                  </div>
-                  <p className="text-slate-300">Course access is available after your payment submission is reviewed.</p>
-                </div>
-              </div>
-              <div className="text-slate-300 leading-relaxed font-Poppins">
-                <p>
-                  {course?.description ||
-                    'Detailed course description will be available here. This comprehensive course covers all essential topics and provides hands-on experience.'}
-                </p>
-              </div>
+              <h2 className="text-2xl sm:text-3xl font-bold mb-6 font-Lexend">
+                <span className="text-white">About this </span>
+                <span className="text-[#00CBB8]">course</span>
+              </h2>
+              {course?.description && (
+                <p className="break-words text-slate-300 leading-relaxed font-Poppins">{course.description}</p>
+              )}
             </div>
 
-            {videos && videos.length > 0 && (
-              <div className="bg-white/[0.06] border border-white/10 shadow-[var(--khub-shadow-sm)] rounded-2xl p-4 sm:p-6 lg:p-8">
-                <h3 className="text-2xl font-bold mb-6"><span className="text-white">Course </span><span className="text-[#00CBB8]">Content</span></h3>
-                <div className="space-y-4">
-                  {videos.map((video, index) => (
-                    <div
-                      key={index}
-                      className="bg-white/[0.05] rounded-xl p-4 border border-white/10 hover:border-[#00CBB8]/50 transition-all duration-300 cursor-pointer"
-                      onClick={() => playUrl(video.videoUrl || video.video_url || video.url)}
+            {decisionSections.length > 0 && (
+              <section className="bg-white/[0.06] border border-white/10 shadow-[var(--khub-shadow-sm)] rounded-2xl p-4 sm:p-6 lg:p-8">
+                <h3 className="text-2xl font-bold mb-6">
+                  <span className="text-white">Course </span>
+                  <span className="text-[#00CBB8]">details</span>
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {decisionSections.map((section) => (
+                    <article
+                      key={section.id}
+                      className="rounded-xl border border-white/10 bg-white/[0.04] p-4 sm:p-5"
                     >
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center space-x-4">
-                          <div className="w-12 h-12 bg-[#00CBB8]/15 rounded-lg flex items-center justify-center">
-                            <IconPlay className="text-[#00CBB8]" />
-                          </div>
-                          <div>
-                            <h4 className="font-semibold text-white">{video.title || `Video ${index + 1}`}</h4>
-                            <p className="text-slate-300 text-sm">Click to play</p>
-                          </div>
-                        </div>
-                        <div className="text-[#00CBB8]">
-                          <IconPlay />
-                        </div>
-                      </div>
-                    </div>
+                      <h4 className="font-semibold text-white">{section.title}</h4>
+                      <p className="mt-2 break-words whitespace-pre-line leading-relaxed text-slate-300">
+                        {section.content}
+                      </p>
+                    </article>
                   ))}
                 </div>
+              </section>
+            )}
+
+            {lessonError ? (
+              <p role="alert" className="rounded-xl border border-rose-400/30 bg-rose-400/10 p-4 text-rose-200">
+                {lessonError}
+              </p>
+            ) : lessons.length > 0 && (
+              <div className="bg-white/[0.06] border border-white/10 shadow-[var(--khub-shadow-sm)] rounded-2xl p-4 sm:p-6 lg:p-8">
+                <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
+                  <h3 className="text-2xl font-bold">
+                    <span className="text-white">Course </span>
+                    <span className="text-[#00CBB8]">curriculum</span>
+                  </h3>
+                  <span className="text-sm text-slate-400">
+                    {lessons.length} {lessons.length === 1 ? 'lesson' : 'lessons'}
+                  </span>
+                </div>
+                <ol className="space-y-3">
+                  {lessons.map((lesson, index) => {
+                    const hasPreview = previewLessons.includes(lesson);
+                    const videoPreviewUrl = lesson.videoUrl || lesson.video_url || lesson.url;
+                    const pdfPreviewUrl = lesson.pdfUrl || lesson.pdf_url;
+                    const title = lesson.title || `Lesson ${index + 1}`;
+                    return (
+                      <li
+                        key={lesson.id || `${title}-${index}`}
+                        className="flex flex-col gap-3 rounded-xl border border-white/10 bg-white/[0.04] p-4 sm:flex-row sm:items-center sm:justify-between"
+                      >
+                        <div className="flex min-w-0 items-start gap-3">
+                          <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#00CBB8]/15 text-[#00CBB8]">
+                            <IconPlay />
+                          </span>
+                          <div className="min-w-0">
+                            <h4 className="break-words font-semibold text-white">{title}</h4>
+                            <p className="mt-1 break-words whitespace-pre-line text-sm leading-relaxed text-slate-400">
+                              {lesson.description || (lesson.isFree || lesson.is_free ? 'Free lesson' : 'Included in the course')}
+                            </p>
+                          </div>
+                        </div>
+                        {hasPreview && (videoPreviewUrl ? (
+                          <button
+                            type="button"
+                            onClick={() => navigate(`/course-access/${course.id}?lessonId=${encodeURIComponent(lesson.id)}`)}
+                            aria-label={`Preview lesson: ${title}`}
+                            className="shrink-0 rounded-full border border-[#00CBB8]/50 px-4 py-2 text-sm font-semibold text-[#7ef2d6] transition hover:bg-[#00CBB8]/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00CBB8]"
+                          >
+                            Preview free lesson
+                          </button>
+                        ) : (
+                          <a
+                            href={pdfPreviewUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            aria-label={`Preview PDF lesson: ${title}`}
+                            className="shrink-0 rounded-full border border-[#00CBB8]/50 px-4 py-2 text-center text-sm font-semibold text-[#7ef2d6] transition hover:bg-[#00CBB8]/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00CBB8]"
+                          >
+                            Preview free PDF
+                          </a>
+                        ))}
+                      </li>
+                    );
+                  })}
+                </ol>
               </div>
             )}
 
@@ -318,7 +353,8 @@ export default function CourseDetail() {
               </div>
               <div className="space-y-4">
                 <div>
-                  <h3 className="text-2xl font-bold text-white">${course?.price || '0'}</h3>
+                  <p className="text-sm text-slate-400">Course price before tax</p>
+                  <h3 className="text-2xl font-bold text-white">${pricing.price.toFixed(2)}</h3>
                   {course?.original_price && course.original_price > course.price && (
                     <div className="flex items-center space-x-2">
                       <span className="text-slate-300 line-through">${course.original_price}</span>
@@ -328,6 +364,19 @@ export default function CourseDetail() {
                     </div>
                   )}
                 </div>
+                <dl className="space-y-2 border-y border-white/10 py-4 text-sm">
+                  <div className="flex justify-between gap-3 text-slate-300">
+                    <dt>Processing tax (5%)</dt>
+                    <dd>${pricing.tax.toFixed(2)}</dd>
+                  </div>
+                  <div className="flex justify-between gap-3 font-semibold text-white">
+                    <dt>Total if paid in full</dt>
+                    <dd>${pricing.total.toFixed(2)}</dd>
+                  </div>
+                  <div className="pt-1 text-slate-400">
+                    Or 2 payments: ${pricing.firstPayment.toFixed(2)} + ${pricing.secondPayment.toFixed(2)}
+                  </div>
+                </dl>
                 <div className="space-y-3">
                   <div className="flex items-center space-x-3">
                     <IconCheck className="text-emerald-500" />
@@ -371,25 +420,11 @@ export default function CourseDetail() {
                     </>
                   )}
                 </button>
-                <p className="text-center text-slate-300 text-sm">30-day money-back guarantee</p>
               </div>
             </div>
           </div>
         </div>
       </div>
-
-      {showPlayer && (
-        <Suspense
-          fallback={
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-cyan-400 mx-auto mb-4" />
-              <p className="text-white">Loading player...</p>
-            </div>
-          }
-        >
-          <R2VideoPlayer uploadKey={videoUrl} uploadId={uploadId} onClose={closePlayer} />
-        </Suspense>
-      )}
 
       <Reviews courseId={course?.id || courseId} />
       </>

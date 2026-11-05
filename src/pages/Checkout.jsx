@@ -5,11 +5,10 @@ import { createSubscription, fetchSubscriptions } from '../api/subscriptionsApi'
 import { getPaymentQr } from '../api/settingsApi';
 import { uploadFile } from '../api/request';
 import { getStoredUser } from '../utils/auth';
+import { calculateCoursePricing } from '../utils/coursePricing';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { IconLock, IconExternalLink, IconUpload, IconCheck, IconCart } from '../components/Icons';
-
-const TAX_RATE = 0.05;
 
 export default function Checkout() {
   const location = useLocation();
@@ -46,10 +45,7 @@ export default function Checkout() {
     };
   }, [location.search, course]);
 
-  const price = Number(course?.price) || 0;
-  const total = Math.round((price + price * TAX_RATE) * 100) / 100;
-  const firstPayment = Math.round((total / 2) * 100) / 100;
-  const secondPayment = Math.round((total - firstPayment) * 100) / 100;
+  const { tax, total, firstPayment, secondPayment } = calculateCoursePricing(course?.price);
 
   useEffect(() => {
     let alive = true;
@@ -274,7 +270,7 @@ export default function Checkout() {
                 )}
                 <div className="flex justify-between items-center text-slate-400 text-sm mt-2">
                   <span>Incl. processing tax (5%)</span>
-                  <span>${Math.round(price * TAX_RATE * 100) / 100}</span>
+                  <span>${tax.toFixed(2)}</span>
                 </div>
               </div>
               <div className="space-y-4 mb-8">

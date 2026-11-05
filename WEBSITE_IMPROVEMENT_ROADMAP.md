@@ -10,7 +10,7 @@ The first stabilization items are implemented: the site has a branded not-found 
 
 The learner dashboard now identifies an accessible course to start or continue, opens the next unlocked incomplete lesson, and lists recent completed lessons for review. Completion timestamps remain persisted in D1 and the dashboard reads the authenticated progress API, so completion history remains available after refresh and across devices; playback position is not tracked.
 
-Password-recovery request and confirmation screens are connected to the Worker endpoints, but sending recovery email is not active until the Cloudflare Email Service binding and sender address are configured. The remaining roadmap items—such as richer course decision content, support communication, teacher analytics, localization, and expanded accessibility/performance monitoring—are still backlog items and are not represented as delivered.
+Password-recovery request and confirmation screens are connected to the Worker endpoints, but sending recovery email is not active until the Cloudflare Email Service binding and sender address are configured. Course pages now support admin-managed outcomes, prerequisites, target learner, access duration, and refund terms; show curriculum and accessible free lesson previews; and display checkout-matched tax and installment totals. These optional details stay hidden until configured, and the unsupported blanket refund guarantee was removed. Purchase verification for reviews and the other roadmap items—such as support communication, teacher analytics, localization, and expanded accessibility/performance monitoring—remain open.
 
 ## Current foundation
 
@@ -51,11 +51,11 @@ Recent work has improved the responsive layout and aligned the shared visual pal
    - Make course cards consistently show the outcome, level, price, lesson count, and whether enrollment is open.
    - Offer a comparison view for a small number of courses rather than adding more promotional carousels.
 
-6. **Strengthen the course detail decision**
-   - Present learning outcomes, prerequisites, target learner, instructor, curriculum, total time, sample lesson, access duration, and refund/payment terms in a predictable order.
+6. **Strengthen the course detail decision** *(course-fit content, free previews, and checkout totals implemented; review purchase verification remains open)*
+   - Present configured learning outcomes, prerequisites, target learner, instructor, curriculum, total time, sample lesson, access duration, and refund/payment terms in a predictable order.
    - Make the total cost and installment amounts explicit before checkout.
-   - Show a preview without requiring an account when the lesson is marked free.
-   - Display verified review counts and avoid implying a rating when there are too few reviews.
+   - Show a preview without requiring an account when the lesson is marked free and has accessible media.
+   - Keep review counts and averages tied to actual review records; verify purchase eligibility before describing reviews as verified.
 
 7. **Make My Courses a useful learning dashboard**
    - Add “continue where you left off,” recently completed lessons, and clear next steps.

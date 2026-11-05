@@ -114,6 +114,11 @@ function CourseForm({ onCreate, editing, onUpdate, onCancel }) {
     published: false,
     contentComingSoon: false,
     cover: '',
+    learningOutcomes: '',
+    prerequisites: '',
+    targetLearner: '',
+    accessDuration: '',
+    refundTerms: '',
   });
   const [modules, setModules] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -138,6 +143,11 @@ function CourseForm({ onCreate, editing, onUpdate, onCancel }) {
         published: editing.status === 'published' || editing.published || false,
         contentComingSoon: Boolean(editing.contentComingSoon || editing.content_coming_soon),
         cover: editing.cover || '',
+        learningOutcomes: editing.learningOutcomes || editing.learning_outcomes || '',
+        prerequisites: editing.prerequisites || '',
+        targetLearner: editing.targetLearner || editing.target_learner || '',
+        accessDuration: editing.accessDuration || editing.access_duration || '',
+        refundTerms: editing.refundTerms || editing.refund_terms || '',
       });
       const category =
         editing.category_name ||
@@ -285,6 +295,11 @@ function CourseForm({ onCreate, editing, onUpdate, onCancel }) {
           isFeatured: false,
           published: false,
           contentComingSoon: false,
+          learningOutcomes: '',
+          prerequisites: '',
+          targetLearner: '',
+          accessDuration: '',
+          refundTerms: '',
         });
         setCategoryName('');
         setModules([]);
@@ -412,6 +427,82 @@ function CourseForm({ onCreate, editing, onUpdate, onCancel }) {
                 </option>
               ))}
             </select>
+          </div>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label htmlFor="course-learning-outcomes" className="block text-sm font-medium text-cyan-200 mb-2">
+              Learning outcomes (optional)
+            </label>
+            <textarea
+              id="course-learning-outcomes"
+              name="learningOutcomes"
+              value={form.learningOutcomes}
+              onChange={handleChange}
+              maxLength={4000}
+              rows={4}
+              className="w-full px-3 py-2 khub-input"
+              placeholder="List what learners will be able to do after the course."
+            />
+          </div>
+          <div>
+            <label htmlFor="course-prerequisites" className="block text-sm font-medium text-cyan-200 mb-2">
+              Prerequisites (optional)
+            </label>
+            <textarea
+              id="course-prerequisites"
+              name="prerequisites"
+              value={form.prerequisites}
+              onChange={handleChange}
+              maxLength={2000}
+              rows={4}
+              className="w-full px-3 py-2 khub-input"
+              placeholder="Describe prior knowledge or software learners need."
+            />
+          </div>
+          <div>
+            <label htmlFor="course-target-learner" className="block text-sm font-medium text-cyan-200 mb-2">
+              Who this course is for (optional)
+            </label>
+            <textarea
+              id="course-target-learner"
+              name="targetLearner"
+              value={form.targetLearner}
+              onChange={handleChange}
+              maxLength={2000}
+              rows={4}
+              className="w-full px-3 py-2 khub-input"
+              placeholder="Describe the intended learner."
+            />
+          </div>
+          <div>
+            <label htmlFor="course-access-duration" className="block text-sm font-medium text-cyan-200 mb-2">
+              Access duration (optional)
+            </label>
+            <input
+              id="course-access-duration"
+              name="accessDuration"
+              value={form.accessDuration}
+              onChange={handleChange}
+              maxLength={500}
+              className="w-full px-3 py-2 khub-input"
+              placeholder="For example: 12 months from enrollment"
+            />
+          </div>
+          <div className="md:col-span-2">
+            <label htmlFor="course-refund-terms" className="block text-sm font-medium text-cyan-200 mb-2">
+              Refund terms (optional)
+            </label>
+            <textarea
+              id="course-refund-terms"
+              name="refundTerms"
+              value={form.refundTerms}
+              onChange={handleChange}
+              maxLength={2000}
+              rows={3}
+              className="w-full px-3 py-2 khub-input"
+              placeholder="Enter only the refund terms approved for this course."
+            />
           </div>
         </div>
         <div className="grid grid-cols-2 gap-4">

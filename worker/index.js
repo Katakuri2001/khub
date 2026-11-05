@@ -1,4 +1,5 @@
 import bcrypt from 'bcryptjs';
+import { normalizeCourseMetadata, validateCourseMetadata } from './courseMetadata.js';
 
 const DEFAULT_ACCESS_EXPIRES_IN = '15m';
 const DEFAULT_REFRESH_EXPIRES_IN = '7d';
@@ -368,10 +369,16 @@ function normalizeCourse(row) {
   const discountPrice = row.discountPrice ?? row.discount_price ?? null;
   const durationHours = Number(row.durationHours ?? row.duration_hours) || 0;
   const isFeatured = parseBoolean(row.isFeatured ?? row.is_featured);
+  const metadata = normalizeCourseMetadata(row);
   return {
     ...row,
     price: Number(row.price) || 0,
     parts: Number(row.parts) || 1,
+    ...metadata,
+    learning_outcomes: metadata.learningOutcomes,
+    target_learner: metadata.targetLearner,
+    access_duration: metadata.accessDuration,
+    refund_terms: metadata.refundTerms,
     categoryId,
     category_id: categoryId,
     category_name: row.category_name ?? row.categoryName ?? null,
@@ -533,6 +540,8 @@ function canPreviewCourse(user, course) {
 async function validateCourse(db, course, { requireReady = false } = {}) {
   if (!course.title || course.title.length > 180) return 'Course title is required and must be at most 180 characters.';
   if (String(course.description || '').length > 10000) return 'Course description must be at most 10,000 characters.';
+  const metadataError = validateCourseMetadata(course);
+  if (metadataError) return metadataError;
   if (!Number.isFinite(course.price) || course.price < 0) return 'Course price must be a non-negative number.';
   if (course.discountPrice !== null && (!Number.isFinite(course.discountPrice) || course.discountPrice < 0 || course.discountPrice > course.price)) {
     return 'Discount price must be non-negative and no greater than the course price.';
@@ -617,8 +626,9 @@ async function insertCourse(db, course) {
   await db.prepare(
     `INSERT INTO courses
       (id, title, description, price, author, parts, cover, categoryId, instructorId,
-       discountPrice, durationHours, level, isFeatured, published, contentComingSoon, createdAt, updatedAt)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+       discountPrice, durationHours, level, isFeatured, published, contentComingSoon,
+       learningOutcomes, prerequisites, targetLearner, accessDuration, refundTerms, createdAt, updatedAt)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
   )
     .bind(
       course.id,
@@ -636,6 +646,11 @@ async function insertCourse(db, course) {
       course.isFeatured ? 1 : 0,
       course.published === undefined ? 1 : course.published ? 1 : 0,
       course.contentComingSoon ? 1 : 0,
+      course.learningOutcomes,
+      course.prerequisites,
+      course.targetLearner,
+      course.accessDuration,
+      course.refundTerms,
       course.createdAt,
       course.updatedAt,
     )
@@ -661,7 +676,9 @@ async function updateCourse(db, id, patch) {
     `UPDATE courses
         SET title = ?, description = ?, price = ?, author = ?, parts = ?, cover = ?,
             categoryId = ?, instructorId = ?, discountPrice = ?, durationHours = ?,
-            level = ?, isFeatured = ?, published = ?, contentComingSoon = ?, updatedAt = ?
+            level = ?, isFeatured = ?, published = ?, contentComingSoon = ?,
+            learningOutcomes = ?, prerequisites = ?, targetLearner = ?, accessDuration = ?,
+            refundTerms = ?, updatedAt = ?
       WHERE id = ?`
   )
     .bind(
@@ -679,6 +696,11 @@ async function updateCourse(db, id, patch) {
       updated.isFeatured ? 1 : 0,
       updated.published ? 1 : 0,
       updated.contentComingSoon ? 1 : 0,
+      updated.learningOutcomes,
+      updated.prerequisites,
+      updated.targetLearner,
+      updated.accessDuration,
+      updated.refundTerms,
       updated.updatedAt,
       id,
     )
@@ -1801,6 +1823,7 @@ async function handleApiCourses(request, env, origin, user) {
       isFeatured: parseBoolean(body.isFeatured),
       published: requestedPublished,
       contentComingSoon: parseBoolean(body.contentComingSoon),
+      ...normalizeCourseMetadata(body),
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
     };
@@ -1874,7 +1897,8 @@ async function handleApiCourses(request, env, origin, user) {
       published,
       contentComingSoon: body.contentComingSoon !== undefined
         ? parseBoolean(body.contentComingSoon)
-        : existing.contentComingSoon
+        : existing.contentComingSoon,
+      ...normalizeCourseMetadata({ ...existing, ...body })
     };
     const validationError = await validateCourse(env.KHUB_DB, { ...existing, ...patch }, {
       requireReady: published && !existing.published
