@@ -46,6 +46,7 @@ LEGACY_BACKEND_URL = ""
 binding = "KHUB_DB"
 database_name = "khub-local"
 database_id = "f31f29c9-8c8a-4bd0-9e97-7a8a2c533f81"
+migrations_dir = "worker/d1-migrations"
 
 [[env.local.r2_buckets]]
 binding = "KHUB_UPLOADS"

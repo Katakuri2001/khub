@@ -10,8 +10,8 @@
     "prepare-deploy": "node scripts/prepare_deploy.js",
     "lint": "eslint .",
     "preview": "vite preview",
-    "db:migrate:local": "wrangler d1 execute KHUB_DB --env local --local --file worker/schema.sql",
-    "db:setup:local": "node scripts/setup-local-test.js",
+    "db:migrate:local": "node scripts/migrate-local.js",
+    "db:setup:local": "node scripts/setup-local.js",
     "deploy": "wrangler deploy"
   },
   "engines": {

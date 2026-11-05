@@ -42,6 +42,20 @@ export async function updateSubscription(id, payload) {
   return normalizeList(data);
 }
 
+export async function rejectSubscription(id, reason) {
+  const res = await fetchWithTimeout(`${apiSubscriptions()}/${id}/reject`, {
+    method: 'POST',
+    headers: authHeaders(true),
+    credentials: 'include',
+    body: JSON.stringify({ reason }),
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({ message: 'Could not reject payment' }));
+    throw new Error(data.message || 'Could not reject payment');
+  }
+  return normalizeList(await res.json());
+}
+
 export async function payInstallment(id, screenshotUrl) {
   const res = await fetchWithTimeout(`${apiSubscriptions()}/${id}/pay`, {
     method: 'POST',

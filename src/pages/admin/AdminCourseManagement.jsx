@@ -7,21 +7,29 @@ import {
   createCourse,
   updateCourse,
   deleteCourse,
-  seedDemoCourses,
 } from '../../api/coursesApi';
 import { fetchCategories, createCategory } from '../../api/categoriesApi';
 import ImageUploader from '../../components/common/ImageUploader';
-import { IconBook, IconDatabase, IconPlus } from '../../components/Icons';
+import { IconBook, IconPlus } from '../../components/Icons';
 
 function CourseRow({ course, onEdit, onDelete }) {
-  const coverSrc =
-    course?.cover && String(course.cover).startsWith('/r2/')
-      ? course.cover
-      : course?.cover || '/src/assets/image/Rectangle 33.png';
+  const [coverFailed, setCoverFailed] = useState(false);
   return (
     <div className="w-full h-auto rounded-2xl overflow-hidden bg-white/[0.05] border border-white/10 backdrop-blur-sm shadow-lg shadow-black/20 transition-colors hover:border-[#00CBB8]/40">
-      <div className="w-full h-40 sm:h-[200px] overflow-hidden">
-        <img src={coverSrc} alt={course.title || 'course'} className="w-full h-full object-cover" />
+      <div className="relative h-40 overflow-hidden bg-gradient-to-br from-[#101a3d] via-[#123c5c] to-[#06202b] sm:h-[200px]">
+        {course.cover && !coverFailed && (
+          <img
+            src={course.cover}
+            alt=""
+            onError={() => setCoverFailed(true)}
+            className="h-full w-full object-cover"
+          />
+        )}
+        {(!course.cover || coverFailed) && (
+          <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#00CBB8]/20 to-[#5B72EE]/20 p-5 text-center">
+            <span className="font-Lexend text-lg font-bold text-white">{course.title || 'Course preview'}</span>
+          </div>
+        )}
       </div>
       <div className="mt-3 px-4 pb-4">
         <div className="flex items-center justify-between gap-2">
@@ -36,11 +44,16 @@ function CourseRow({ course, onEdit, onDelete }) {
             : course.description || ''}
         </p>
         <div className="mt-3 flex items-center justify-between">
-          <div className="flex items-center gap-x-3 min-w-0">
-            <div className="w-9 h-9 rounded-full overflow-hidden bg-white/10 shrink-0">
-              <img src="/src/assets/image/Group 122.png" alt="author" className="w-full h-full object-cover" />
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className={`rounded-full border px-2.5 py-1 ${course.published ? 'border-emerald-400/30 bg-emerald-500/10 text-emerald-300' : 'border-amber-400/30 bg-amber-500/10 text-amber-200'}`}>
+                {course.published ? 'Published' : 'Draft — hidden from catalog'}
+              </span>
+              {course.published && !Number(course.lessonCount) && !course.contentComingSoon && (
+                <span className="text-amber-200">No lessons added</span>
+              )}
             </div>
-            <div className="text-sm font-semibold text-slate-200 truncate">
+            <div className="mt-2 text-sm font-semibold text-slate-200 truncate">
               {course.author_username || course.author || 'Instructor'}
             </div>
           </div>
@@ -99,6 +112,7 @@ function CourseForm({ onCreate, editing, onUpdate, onCancel }) {
     level: 'beginner',
     isFeatured: false,
     published: false,
+    contentComingSoon: false,
     cover: '',
   });
   const [modules, setModules] = useState([]);
@@ -122,6 +136,7 @@ function CourseForm({ onCreate, editing, onUpdate, onCancel }) {
         level: editing.level || 'beginner',
         isFeatured: editing.is_featured || editing.isFeatured || false,
         published: editing.status === 'published' || editing.published || false,
+        contentComingSoon: Boolean(editing.contentComingSoon || editing.content_coming_soon),
         cover: editing.cover || '',
       });
       const category =
@@ -209,14 +224,14 @@ function CourseForm({ onCreate, editing, onUpdate, onCancel }) {
     setError('');
     setSuccess('');
     try {
-      const instructorId = form.instructorId || (user ? user.id : null);
+      const instructorId = form.instructorId || null;
       const name = categoryName.trim();
       if (!name) {
         setError('Please select a category or enter a new category name.');
         setSubmitting(false);
         return;
       }
-      let categoryId = form.categoryId ? Number(form.categoryId) : null;
+      let categoryId = form.categoryId || null;
       let resolvedName = name;
       const existing = categories.find(
         (category) => String(category.name).toLowerCase() === name.toLowerCase(),
@@ -239,7 +254,7 @@ function CourseForm({ onCreate, editing, onUpdate, onCancel }) {
         categoryId,
         categoryName: resolvedName,
         price: parseFloat(form.price) || 0,
-        discountPrice: form.discountPrice ? parseFloat(form.discountPrice) : null,
+        discountPrice: form.discountPrice !== '' ? parseFloat(form.discountPrice) : null,
         durationHours: parseInt(form.durationHours) || 0,
         instructorId,
         status: form.published ? 'published' : 'draft',
@@ -269,6 +284,7 @@ function CourseForm({ onCreate, editing, onUpdate, onCancel }) {
           level: 'beginner',
           isFeatured: false,
           published: false,
+          contentComingSoon: false,
         });
         setCategoryName('');
         setModules([]);
@@ -391,8 +407,8 @@ function CourseForm({ onCreate, editing, onUpdate, onCancel }) {
             >
               <option value="">Admin (Myself)</option>
               {teachers.map((teacher) => (
-                <option key={teacher.id} value={teacher.user}>
-                  {teacher.name} ({teacher.user_email || 'Teacher'})
+                <option key={teacher.id} value={teacher.id}>
+                  {teacher.name} ({teacher.email || 'Teacher'})
                 </option>
               ))}
             </select>
@@ -480,6 +496,18 @@ function CourseForm({ onCreate, editing, onUpdate, onCancel }) {
             />
             <span className="text-sm text-cyan-200">Published</span>
           </label>
+          {isAdmin && (
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                name="contentComingSoon"
+                checked={form.contentComingSoon}
+                onChange={handleChange}
+                className="h-4 w-4 rounded border-gray-300 text-cyan-600 focus:ring-cyan-500"
+              />
+              <span className="text-sm text-cyan-200">Content is coming soon</span>
+            </label>
+          )}
         </div>
       </div>
       <div className="mt-8">
@@ -713,20 +741,6 @@ function AdminCourseManagement() {
     setShowForm(false);
   };
 
-  const handleSeed = () => {
-    setLoading(true);
-    seedDemoCourses()
-      .then(() => {
-        loadCourses();
-        alert('Demo courses seeded successfully!');
-      })
-      .catch((err) => {
-        console.error('Failed to seed demo courses:', err);
-        alert('Failed to seed demo courses: ' + err.message);
-      })
-      .finally(() => setLoading(false));
-  };
-
   return (
     <div className="min-h-screen w-full text-white bg-gradient-to-br from-[#030417] via-[#061032] to-[#081225]">
       <div className="relative overflow-hidden">
@@ -742,8 +756,7 @@ function AdminCourseManagement() {
               Course Management
             </h1>
             <p className="text-lg text-slate-300 max-w-2xl mx-auto">
-              Manage your courses, create new content, and seed demo data for your knowledge hub
-              platform.
+              Manage courses, review content readiness, and control what is visible in the public catalog.
             </p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
@@ -792,14 +805,6 @@ function AdminCourseManagement() {
               >
                 <IconPlus className="w-3.5 h-3.5" />
                 Create New Course
-              </button>
-              <button
-                onClick={handleSeed}
-                disabled={loading}
-                className="inline-flex items-center gap-2 px-4 py-2 text-sm rounded-full border border-white/20 text-slate-300 hover:bg-red-500/10 hover:border-red-500/40 hover:text-red-400 transition disabled:opacity-50"
-              >
-                <IconDatabase className="w-3.5 h-3.5" />
-                {loading ? 'Processing...' : 'Seed Demo Data'}
               </button>
             </div>
           </div>

@@ -57,16 +57,18 @@ Initialize or update the isolated local D1 schema:
 npm run db:migrate:local
 ```
 
-The test setup also applies `worker/seed.local.sql` using local Wrangler state only. Local databases use the canonical `worker/schema.sql` structure; production deployments apply that schema and then the pending versioned migrations.
+The test setup also applies `worker/seed.local.sql` using local Wrangler state only. Local databases use the canonical `worker/schema.sql` structure. The local migration helper records the catalog and legacy-import migrations as already represented by that canonical schema, then applies later pending migrations (including course publishing metadata). This avoids rerunning historical migrations against tables that are already in their canonical shape. Every command uses Wrangler's local D1 state; production databases are not accessed.
 
-Production D1 migrations are tracked in `worker/d1-migrations/` and are applied by the deployment workflow. The catalog migration canonicalizes categories, bundles, and news while retaining legacy snapshots; the course migration imports legacy course rows into the active catalog without deleting their source records. The older `worker/migrations/` scripts (including `0002_soft_delete_and_targeting.sql`, `0003_lessons_camelcase_rename.sql`, and `0004_remote_canonical_migration.sql`) are historical and must not be applied to the production database.
+Production D1 migrations are tracked in `worker/d1-migrations/` and are applied by the deployment workflow. The catalog migration canonicalizes categories, bundles, and news while retaining legacy snapshots; the course migration imports legacy course rows into the active catalog without deleting their source records; `0003_course_publishing_metadata.sql` adds the current course category, instructor, pricing, level, featured, publishing, and coming-soon fields. Existing courses remain published by default. Draft courses are hidden from the public catalog and are only visible to authorized staff and their author. Apply migrations to the local database while testing; do not apply them remotely without explicit production authorization. The older `worker/migrations/` scripts (including `0002_soft_delete_and_targeting.sql`, `0003_lessons_camelcase_rename.sql`, and `0004_remote_canonical_migration.sql`) are historical and must not be applied to the production database.
 
 ## Access behavior
 
 - Anonymous visitors and non-subscribers receive free lessons only; locked media URLs are removed by the API.
 - A half-plan subscription with one paid installment unlocks the first half of a course's lessons.
-- Subscription activation and the second installment require admin review.
+- Payment proofs are pending until an administrator approves them; rejected proofs include a review reason and can be resubmitted. The second installment is available only after the first installment is approved, and final access requires approval of both.
 - Teachers can manage their own courses; admin and sub-admin permissions are enforced by the API.
+
+Password recovery requires the Cloudflare Email Service `EMAIL` binding and the `PASSWORD_RESET_FROM` Worker variable. Those are not configured in the checked-in local setup, so the recovery UI will report that the feature is temporarily unavailable until the service is configured.
 
 ## Validation
 

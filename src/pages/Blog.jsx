@@ -158,12 +158,8 @@ export default function Blog() {
                   </div>
                 </div>
                 <div className="mt-4 flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <button className="px-3 py-1 text-sm rounded-full text-slate-300">Read</button>
-                    <button className="px-3 py-1 text-sm rounded-full text-slate-300">Save</button>
-                  </div>
-                  <Link to={`/blog/${post.id}`} className="text-sm text-[#00CBB8]">
-                    Read more →
+                  <Link to={`/blog/${post.id}`} className="rounded-full border border-[#00CBB8]/40 px-4 py-2 text-sm font-medium text-[#00CBB8] hover:bg-[#00CBB8]/10">
+                    Read article →
                   </Link>
                 </div>
               </article>

@@ -45,16 +45,3 @@ export async function updateNotification(id, patch) {
   }
   return res.json();
 }
-
-export async function seedDemoNotifications() {
-  const res = await fetchWithTimeout(`${getApiBase()}/notifications/seed-demo`, {
-    method: 'POST',
-    headers: authHeaders(true),
-    credentials: 'include'
-  });
-  if (!res.ok) {
-    const data = await res.json().catch(() => ({ message: 'Failed to seed notifications' }));
-    throw new Error(data.message || 'Failed to seed notifications');
-  }
-  return res.json();
-}

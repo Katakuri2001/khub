@@ -12,10 +12,27 @@ import { IconPlay, IconCheck, IconLock, IconClock, IconUpload } from '../compone
 function statusOf(sub) {
   if (!sub) return { key: 'none', label: 'Not subscribed' };
   const payments = Array.isArray(sub.payments) ? sub.payments : [];
-  const paidCount = payments.filter((p) => p.paid).length;
-  if (sub.active) return { key: 'active', label: sub.paymentPlan === 'half' ? 'Fully Paid — Full Access' : 'Active — Full Access' };
-  if (sub.paymentPlan === 'half' && paidCount >= 2) return { key: 'pending', label: 'Final Payment Under Review' };
-  if (sub.paymentPlan === 'half') return { key: 'installment', label: `Installment ${paidCount}/2 Paid — Partial Access` };
+  const pending = payments.some((payment) => payment.status === 'pending');
+  const rejected = payments.findLast
+    ? payments.findLast((payment) => payment.status === 'rejected')
+    : [...payments].reverse().find((payment) => payment.status === 'rejected');
+  const approvedCount = payments.filter((payment) =>
+    payment.paid && (payment.status === 'approved' || (!payment.status && sub.active)),
+  ).length;
+  if (rejected) return { key: 'rejected', label: 'Payment proof rejected — resubmit required', note: rejected.reviewNote || '' };
+  if (pending) {
+    return {
+      key: 'pending',
+      label: sub.active && sub.paymentPlan === 'half'
+        ? 'Final installment under review — partial access'
+        : 'Payment under review',
+    };
+  }
+  if (sub.paymentPlan === 'half' && approvedCount >= 2) return { key: 'active', label: 'Fully Paid — Full Access' };
+  if (sub.active && sub.paymentPlan !== 'half') return { key: 'active', label: 'Active — Full Access' };
+  if (sub.paymentPlan === 'half' && (approvedCount >= 1 || (sub.active && payments.length === 0))) {
+    return { key: 'installment', label: 'First installment approved — partial access' };
+  }
   return { key: 'pending', label: 'Payment Under Review' };
 }
 
@@ -46,19 +63,32 @@ function ProgressRing({ percent }) {
   );
 }
 
+function paymentsApproved(subscription) {
+  const payments = Array.isArray(subscription?.payments) ? subscription.payments : [];
+  return payments.filter((payment) =>
+    payment.paid && (payment.status === 'approved' || (!payment.status && subscription?.active)),
+  ).length;
+}
+
 function CourseCard({ course, subscription, progressPercent, onPay }) {
   const navigate = useNavigate();
   const status = statusOf(subscription);
   const parts = course.parts || 4;
+  const payments = Array.isArray(subscription?.payments) ? subscription.payments : [];
+  const approvedCount = paymentsApproved(subscription);
   const visible = !subscription
     ? 0
-    : subscription.active
-      ? parts
-      : subscription.paymentPlan === 'half'
-        ? Math.ceil(parts / 2)
+    : subscription.paymentPlan === 'half'
+      ? approvedCount >= 2
+        ? parts
+        : approvedCount >= 1 || (subscription.active && payments.length === 0)
+          ? Math.ceil(parts / 2)
+          : 0
+      : subscription.active
+        ? parts
         : 0;
-  const payments = Array.isArray(subscription?.payments) ? subscription.payments : [];
-  const unpaidRemains = subscription && !subscription.active && payments.some((p) => !p.paid);
+  const unpaidRemains = status.key === 'installment' && payments.some((payment) => !payment.paid);
+  const rejected = status.key === 'rejected';
 
   return (
     <div className="group relative rounded-2xl overflow-hidden bg-gradient-to-br from-white/5 to-white/[0.02] border border-white/10 hover:border-cyan-400/40 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_50px_rgba(6,182,212,0.15)] backdrop-blur-md flex flex-col">
@@ -77,7 +107,9 @@ function CourseCard({ course, subscription, progressPercent, onPay }) {
               ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30'
               : status.key === 'installment'
                 ? 'bg-purple-500/20 text-purple-300 border-purple-400/30'
-                : 'bg-yellow-500/20 text-yellow-300 border-yellow-400/30'
+                : status.key === 'rejected'
+                  ? 'bg-red-500/20 text-red-200 border-red-400/30'
+                  : 'bg-yellow-500/20 text-yellow-300 border-yellow-400/30'
           }`}
         >
           {status.label}
@@ -86,6 +118,7 @@ function CourseCard({ course, subscription, progressPercent, onPay }) {
       <div className="p-5 flex flex-col gap-3 flex-1">
         <h3 className="text-lg font-bold text-white line-clamp-1">{course.title}</h3>
         <p className="text-sm text-slate-400 line-clamp-2">{course.description}</p>
+        {status.note && <p className="rounded-lg border border-red-400/20 bg-red-500/10 p-3 text-xs text-red-100">Review note: {status.note}</p>}
         <div className="flex items-center gap-4 mt-auto pt-2">
           <ProgressRing percent={progressPercent} />
           <div className="text-sm space-y-1.5">
@@ -109,6 +142,14 @@ function CourseCard({ course, subscription, progressPercent, onPay }) {
           >
             {visible === 0 ? 'Awaiting Approval' : 'Continue Learning'}
           </button>
+          {rejected && (
+            <button
+              onClick={() => navigate(`/checkout?id=${encodeURIComponent(course.id)}`)}
+              className="flex-1 rounded-xl border border-red-400/30 bg-red-500/10 px-3 py-2.5 text-sm font-semibold text-red-100 hover:bg-red-500/20"
+            >
+              Resubmit proof
+            </button>
+          )}
           {unpaidRemains && (
             <button
               onClick={() => onPay(subscription)}
@@ -294,7 +335,7 @@ export default function MyCourses() {
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
             {entries.map(({ sub, course }, i) => {
               const lessonsDone = (progress[course.id] || []).length;
-              const totalLessons = course.parts || 4;
+              const totalLessons = Number(course.lessonCount || course.lesson_count) || course.parts || 4;
               const percent = Math.min(100, Math.round((lessonsDone / totalLessons) * 100));
               return (
                 <div key={sub.id} className="fade-in-up" style={{ animationDelay: `${i * 0.08}s` }}>

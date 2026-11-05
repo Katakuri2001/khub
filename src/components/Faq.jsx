@@ -14,25 +14,25 @@ const DEFAULT_FAQS = [
     id: 2,
     question: 'Can I access courses offline?',
     answer:
-      'Courses require an internet connection to stream video content. Downloadable lesson materials are available on selected courses.',
+      'Video lessons require an internet connection. If downloadable materials are available, they are listed with the course lessons.',
   },
   {
     id: 3,
     question: 'What payment methods do you accept?',
     answer:
-      'We accept KBZPay, Wave Money, CB Pay and bank transfer. Every payment is manually verified by our team before access is granted.',
+      'Follow the payment instructions and scan the official QR code shown at checkout. Upload your payment proof; our team reviews it before course access is granted.',
   },
   {
     id: 4,
     question: 'Do I get a certificate?',
     answer:
-      'Yes — upon completing a course you receive a K-Hub completion certificate you can share with employers.',
+      'K-Hub does not currently issue course-completion certificates.',
   },
   {
     id: 5,
     question: 'How long do I have access to a course?',
     answer:
-      'Forever. One subscription gives you lifetime access to that course, including future updates from the teacher.',
+      'Access terms can vary by course. Check the course page and checkout details, or contact support if the duration is not listed.',
   },
 ];
 
@@ -62,6 +62,7 @@ export default function Faq() {
   const [items, setItems] = useState(DEFAULT_FAQS);
   const [loading, setLoading] = useState(true);
   const [openIdx, setOpenIdx] = useState(null);
+  const [query, setQuery] = useState('');
 
   useEffect(() => {
     let alive = true;
@@ -86,7 +87,11 @@ export default function Faq() {
     };
   }, []);
 
-  const toggle = (idx) => setOpenIdx((d) => (d === idx ? null : idx));
+  const toggle = (id) => setOpenIdx((current) => (current === id ? null : id));
+  const normalizedQuery = query.trim().toLowerCase();
+  const filteredItems = items.filter((faq) =>
+    `${faq.question} ${faq.answer}`.toLowerCase().includes(normalizedQuery),
+  );
 
   return (
     <section className="container mx-auto px-4 sm:px-6 lg:px-12 mt-16 mb-8">
@@ -108,8 +113,17 @@ export default function Faq() {
         </div>
       ) : (
         <div className="max-w-3xl mx-auto space-y-3">
-          {items.map((faq, idx) => {
-            const open = openIdx === idx;
+          <label htmlFor="faq-search" className="sr-only">Search help articles</label>
+          <input
+            id="faq-search"
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Search common questions..."
+            className="khub-input mb-3"
+          />
+          {filteredItems.map((faq) => {
+            const open = openIdx === faq.id;
             return (
               <div
                 key={faq.id}
@@ -120,7 +134,7 @@ export default function Faq() {
                 }`}
               >
                 <button
-                  onClick={() => toggle(idx)}
+                  onClick={() => toggle(faq.id)}
                   aria-expanded={open}
                   className="w-full px-5 sm:px-6 py-4 flex items-center justify-between gap-4 text-left"
                 >
@@ -145,6 +159,11 @@ export default function Faq() {
               </div>
             );
           })}
+          {filteredItems.length === 0 && (
+            <p role="status" className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 text-center text-slate-300">
+              No matching help articles. Contact support and we&apos;ll help you.
+            </p>
+          )}
         </div>
       )}
 

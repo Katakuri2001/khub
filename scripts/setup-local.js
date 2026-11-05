@@ -1,14 +1,18 @@
-import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import bcrypt from 'bcryptjs';
+import {
+  applyLocalMigrations,
+  assertLocalWranglerConfig,
+  markCanonicalBaselineMigrations,
+  runLocalD1,
+} from './local-d1.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const localDatabaseId = 'f31f29c9-8c8a-4bd0-9e97-7a8a2c533f81';
 const credentialsPath = path.join(root, '.local-test-credentials.json');
 const varsPath = path.join(root, '.dev.vars.local');
 const frontendEnvPath = path.join(root, '.env.local');
@@ -78,24 +82,6 @@ async function loadCredentials() {
   return credentials;
 }
 
-function assertLocalWranglerConfig() {
-  const configPath = path.join(root, 'wrangler.toml');
-  const config = readFileSync(configPath, 'utf8');
-  const localStart = config.indexOf('[env.local]');
-  const localConfig = localStart < 0 ? '' : config.slice(localStart);
-  if (!localConfig.includes(`database_id = "${localDatabaseId}"`) || localConfig.includes('31607932-ab93-4309-a539-ac297a6ea620')) {
-    throw new Error('Local Wrangler D1 configuration is missing or points at the production database.');
-  }
-}
-
-function runLocalD1(file) {
-  const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-  execFileSync(npm, [
-    'exec', '--', 'wrangler', 'd1', 'execute', 'KHUB_DB',
-    '--env', 'local', '--local', '--file', file
-  ], { cwd: root, stdio: 'inherit' });
-}
-
 async function seedAccounts(credentials) {
   const accounts = [
     ['local-admin-khub', credentials.admin, 'Local Test Admin', 'admin'],
@@ -142,6 +128,8 @@ async function main() {
   const credentials = await loadCredentials();
 
   runLocalD1('worker/schema.sql');
+  markCanonicalBaselineMigrations();
+  applyLocalMigrations();
   runLocalD1('worker/seed.local.sql');
   await seedAccounts(credentials);
 
@@ -153,7 +141,9 @@ async function main() {
   console.log(`Credentials are saved in ${path.basename(credentialsPath)} (ignored by Git).`);
 }
 
-main().catch((error) => {
-  console.error('Local test setup failed:', error.message);
-  process.exitCode = 1;
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  main().catch((error) => {
+    console.error('Local test setup failed:', error.message);
+    process.exitCode = 1;
+  });
+}

@@ -268,7 +268,8 @@ function getConfig(env) {
     AUTH_REFRESH_RATE_LIMIT: parseNumber(env.AUTH_REFRESH_RATE_LIMIT, 10),
     AUTH_PASSWORD_RESET_RATE_LIMIT: parseNumber(env.AUTH_PASSWORD_RESET_RATE_LIMIT, 5),
     AUTH_PASSWORD_RESET_CONFIRM_RATE_LIMIT: parseNumber(env.AUTH_PASSWORD_RESET_CONFIRM_RATE_LIMIT, 5),
-    AUTH_EMAIL_VERIFICATION_RATE_LIMIT: parseNumber(env.AUTH_EMAIL_VERIFICATION_RATE_LIMIT, 5)
+    AUTH_EMAIL_VERIFICATION_RATE_LIMIT: parseNumber(env.AUTH_EMAIL_VERIFICATION_RATE_LIMIT, 5),
+    SUPPORT_RATE_LIMIT: parseNumber(env.SUPPORT_RATE_LIMIT, 5)
   };
 
   validateConfig(config);
@@ -361,10 +362,37 @@ function deserializePayments(value) {
 
 function normalizeCourse(row) {
   if (!row) return null;
+  const published = row.published === undefined ? true : parseBoolean(row.published);
+  const categoryId = row.categoryId ?? row.category_id ?? null;
+  const instructorId = row.instructorId ?? row.instructor_id ?? null;
+  const discountPrice = row.discountPrice ?? row.discount_price ?? null;
+  const durationHours = Number(row.durationHours ?? row.duration_hours) || 0;
+  const isFeatured = parseBoolean(row.isFeatured ?? row.is_featured);
   return {
     ...row,
     price: Number(row.price) || 0,
     parts: Number(row.parts) || 1,
+    categoryId,
+    category_id: categoryId,
+    category_name: row.category_name ?? row.categoryName ?? null,
+    category_icon: row.category_icon ?? null,
+    category: row.category_name ? { name: row.category_name, icon: row.category_icon || null } : null,
+    instructorId,
+    instructor_id: instructorId,
+    instructor_name: row.instructor_name ?? null,
+    discountPrice: discountPrice === null ? null : Number(discountPrice) || 0,
+    discount_price: discountPrice === null ? null : Number(discountPrice) || 0,
+    durationHours,
+    duration_hours: durationHours,
+    level: row.level || 'beginner',
+    isFeatured,
+    is_featured: isFeatured,
+    contentComingSoon: parseBoolean(row.contentComingSoon ?? row.content_coming_soon),
+    content_coming_soon: parseBoolean(row.contentComingSoon ?? row.content_coming_soon),
+    lessonCount: Number(row.lessonCount ?? row.lesson_count) || 0,
+    lesson_count: Number(row.lessonCount ?? row.lesson_count) || 0,
+    published,
+    status: published ? 'published' : 'draft',
     createdAt: row.createdAt,
     updatedAt: row.updatedAt
   };
@@ -400,10 +428,28 @@ function normalizeTeacher(row) {
 
 function normalizeSubscription(row) {
   if (!row) return null;
+  const payments = deserializePayments(row.payments);
+  const hasPendingPayment = payments.some((payment) => payment.status === 'pending');
+  const hasRejectedPayment = payments.some((payment) => payment.status === 'rejected');
+  const approvedPaymentCount = payments.filter((payment) =>
+    payment.paid && (payment.status === 'approved' || (!payment.status && parseBoolean(row.active))),
+  ).length;
+  const active = parseBoolean(row.active);
+  const status = hasPendingPayment
+    ? 'payment_pending'
+    : hasRejectedPayment
+      ? 'payment_rejected'
+      : active && row.paymentPlan === 'half' && approvedPaymentCount < 2
+        ? 'partial_access'
+        : active
+          ? 'active'
+          : 'payment_pending';
   return {
     ...row,
-    payments: deserializePayments(row.payments),
-    active: parseBoolean(row.active),
+    payments,
+    active,
+    status,
+    approvedPaymentCount,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt
   };
@@ -465,7 +511,50 @@ async function findRefreshSession(db, tokenHash) {
 }
 
 async function queryCourseById(db, id) {
-  return normalizeCourse(await queryRowById(db, 'courses', id));
+  const row = await db.prepare(
+    `SELECT c.*, categories.name AS category_name, categories.icon AS category_icon,
+            teachers.name AS instructor_name,
+            (SELECT COUNT(*) FROM lessons WHERE lessons.courseId = c.id AND lessons.deletedAt IS NULL) AS lessonCount
+       FROM courses c
+       LEFT JOIN categories ON categories.id = c.categoryId
+       LEFT JOIN teachers ON teachers.id = c.instructorId AND teachers.deletedAt IS NULL
+      WHERE c.id = ? AND c.deletedAt IS NULL`
+  ).bind(String(id)).first();
+  return normalizeCourse(row);
+}
+
+function canPreviewCourse(user, course) {
+  if (!user || !course) return false;
+  const role = normalizeRole(user.role);
+  return role === 'admin' || role === 'subadmin' ||
+    (role === 'teacher' && String(course.author || '').toLowerCase() === String(user.email || '').toLowerCase());
+}
+
+async function validateCourse(db, course, { requireReady = false } = {}) {
+  if (!course.title || course.title.length > 180) return 'Course title is required and must be at most 180 characters.';
+  if (String(course.description || '').length > 10000) return 'Course description must be at most 10,000 characters.';
+  if (!Number.isFinite(course.price) || course.price < 0) return 'Course price must be a non-negative number.';
+  if (course.discountPrice !== null && (!Number.isFinite(course.discountPrice) || course.discountPrice < 0 || course.discountPrice > course.price)) {
+    return 'Discount price must be non-negative and no greater than the course price.';
+  }
+  if (!Number.isFinite(course.durationHours) || course.durationHours < 0) return 'Course duration must be a non-negative number.';
+  if (!['beginner', 'intermediate', 'advanced'].includes(String(course.level).toLowerCase())) return 'Choose a valid course level.';
+  if (course.categoryId) {
+    const category = await db.prepare('SELECT id FROM categories WHERE id = ?').bind(String(course.categoryId)).first();
+    if (!category) return 'Selected category was not found.';
+  }
+  if (course.published && requireReady) {
+    if (!String(course.description || '').trim()) return 'Add a course description before publishing.';
+    if (!course.cover) return 'Add a course cover image before publishing.';
+    if (!course.categoryId) return 'Assign a category before publishing.';
+    const lessonCount = await db.prepare(
+      'SELECT COUNT(*) AS total FROM lessons WHERE courseId = ? AND deletedAt IS NULL'
+    ).bind(String(course.id || '')).first();
+    if (!Number(lessonCount?.total) && !course.contentComingSoon) {
+      return 'Add at least one lesson or mark the course content as coming soon before publishing.';
+    }
+  }
+  return '';
 }
 
 async function queryTeacherById(db, id) {
@@ -485,8 +574,27 @@ async function queryUploadByFilename(db, filename) {
   return db.prepare('SELECT * FROM uploads WHERE filename = ? OR id = ?').bind(filename, filename).first();
 }
 
-async function listCourses(db) {
-  return (await queryAllRows(db, 'courses')).map(normalizeCourse);
+async function listCourses(db, user) {
+  const role = normalizeRole(user?.role);
+  const query = `SELECT c.*, categories.name AS category_name, categories.icon AS category_icon,
+                        teachers.name AS instructor_name,
+                        (SELECT COUNT(*) FROM lessons WHERE lessons.courseId = c.id AND lessons.deletedAt IS NULL) AS lessonCount
+                   FROM courses c
+                   LEFT JOIN categories ON categories.id = c.categoryId
+                   LEFT JOIN teachers ON teachers.id = c.instructorId AND teachers.deletedAt IS NULL`;
+  let result;
+  if (role === 'admin' || role === 'subadmin') {
+    result = await db.prepare(`${query} WHERE c.deletedAt IS NULL ORDER BY c.createdAt DESC`).all();
+  } else if (role === 'teacher') {
+    result = await db.prepare(
+      `${query} WHERE c.deletedAt IS NULL AND lower(c.author) = lower(?) ORDER BY c.createdAt DESC`
+    ).bind(user.email).all();
+  } else {
+    result = await db.prepare(
+      `${query} WHERE c.deletedAt IS NULL AND c.published = 1 ORDER BY c.createdAt DESC`
+    ).all();
+  }
+  return (result.results || []).map(normalizeCourse);
 }
 
 async function listTeachers(db) {
@@ -507,9 +615,30 @@ async function listUploads(db) {
 
 async function insertCourse(db, course) {
   await db.prepare(
-    'INSERT INTO courses (id, title, description, price, author, parts, cover, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+    `INSERT INTO courses
+      (id, title, description, price, author, parts, cover, categoryId, instructorId,
+       discountPrice, durationHours, level, isFeatured, published, contentComingSoon, createdAt, updatedAt)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
   )
-    .bind(course.id, course.title, course.description, course.price, course.author, course.parts, course.cover, course.createdAt, course.updatedAt)
+    .bind(
+      course.id,
+      course.title,
+      course.description,
+      course.price,
+      course.author,
+      course.parts,
+      course.cover,
+      course.categoryId || null,
+      course.instructorId || null,
+      course.discountPrice ?? null,
+      Number(course.durationHours) || 0,
+      course.level || 'beginner',
+      course.isFeatured ? 1 : 0,
+      course.published === undefined ? 1 : course.published ? 1 : 0,
+      course.contentComingSoon ? 1 : 0,
+      course.createdAt,
+      course.updatedAt,
+    )
     .run();
 }
 
@@ -521,14 +650,40 @@ async function updateCourse(db, id, patch) {
     ...patch,
     price: patch.price !== undefined ? Number(patch.price) : existing.price,
     parts: patch.parts !== undefined ? Number(patch.parts) : existing.parts,
+    discountPrice: patch.discountPrice !== undefined ? patch.discountPrice : existing.discountPrice,
+    durationHours: patch.durationHours !== undefined ? Number(patch.durationHours) : existing.durationHours,
+    isFeatured: patch.isFeatured !== undefined ? parseBoolean(patch.isFeatured) : existing.isFeatured,
+    published: patch.published !== undefined ? parseBoolean(patch.published) : existing.published,
+    contentComingSoon: patch.contentComingSoon !== undefined ? parseBoolean(patch.contentComingSoon) : existing.contentComingSoon,
     updatedAt: new Date().toISOString()
   };
   await db.prepare(
-    'UPDATE courses SET title = ?, description = ?, price = ?, author = ?, parts = ?, cover = ?, updatedAt = ? WHERE id = ?'
+    `UPDATE courses
+        SET title = ?, description = ?, price = ?, author = ?, parts = ?, cover = ?,
+            categoryId = ?, instructorId = ?, discountPrice = ?, durationHours = ?,
+            level = ?, isFeatured = ?, published = ?, contentComingSoon = ?, updatedAt = ?
+      WHERE id = ?`
   )
-    .bind(updated.title, updated.description, updated.price, updated.author, updated.parts, updated.cover, updated.updatedAt, id)
+    .bind(
+      updated.title,
+      updated.description,
+      updated.price,
+      updated.author,
+      updated.parts,
+      updated.cover,
+      updated.categoryId || null,
+      updated.instructorId || null,
+      updated.discountPrice ?? null,
+      updated.durationHours,
+      updated.level,
+      updated.isFeatured ? 1 : 0,
+      updated.published ? 1 : 0,
+      updated.contentComingSoon ? 1 : 0,
+      updated.updatedAt,
+      id,
+    )
     .run();
-  return updated;
+  return normalizeCourse(updated);
 }
 
 async function deleteCourse(db, id) {
@@ -747,12 +902,16 @@ async function getAccessLevel(db, user, courseId) {
     .first();
   if (!subRow) return { level: 'free' };
   const sub = normalizeSubscription(subRow);
-  if (sub.active) return { level: 'full', subscription: sub };
   if (sub.paymentPlan === 'half') {
     const payments = Array.isArray(sub.payments) ? sub.payments : [];
-    const paidCount = payments.filter((p) => p.paid).length;
-    if (paidCount >= 1) return { level: 'half', subscription: sub };
+    const paidCount = payments.filter((payment) =>
+      payment.paid && payment.status !== 'pending' && payment.status !== 'rejected',
+    ).length;
+    if (paidCount >= 2) return { level: 'full', subscription: sub };
+    if (paidCount >= 1 || (sub.active && payments.length === 0)) return { level: 'half', subscription: sub };
+    return { level: 'free', subscription: sub };
   }
+  if (sub.active) return { level: 'full', subscription: sub };
   return { level: 'free', subscription: sub };
 }
 
@@ -847,25 +1006,25 @@ async function listPopularCourses(db, limit = 6) {
             COUNT(r.id) AS reviewCount
        FROM courses c
        JOIN reviews r ON r.courseId = c.id AND r.deletedAt IS NULL
-      WHERE c.deletedAt IS NULL
+      WHERE c.deletedAt IS NULL AND c.published = 1
       GROUP BY c.id
       ORDER BY averageRating DESC, reviewCount DESC
       LIMIT ?`
   ).bind(limit).all();
   if (rows.results.length > 0) {
-    return rows.results.map((row) => ({ ...row, price: Number(row.price) || 0, averageRating: Number(row.averageRating) || 0, reviewCount: Number(row.reviewCount) || 0 }));
+    return rows.results.map((row) => ({ ...normalizeCourse(row), averageRating: Number(row.averageRating) || 0, reviewCount: Number(row.reviewCount) || 0 }));
   }
   const fallback = await db.prepare(
     `SELECT c.id, c.title, c.description, c.price, c.cover, c.author,
             COUNT(s.id) AS subscribers
        FROM courses c
        LEFT JOIN subscriptions s ON s.courseId = c.id AND s.active = 1
-      WHERE c.deletedAt IS NULL
+      WHERE c.deletedAt IS NULL AND c.published = 1
       GROUP BY c.id
       ORDER BY subscribers DESC
       LIMIT ?`
   ).bind(limit).all();
-  return fallback.results.map((row) => ({ ...row, price: Number(row.price) || 0, averageRating: 0, reviewCount: 0 }));
+  return fallback.results.map((row) => ({ ...normalizeCourse(row), averageRating: 0, reviewCount: 0 }));
 }
 
 async function upsertLessonProgress(db, entry) {
@@ -973,6 +1132,13 @@ async function deleteNewsById(db, id) {
 async function listBlogPosts(db) {
   const rows = await db.prepare('SELECT id, title, excerpt, authorName, tags, cover, createdAt FROM blog ORDER BY createdAt DESC').all();
   return rows.results.map((row) => ({ ...row, author_name: row.authorName, created_at: row.createdAt }));
+}
+
+async function getBlogPost(db, id) {
+  const row = await db.prepare(
+    'SELECT id, title, excerpt, content, authorName, tags, cover, createdAt FROM blog WHERE id = ?'
+  ).bind(id).first();
+  return row ? { ...row, author_name: row.authorName, created_at: row.createdAt } : null;
 }
 
 async function countRows(db, table, where = '', params = []) {
@@ -1386,12 +1552,19 @@ async function handleApiSupport(request, env, origin, user) {
     return buildResponse((await listNotifications(env.KHUB_DB)).filter((n) => n.type === 'support'), 200, createHeaders(origin));
   }
   if (method === 'POST' && request.url.endsWith('/api/support')) {
+    const config = getConfig(env);
+    if (isRateLimited(request, config, 'SUPPORT_RATE_LIMIT')) {
+      return buildResponse({ message: 'Too many requests. Please try again later.' }, 429, createHeaders(origin));
+    }
     const body = await request.json().catch(() => ({}));
     const name = String(body.name || '');
     const email = normalizeEmail(body.email || '');
     const message = String(body.message || '');
     if (!name || !email || !message) {
       return buildResponse({ message: 'Name, email, and message are required' }, 400, createHeaders(origin));
+    }
+    if (name.length > 100 || message.length > 2000) {
+      return buildResponse({ message: 'Name must be at most 100 characters and message at most 2000 characters' }, 400, createHeaders(origin));
     }
     const now = new Date().toISOString();
     const notification = {
@@ -1406,7 +1579,7 @@ async function handleApiSupport(request, env, origin, user) {
       updatedAt: now
     };
     await insertNotification(env.KHUB_DB, notification);
-    return buildResponse(notification, 201, createHeaders(origin));
+    return buildResponse({ reference: notification.id }, 201, createHeaders(origin));
   }
   return buildResponse({ message: 'Not found' }, 404, createHeaders(origin));
 }
@@ -1415,6 +1588,10 @@ async function handleApiLessons(request, env, origin, user) {
   const url = new URL(request.url);
   const segments = url.pathname.split('/').filter(Boolean);
   if (request.method === 'GET' && segments.length === 4 && segments[1] === 'courses' && (segments[3] === 'lessons' || segments[3] === 'videos')) {
+    const course = await queryCourseById(env.KHUB_DB, segments[2]);
+    if (!course || (!course.published && !canPreviewCourse(user, course))) {
+      return buildResponse({ message: 'Course not found' }, 404, createHeaders(origin));
+    }
     const lessons = await listLessonsByCourse(env.KHUB_DB, segments[2]);
     const access = await getAccessLevel(env.KHUB_DB, user, segments[2]);
     return buildResponse({ lessons: applyLessonGating(lessons, access), accessLevel: access.level }, 200, createHeaders(origin));
@@ -1545,9 +1722,10 @@ async function handleApiCourses(request, env, origin, user) {
   const url = new URL(request.url);
   const segments = url.pathname.split('/').filter(Boolean);
   const courseId = segments[2];
- 
+  const role = normalizeRole(user?.role);
+
   if (method === 'GET' && url.pathname === '/api/courses') {
-    return buildResponse(await listCourses(env.KHUB_DB), 200, createHeaders(origin));
+    return buildResponse(await listCourses(env.KHUB_DB, user), 200, createHeaders(origin));
   }
 
   if (method === 'GET' && url.pathname === '/api/courses/popular') {
@@ -1560,7 +1738,9 @@ async function handleApiCourses(request, env, origin, user) {
 
   if (method === 'GET' && segments.length === 3 && courseId) {
     const course = await queryCourseById(env.KHUB_DB, courseId);
-    if (!course) return buildResponse({ message: 'Course not found' }, 404, createHeaders(origin));
+    if (!course || (!course.published && !canPreviewCourse(user, course))) {
+      return buildResponse({ message: 'Course not found' }, 404, createHeaders(origin));
+    }
     return buildResponse(course, 200, createHeaders(origin));
   }
  
@@ -1572,40 +1752,131 @@ async function handleApiCourses(request, env, origin, user) {
     if (!isAuthorized(user, ['admin', 'sub-admin', 'teacher'])) {
       return buildResponse({ message: 'Forbidden' }, 403, createHeaders(origin));
     }
-    if (normalizeRole(user.role) === 'teacher') {
-      const teacherProfile = await queryTeacherByEmail(env.KHUB_DB, user.email);
+    let teacherProfile = null;
+    if (role === 'teacher') {
+      teacherProfile = await queryTeacherByEmail(env.KHUB_DB, user.email);
       if (!teacherProfile || !teacherProfile.permitted) {
         return buildResponse({ message: 'Admin permission required before you can create courses' }, 403, createHeaders(origin));
       }
     }
     const body = await request.json().catch(() => ({}));
+    const assignedTeacher = role === 'teacher'
+      ? teacherProfile
+      : body.instructorId && body.instructorId !== '__admin__'
+        ? await queryTeacherById(env.KHUB_DB, String(body.instructorId))
+        : null;
+    if (body.instructorId && body.instructorId !== '__admin__' && !assignedTeacher) {
+      return buildResponse({ message: 'Selected instructor was not found' }, 400, createHeaders(origin));
+    }
+    if (assignedTeacher && !assignedTeacher.permitted) {
+      return buildResponse({ message: 'Selected instructor is not approved to teach' }, 400, createHeaders(origin));
+    }
+    const requestedPublished = body.status !== undefined
+      ? String(body.status).toLowerCase() === 'published'
+      : body.published === undefined
+        ? true
+        : parseBoolean(body.published);
+    if (role === 'teacher' && requestedPublished) {
+      return buildResponse({ message: 'Only an admin can publish a course' }, 403, createHeaders(origin));
+    }
     const course = {
       id: crypto.randomUUID(),
-      title: String(body.title || 'Untitled'),
-      description: String(body.description || ''),
-      price: Number(body.price || 0),
-      author: user.email,
+      title: String(body.title || '').trim(),
+      description: String(body.description || '').trim(),
+      price: Number(body.price ?? 0),
+      author: assignedTeacher?.email || user.email,
       parts: Number(body.parts || 1),
-      cover: String(body.cover || ''),
+      cover: String(body.cover || '').trim(),
+      categoryId: body.categoryId ? String(body.categoryId) : null,
+      instructorId: assignedTeacher?.id || null,
+      discountPrice: body.discountPrice === '' || body.discountPrice === null || body.discountPrice === undefined
+        ? null
+        : Number(body.discountPrice),
+      durationHours: Number(body.durationHours || 0),
+      level: String(body.level || 'beginner').toLowerCase(),
+      isFeatured: parseBoolean(body.isFeatured),
+      published: requestedPublished,
+      contentComingSoon: parseBoolean(body.contentComingSoon),
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
     };
+    const validationError = await validateCourse(env.KHUB_DB, course, { requireReady: course.published });
+    if (validationError) return buildResponse({ message: validationError }, 400, createHeaders(origin));
     await insertCourse(env.KHUB_DB, course);
-    return buildResponse(course, 201, createHeaders(origin));
+    return buildResponse(normalizeCourse(course), 201, createHeaders(origin));
   }
  
   if (method === 'PUT' && courseId) {
     if (!isAuthorized(user, ['admin', 'sub-admin', 'teacher'])) {
       return buildResponse({ message: 'Forbidden' }, 403, createHeaders(origin));
     }
-    if (normalizeRole(user.role) === 'teacher') {
+    if (role === 'teacher') {
       const owned = await queryCourseById(env.KHUB_DB, courseId);
       if (!owned || String(owned.author).toLowerCase() !== String(user.email).toLowerCase()) {
         return buildResponse({ message: 'You can only update your own courses' }, 403, createHeaders(origin));
       }
     }
     const body = await request.json().catch(() => ({}));
-    const updated = await updateCourse(env.KHUB_DB, courseId, body);
+    const existing = await queryCourseById(env.KHUB_DB, courseId);
+    if (!existing) return buildResponse({ message: 'Course not found' }, 404, createHeaders(origin));
+    const instructorWasProvided = Object.prototype.hasOwnProperty.call(body, 'instructorId');
+    let assignedTeacher = null;
+    let author = existing.author;
+    let instructorId = existing.instructorId;
+    if (role === 'teacher') {
+      const teacherProfile = await queryTeacherByEmail(env.KHUB_DB, user.email);
+      if (!teacherProfile || !teacherProfile.permitted) {
+        return buildResponse({ message: 'Admin permission required before you can manage courses' }, 403, createHeaders(origin));
+      }
+      author = user.email;
+      instructorId = teacherProfile.id;
+    } else if (instructorWasProvided) {
+      if (body.instructorId && body.instructorId !== '__admin__') {
+        assignedTeacher = await queryTeacherById(env.KHUB_DB, String(body.instructorId));
+        if (!assignedTeacher) return buildResponse({ message: 'Selected instructor was not found' }, 400, createHeaders(origin));
+        if (!assignedTeacher.permitted) {
+          return buildResponse({ message: 'Selected instructor is not approved to teach' }, 400, createHeaders(origin));
+        }
+        author = assignedTeacher.email;
+        instructorId = assignedTeacher.id;
+      } else {
+        author = user.email;
+        instructorId = null;
+      }
+    }
+    const published = body.status !== undefined
+      ? String(body.status).toLowerCase() === 'published'
+      : body.published === undefined
+        ? existing.published
+        : parseBoolean(body.published);
+    if (role === 'teacher' && published) {
+      return buildResponse({ message: 'Only an admin can publish a course' }, 403, createHeaders(origin));
+    }
+    const patch = {
+      title: body.title !== undefined ? String(body.title).trim() : existing.title,
+      description: body.description !== undefined ? String(body.description).trim() : existing.description,
+      price: body.price !== undefined ? Number(body.price) : existing.price,
+      author,
+      parts: body.parts !== undefined ? Number(body.parts) : existing.parts,
+      cover: body.cover !== undefined ? String(body.cover || '').trim() : existing.cover,
+      categoryId: body.categoryId !== undefined ? (body.categoryId ? String(body.categoryId) : null) : existing.categoryId,
+      instructorId,
+      discountPrice: body.discountPrice !== undefined
+        ? (body.discountPrice === '' || body.discountPrice === null ? null : Number(body.discountPrice))
+        : existing.discountPrice,
+      durationHours: body.durationHours !== undefined ? Number(body.durationHours) : existing.durationHours,
+      level: body.level !== undefined ? String(body.level).toLowerCase() : existing.level,
+      isFeatured: body.isFeatured !== undefined ? parseBoolean(body.isFeatured) : existing.isFeatured,
+      published,
+      contentComingSoon: body.contentComingSoon !== undefined
+        ? parseBoolean(body.contentComingSoon)
+        : existing.contentComingSoon
+    };
+    const validationError = await validateCourse(env.KHUB_DB, { ...existing, ...patch }, {
+      requireReady: published && !existing.published
+    });
+    if (validationError) return buildResponse({ message: validationError }, 400, createHeaders(origin));
+    const updated = await updateCourse(env.KHUB_DB, courseId, patch);
     if (!updated) return buildResponse({ message: 'Course not found' }, 404, createHeaders(origin));
     return buildResponse(updated, 200, createHeaders(origin));
   }
@@ -1641,30 +1912,6 @@ async function handleApiTeachers(request, env, origin, user) {
     return buildResponse({ message: 'Authentication required' }, 401, createHeaders(origin));
   }
  
-  if (method === 'POST' && url.pathname === '/api/teachers/seed-demo') {
-    if (!isAuthorized(user, ['admin', 'subadmin'])) {
-      return buildResponse({ message: 'Forbidden' }, 403, createHeaders(origin));
-    }
-    const demos = [
-      { name: 'Teacher A', email: 'teachera@khub.demo' },
-      { name: 'Teacher B', email: 'teacherb@khub.demo' },
-      { name: 'Teacher C', email: 'teacherc@khub.demo' }
-    ];
-    const now = new Date().toISOString();
-    const created = [];
-    for (const demo of demos) {
-      const existing = await queryTeacherByEmail(env.KHUB_DB, demo.email);
-      if (existing) {
-        created.push(existing);
-        continue;
-      }
-      const teacher = { id: crypto.randomUUID(), name: demo.name, email: demo.email, permitted: true, createdAt: now, updatedAt: now };
-      await insertTeacher(env.KHUB_DB, teacher);
-      created.push(teacher);
-    }
-    return buildResponse({ teachers: created, message: 'Demo teachers ready' }, 200, createHeaders(origin));
-  }
-
   if (method === 'POST' && url.pathname === '/api/teachers') {
     if (!isAuthorized(user, ['admin', 'subadmin'])) {
       return buildResponse({ message: 'Only admins may create teacher accounts' }, 403, createHeaders(origin));
@@ -1824,30 +2071,54 @@ async function handleApiSubscriptions(request, env, origin, user) {
     if (!courseId) {
       return buildResponse({ message: 'courseId is required' }, 400, createHeaders(origin));
     }
+    if (!['full', 'half'].includes(plan)) {
+      return buildResponse({ message: 'paymentPlan must be full or half' }, 400, createHeaders(origin));
+    }
+    if (!isStaff && !screenshotUrl) {
+      return buildResponse({ message: 'Payment proof is required' }, 400, createHeaders(origin));
+    }
     if (!isStaff && targetEmail !== String(user.email).toLowerCase()) {
       return buildResponse({ message: 'You can only subscribe with your own account' }, 403, createHeaders(origin));
     }
     const course = await queryCourseById(env.KHUB_DB, courseId);
-    if (!course) return buildResponse({ message: 'Course not found' }, 404, createHeaders(origin));
+    if (!course || (!course.published && !canPreviewCourse(user, course))) {
+      return buildResponse({ message: 'Course not found' }, 404, createHeaders(origin));
+    }
     const existingRows = await env.KHUB_DB.prepare('SELECT * FROM subscriptions WHERE userEmail = ? AND courseId = ? ORDER BY createdAt DESC LIMIT 1')
       .bind(targetEmail, courseId)
       .all();
     const existingRow = existingRows.results && existingRows.results[0];
     if (existingRow) {
       const existing = normalizeSubscription(existingRow);
-      const payments = Array.isArray(existing.payments) ? existing.payments : [];
+      const payments = Array.isArray(existing.payments) ? existing.payments.map((payment) => ({ ...payment })) : [];
+      const rejectedIndex = payments.findLastIndex
+        ? payments.findLastIndex((payment) => payment.status === 'rejected')
+        : payments.reduce((index, payment, i) => payment.status === 'rejected' ? i : index, -1);
+      if (screenshotUrl && rejectedIndex >= 0) {
+        payments[rejectedIndex] = {
+          ...payments[rejectedIndex],
+          paid: true,
+          status: 'pending',
+          screenshotUrl,
+          reviewNote: null,
+          reviewedAt: null,
+          at: new Date().toISOString()
+        };
+        const updatedExisting = await updateSubscription(env.KHUB_DB, existing.id, { payments });
+        return buildResponse({ ...normalizeSubscription(updatedExisting), message: 'Payment resubmitted. Awaiting admin review.' }, 200, createHeaders(origin));
+      }
       if (screenshotUrl && payments.length > 0 && !payments[0].screenshotUrl) {
         payments[0] = { ...payments[0], screenshotUrl };
         const updatedExisting = await updateSubscription(env.KHUB_DB, existing.id, { payments });
-        return buildResponse(updatedExisting, 200, createHeaders(origin));
+        return buildResponse(normalizeSubscription(updatedExisting), 200, createHeaders(origin));
       }
       return buildResponse(existing, 200, createHeaders(origin));
     }
     const now = new Date().toISOString();
-    const firstPayment = { amount: plan === 'half' ? 'half' : 'full', paid: true, at: now };
+    const firstPayment = { amount: plan === 'half' ? 'half' : 'full', paid: true, status: 'pending', at: now };
     if (screenshotUrl) firstPayment.screenshotUrl = screenshotUrl;
     const payments = plan === 'half'
-      ? [firstPayment, { amount: 'half', paid: false }]
+      ? [firstPayment, { amount: 'half', paid: false, status: 'unpaid' }]
       : [firstPayment];
     const subscription = {
       id: crypto.randomUUID(),
@@ -1860,7 +2131,7 @@ async function handleApiSubscriptions(request, env, origin, user) {
       updatedAt: now
     };
     await insertSubscription(env.KHUB_DB, subscription);
-    return buildResponse({ ...subscription, status: 'pending_approval', message: 'Subscription created. Awaiting admin approval.' }, 201, createHeaders(origin));
+    return buildResponse({ ...normalizeSubscription(subscription), message: 'Subscription created. Awaiting admin approval.' }, 201, createHeaders(origin));
   }
   if (request.method === 'POST' && url.pathname.endsWith('/pay')) {
     const subscription = await querySubscriptionById(env.KHUB_DB, subscriptionId);
@@ -1870,16 +2141,53 @@ async function handleApiSubscriptions(request, env, origin, user) {
     }
     const body = await request.json().catch(() => ({}));
     const screenshotUrl = String(body.screenshotUrl || body.screenshot_url || '');
+    if (!screenshotUrl) {
+      return buildResponse({ message: 'Payment proof is required' }, 400, createHeaders(origin));
+    }
+    if (subscription.paymentPlan !== 'half' || !subscription.active) {
+      return buildResponse({ message: 'An approved first installment is required before submitting the final installment' }, 400, createHeaders(origin));
+    }
     const payments = Array.isArray(subscription.payments) ? subscription.payments.map((p) => ({ ...p })) : deserializePayments(subscription.payments);
+    if (payments.some((payment) => payment.status === 'pending')) {
+      return buildResponse({ message: 'A payment is already awaiting review' }, 400, createHeaders(origin));
+    }
     const unpaid = payments.find((payment) => payment.paid === false);
     if (!unpaid) {
       return buildResponse({ message: 'No pending installment found' }, 400, createHeaders(origin));
     }
     unpaid.paid = true;
+    unpaid.status = 'pending';
     unpaid.at = new Date().toISOString();
     if (screenshotUrl) unpaid.screenshotUrl = screenshotUrl;
     const updated = await updateSubscription(env.KHUB_DB, subscriptionId, { payments });
-    return buildResponse({ ...updated, status: 'pending_approval', message: 'Final payment submitted. Awaiting admin approval.' }, 200, createHeaders(origin));
+    return buildResponse({ ...normalizeSubscription(updated), message: 'Final payment submitted. Awaiting admin approval.' }, 200, createHeaders(origin));
+  }
+  if (request.method === 'POST' && segments.length === 4 && segments[3] === 'reject') {
+    if (!isStaff) return buildResponse({ message: 'Forbidden' }, 403, createHeaders(origin));
+    const subscription = await querySubscriptionById(env.KHUB_DB, subscriptionId);
+    if (!subscription) return buildResponse({ message: 'Subscription not found' }, 404, createHeaders(origin));
+    const body = await request.json().catch(() => ({}));
+    const reason = String(body.reason || '').trim();
+    if (!reason || reason.length > 500) {
+      return buildResponse({ message: 'A rejection reason of at most 500 characters is required' }, 400, createHeaders(origin));
+    }
+    const payments = subscription.payments.map((payment) => ({ ...payment }));
+    let pendingIndex = -1;
+    for (let index = payments.length - 1; index >= 0; index -= 1) {
+      if (payments[index].status === 'pending') {
+        pendingIndex = index;
+        break;
+      }
+    }
+    if (pendingIndex < 0) return buildResponse({ message: 'No payment is awaiting review' }, 400, createHeaders(origin));
+    payments[pendingIndex] = {
+      ...payments[pendingIndex],
+      status: 'rejected',
+      reviewNote: reason,
+      reviewedAt: new Date().toISOString()
+    };
+    const updated = await updateSubscription(env.KHUB_DB, subscriptionId, { payments });
+    return buildResponse({ ...normalizeSubscription(updated), message: 'Payment rejected. The learner can submit new proof.' }, 200, createHeaders(origin));
   }
   if (request.method === 'PUT' && segments.length === 3 && subscriptionId) {
     if (!isStaff) {
@@ -1889,10 +2197,17 @@ async function handleApiSubscriptions(request, env, origin, user) {
     const subscription = await querySubscriptionById(env.KHUB_DB, subscriptionId);
     if (!subscription) return buildResponse({ message: 'Subscription not found' }, 404, createHeaders(origin));
     const patch = { active: typeof body.active === 'boolean' ? body.active : subscription.active };
+    if (body.active === true) {
+      patch.payments = subscription.payments.map((payment) =>
+        payment.status === 'pending'
+          ? { ...payment, status: 'approved', reviewedAt: new Date().toISOString(), reviewNote: null }
+          : payment,
+      );
+    }
     if (typeof body.paymentPlan === 'string' && body.paymentPlan) patch.paymentPlan = body.paymentPlan;
     if (Array.isArray(body.payments)) patch.payments = body.payments;
     const updated = await updateSubscription(env.KHUB_DB, subscriptionId, patch);
-    return buildResponse(updated, 200, createHeaders(origin));
+    return buildResponse(normalizeSubscription(updated), 200, createHeaders(origin));
   }
   return buildResponse({ message: 'Not found' }, 404, createHeaders(origin));
 }
@@ -2125,35 +2440,18 @@ async function db_findLesson(db, lessonId) {
   return db.prepare('SELECT * FROM lessons WHERE id = ? AND deletedAt IS NULL').bind(lessonId).first();
 }
 
-async function handleApiSeed(request, env, origin, user) {
-  if (!user || !isAuthorized(user, ['admin'])) {
-    return buildResponse({ message: 'Authentication required' }, 401, createHeaders(origin));
-  }
-  const now = new Date().toISOString();
-  const demoCourses = [
-    { id: 'c1', title: 'Intro to Singapore', description: 'Free intro', price: 0, author: 'admin@example.com', parts: 4, cover: '', createdAt: now, updatedAt: now },
-    { id: 'c2', title: 'Advanced Governance', description: 'Premium course', price: 100, author: 'teacher@example.com', parts: 8, cover: '', createdAt: now, updatedAt: now }
-  ];
-  const demoNotifications = [
-    { id: 'n1', type: 'meeting', fromEmail: 'user1@gmail.com', message: 'Request private meeting with Teacher A', handled: false, createdAt: now, updatedAt: now }
-  ];
-  const demoTeachers = [
-    { id: 't1', name: 'Teacher A', email: 'teacher.a@gmail.com', permitted: true, createdAt: now, updatedAt: now }
-  ];
-  await env.KHUB_DB.prepare('DELETE FROM courses').run();
-  await env.KHUB_DB.prepare('DELETE FROM notifications').run();
-  await env.KHUB_DB.prepare('DELETE FROM teachers').run();
-  await env.KHUB_DB.prepare('DELETE FROM subscriptions').run();
-  for (const course of demoCourses) await insertCourse(env.KHUB_DB, course);
-  for (const notification of demoNotifications) await insertNotification(env.KHUB_DB, notification);
-  for (const teacher of demoTeachers) await insertTeacher(env.KHUB_DB, teacher);
-  return buildResponse({ ok: true }, 200, createHeaders(origin));
-}
- 
 async function handlePasswordResetRequest(request, env, origin) {
   const config = getConfig(env);
   if (isRateLimited(request, config, 'AUTH_PASSWORD_RESET_RATE_LIMIT')) {
     return buildResponse({ message: 'Too many requests. Please try again later.' }, 429, createHeaders(origin));
+  }
+  if (!env.EMAIL || !env.PASSWORD_RESET_FROM) {
+    console.error('Password reset email service is not configured');
+    return buildResponse(
+      { message: 'Password recovery is temporarily unavailable. Please contact support.' },
+      503,
+      createHeaders(origin),
+    );
   }
   const body = await request.json().catch(() => ({}));
   const email = normalizeEmail(body.email);
@@ -2168,15 +2466,35 @@ async function handlePasswordResetRequest(request, env, origin) {
   }
 
   const token = generateRandomToken();
-  await insertTokenRow(env.KHUB_DB, 'password_reset_tokens', {
+  const tokenRow = {
     id: crypto.randomUUID(),
     userId: user.id,
     tokenHash: await hashToken(token),
     expiresAt: new Date(Date.now() + 1000 * 60 * 60).toISOString(),
     usedAt: null,
     createdAt: new Date().toISOString()
-  });
+  };
+  await insertTokenRow(env.KHUB_DB, 'password_reset_tokens', tokenRow);
 
+  try {
+    const resetUrl = new URL('/reset-password', config.frontendUrl);
+    resetUrl.searchParams.set('token', token);
+    await env.EMAIL.send({
+      to: email,
+      from: { email: env.PASSWORD_RESET_FROM, name: 'K-Hub' },
+      subject: 'Reset your K-Hub password',
+      text: `Use this link within one hour to reset your K-Hub password: ${resetUrl.toString()}`,
+      html: `<p>We received a request to reset your K-Hub password.</p><p><a href="${resetUrl.toString()}">Reset your password</a></p><p>This link expires in one hour. If you did not request this, you can ignore this email.</p>`,
+    });
+  } catch (error) {
+    console.error('Password reset email delivery failed', error?.code || error?.message || 'Unknown email error');
+    await env.KHUB_DB.prepare('DELETE FROM password_reset_tokens WHERE id = ?').bind(tokenRow.id).run();
+    return buildResponse(
+      { message: 'Password recovery is temporarily unavailable. Please contact support.' },
+      503,
+      createHeaders(origin),
+    );
+  }
   return buildResponse(generic, 200, createHeaders(origin));
 }
 
@@ -2352,22 +2670,6 @@ async function handleApiBlog(request, env, origin) {
   return buildResponse({ message: 'Not found' }, 404, createHeaders(origin));
 }
 
-async function handleApiNotificationsSeed(request, env, origin, user) {
-  if (!user || !isAuthorized(user, ['admin', 'subadmin'])) {
-    return buildResponse({ message: 'Authentication required' }, 401, createHeaders(origin));
-  }
-  const now = new Date().toISOString();
-  const demoNotifications = [
-    { id: crypto.randomUUID(), type: 'meeting', fromEmail: 'user1@gmail.com', message: 'Request private meeting with Teacher A', handled: false },
-    { id: crypto.randomUUID(), type: 'teacher_application', fromEmail: 'teacher.app@gmail.com', message: 'Name: Teacher App | Profession: Developer | Email: teacher.app@gmail.com | Phone: 0912345678', handled: false },
-    { id: crypto.randomUUID(), type: 'support', fromEmail: 'user2@gmail.com', message: JSON.stringify({ name: 'User Two', email: 'user2@gmail.com', message: 'I need help with my subscription' }), handled: false }
-  ];
-  for (const note of demoNotifications) {
-    await insertNotification(env.KHUB_DB, { ...note, createdAt: now, updatedAt: now });
-  }
-  return buildResponse(demoNotifications, 201, createHeaders(origin));
-}
-
 async function handleRequest(request, env) {
   const config = getConfig(env);
   const origin = getAllowedOrigin(request, config);
@@ -2428,9 +2730,6 @@ async function handleRequest(request, env) {
 
   if (path.startsWith('/api/')) {
     const user = await authenticateOptional(request, env);
-    if (path === '/api/courses/seed-demo' || path === '/api/seed') {
-      return handleApiSeed(request, env, origin, user);
-    }
     if ((path === '/api/courses' || path.startsWith('/api/courses/')) && !path.includes('/lessons') && !path.includes('/videos')) {
       return handleApiCourses(request, env, origin, user);
     }
@@ -2464,9 +2763,6 @@ async function handleRequest(request, env) {
     if (path === '/api/support') {
       return handleApiSupport(request, env, origin, user);
     }
-    if (path === '/api/notifications/seed-demo') {
-      return handleApiNotificationsSeed(request, env, origin, user);
-    }
     if (path === '/api/teachers' || path.startsWith('/api/teachers/')) {
       return handleApiTeachers(request, env, origin, user);
     }
@@ -2487,6 +2783,20 @@ async function handleRequest(request, env) {
 
   if (path === '/blog' && request.method === 'GET') {
     return handleApiBlog(request, env, origin);
+  }
+  if (path.startsWith('/blog/') && request.method === 'GET') {
+    let postId;
+    try {
+      postId = decodeURIComponent(path.slice('/blog/'.length));
+    } catch {
+      return buildResponse({ message: 'Invalid article URL' }, 400, createHeaders(origin));
+    }
+    if (!postId || postId.includes('/')) {
+      return buildResponse({ message: 'Article not found' }, 404, createHeaders(origin));
+    }
+    const post = await getBlogPost(env.KHUB_DB, postId);
+    if (!post) return buildResponse({ message: 'Article not found' }, 404, createHeaders(origin));
+    return buildResponse(post, 200, createHeaders(origin));
   }
   if (path === '/admin/users' || path.startsWith('/admin/')) {
     return handleAdminUsers(request, env, origin, await authenticateOptional(request, env));

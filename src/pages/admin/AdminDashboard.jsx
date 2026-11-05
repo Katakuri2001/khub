@@ -8,6 +8,7 @@ import {
 import {
   fetchSubscriptions,
   updateSubscription,
+  rejectSubscription,
 } from "../../api/subscriptionsApi";
 import { fetchStats } from "../../api/statsApi";
 import {
@@ -303,6 +304,20 @@ function SubscriptionsManager() {
       setApprovingId(null);
     }
   };
+  const rejectSubPayment = async (sub) => {
+    const reason = window.prompt("Why is this payment proof being rejected?");
+    if (!reason?.trim()) return;
+    setApprovingId(sub.id);
+    try {
+      await rejectSubscription(sub.id, reason.trim());
+      loadSubscriptions();
+    } catch (err) {
+      console.error("Failed to reject payment", err);
+      alert(err.message || "Failed to reject payment. Please try again.");
+    } finally {
+      setApprovingId(null);
+    }
+  };
   return (
     <div className="card-futuristic">
       <div className="flex justify-between items-center mb-4">
@@ -322,10 +337,15 @@ function SubscriptionsManager() {
           <div className="muted text-center py-4">No subscriptions found</div>
         )}
         {subscriptions.map((sub) => {
-          const pending = !sub.active,
-            payments = Array.isArray(sub.payments) ? sub.payments : [],
-            paidCount = payments.filter((p) => p.paid).length,
-            screenshotUrl = payments.find((p) => p.screenshotUrl)?.screenshotUrl || null,
+          const payments = Array.isArray(sub.payments) ? sub.payments : [],
+            pending = payments.some((payment) => payment.status === 'pending') || (!sub.active && !payments.some((payment) => payment.status === 'rejected')),
+            paidCount = payments.filter((payment) =>
+              payment.paid && (payment.status === 'approved' || (!payment.status && sub.active)),
+            ).length,
+            screenshotUrl = [...payments].reverse().find((payment) => payment.status === 'pending' && payment.screenshotUrl)?.screenshotUrl
+              || [...payments].reverse().find((payment) => payment.screenshotUrl)?.screenshotUrl
+              || null,
+            rejected = payments.some((payment) => payment.status === 'rejected'),
             isHalf = sub.paymentPlan === "half";
           const planLabel = isHalf ? `2-time (${paidCount}/2 paid)` : "Full payment";
           return (
@@ -343,9 +363,9 @@ function SubscriptionsManager() {
                   <span className="text-[#475069]">{planLabel}</span>
                   {" • Status:"}
                   <span
-                    className={`ml-1 px-2 py-0.5 rounded text-xs font-bold ${pending ? "bg-yellow-500/20 text-yellow-400" : "bg-green-500/20 text-green-400"}`}
+                    className={`ml-1 px-2 py-0.5 rounded text-xs font-bold ${pending ? "bg-yellow-500/20 text-yellow-400" : rejected ? "bg-red-500/20 text-red-300" : sub.active ? "bg-green-500/20 text-green-400" : "bg-slate-500/20 text-slate-300"}`}
                   >
-                    {pending ? (isHalf && paidCount >= 2 ? "FINAL PAYMENT — VERIFY" : "PENDING") : "ACTIVE"}
+                    {pending ? (isHalf && sub.active ? "FINAL PAYMENT — VERIFY" : "PENDING") : rejected ? "REJECTED — RESUBMISSION AVAILABLE" : sub.active ? "ACTIVE" : "INACTIVE"}
                   </span>
                 </div>
               </div>
@@ -361,13 +381,22 @@ function SubscriptionsManager() {
                   </a>
                 )}
                 {pending && (
-                  <button
-                    onClick={() => setSubActive(sub, true)}
-                    disabled={approvingId === sub.id}
-                    className="px-4 py-1.5 bg-gradient-to-r from-emerald-500 to-teal-600 text-white rounded-lg hover:from-emerald-400 hover:to-teal-500 transition-all shadow-[0_0_10px_rgba(16,185,129,0.3)] disabled:opacity-50"
-                  >
-                    {approvingId === sub.id ? "Approving..." : "Approve & Grant Access"}
-                  </button>
+                  <>
+                    <button
+                      onClick={() => setSubActive(sub, true)}
+                      disabled={approvingId === sub.id}
+                      className="px-4 py-1.5 bg-gradient-to-r from-emerald-500 to-teal-600 text-white rounded-lg hover:from-emerald-400 hover:to-teal-500 transition-all shadow-[0_0_10px_rgba(16,185,129,0.3)] disabled:opacity-50"
+                    >
+                      {approvingId === sub.id ? "Saving..." : "Approve & Grant Access"}
+                    </button>
+                    <button
+                      onClick={() => rejectSubPayment(sub)}
+                      disabled={approvingId === sub.id}
+                      className="rounded-lg border border-red-400/30 px-3 py-1.5 text-sm text-red-300 hover:bg-red-500/10 disabled:opacity-50"
+                    >
+                      Reject proof
+                    </button>
+                  </>
                 )}
                 {!pending && (
                   <button

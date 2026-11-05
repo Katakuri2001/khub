@@ -5,11 +5,14 @@ import Intro from './components/Intro'
 import Home from './pages/Home'
 import Membership from './pages/Membership'
 import Blog from './pages/Blog'
+import BlogArticle from './pages/BlogArticle'
 import Course from './pages/Course'
 import CourseDetail from './pages/CourseDetail'
 import AutoCAD from './pages/AutoCAD'
 import Checkout from './pages/Checkout'
 import Login from './pages/Login'
+import PasswordRecovery from './pages/PasswordRecovery'
+import NotFound from './pages/NotFound'
 import Signup from './pages/Signup'
 import TeacherApplication from './pages/TeacherApplication'
 import AdminSetup from './pages/adminsetup/AdminSetup'
@@ -53,12 +56,15 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/Membership" element={<Membership />} />
         <Route path="/Blog" element={<Blog />} />
+        <Route path="/blog/:id" element={<BlogArticle />} />
         <Route path="/Course" element={<Course />} />
         <Route path="/course/:id" element={<CourseDetail />} />
         <Route path="/Course/AutoCAD" element={<AutoCAD />} />
         <Route path="/checkout" element={<Checkout />} />
         <Route path="/LoginForm" element={<Login />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/forgot-password" element={<PasswordRecovery />} />
+        <Route path="/reset-password" element={<PasswordRecovery confirm />} />
         <Route path="/signup" element={<Signup />} />
         <Route path="/TeacherApplicationForm" element={<TeacherApplication />} />
         <Route path="/admin-setup" element={<AdminSetup />} />
@@ -107,6 +113,7 @@ function App() {
             </RequireRoles>
           }
         />
+        <Route path="*" element={<NotFound />} />
       </Routes>
       </BrowserRouter>
     </AuthProvider>
