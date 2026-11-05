@@ -1042,8 +1042,12 @@ async function upsertLessonProgress(db, entry) {
 
 async function listProgressForUser(db, userId, courseId = null) {
   const rows = courseId != null
-    ? await db.prepare('SELECT * FROM lesson_progress WHERE userId = ? AND courseId = ?').bind(userId, String(courseId)).all()
-    : await db.prepare('SELECT * FROM lesson_progress WHERE userId = ?').bind(userId).all();
+    ? await db.prepare(
+      'SELECT lp.*, l.title AS lessonTitle, c.title AS courseTitle FROM lesson_progress lp LEFT JOIN lessons l ON l.id = lp.lessonId AND l.deletedAt IS NULL LEFT JOIN courses c ON c.id = lp.courseId AND c.deletedAt IS NULL WHERE lp.userId = ? AND lp.courseId = ? ORDER BY lp.completedAt DESC',
+    ).bind(userId, String(courseId)).all()
+    : await db.prepare(
+      'SELECT lp.*, l.title AS lessonTitle, c.title AS courseTitle FROM lesson_progress lp LEFT JOIN lessons l ON l.id = lp.lessonId AND l.deletedAt IS NULL LEFT JOIN courses c ON c.id = lp.courseId AND c.deletedAt IS NULL WHERE lp.userId = ? ORDER BY lp.completedAt DESC',
+    ).bind(userId).all();
   return rows.results;
 }
 

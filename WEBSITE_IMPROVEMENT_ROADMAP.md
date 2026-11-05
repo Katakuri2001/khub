@@ -8,7 +8,9 @@ This document proposes practical improvements to K-Hub's public website, learnin
 
 The first stabilization items are implemented: the site has a branded not-found page and blog article routes; course discovery has level/price filters and sorting; support FAQs are searchable; course publishing supports drafts, readiness checks, and catalog visibility; payment review includes pending, approved, rejected, and resubmission states; and course details retain a designed title banner when a cover is absent or fails to load. Destructive demo-seed controls were removed, and the isolated local D1 setup now applies the current course metadata migration without accessing production.
 
-Password-recovery request and confirmation screens are connected to the Worker endpoints, but sending recovery email is not active until the Cloudflare Email Service binding and sender address are configured. The remaining roadmap items—such as the complete learner progress dashboard, richer course decision content, teacher analytics, localization, and expanded accessibility/performance monitoring—are still backlog items and are not represented as delivered.
+The learner dashboard now identifies an accessible course to start or continue, opens the next unlocked incomplete lesson, and lists recent completed lessons for review. Completion timestamps remain persisted in D1 and the dashboard reads the authenticated progress API, so completion history remains available after refresh and across devices; playback position is not tracked.
+
+Password-recovery request and confirmation screens are connected to the Worker endpoints, but sending recovery email is not active until the Cloudflare Email Service binding and sender address are configured. The remaining roadmap items—such as richer course decision content, support communication, teacher analytics, localization, and expanded accessibility/performance monitoring—are still backlog items and are not represented as delivered.
 
 ## Current foundation
 

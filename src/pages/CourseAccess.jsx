@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { fetchCourse, fetchCourseVideos } from '../api/coursesApi';
 import { fetchMyProgress, markLessonComplete } from '../api/progressApi';
 import { createNotification } from '../api/notificationsApi';
 import { getStoredUser } from '../utils/auth';
+import { getNextLesson, getRequestedLesson } from '../utils/learnerProgress';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { IconPlay, IconLock, IconCheck, IconArrowLeft, IconCalendar, IconBook } from '../components/Icons';
@@ -57,6 +58,9 @@ function LessonPlayer({ lesson, onClose }) {
 
 export default function CourseAccess() {
   const { id } = useParams();
+  const [searchParams] = useSearchParams();
+  const requestedLessonId = searchParams.get('lessonId');
+  const resumeRequested = searchParams.get('resume') === '1';
   const user = getStoredUser();
   const [course, setCourse] = useState(null);
   const [lessons, setLessons] = useState([]);
@@ -79,7 +83,13 @@ export default function CourseAccess() {
         setLessons(Array.isArray(lessonData) ? lessonData : []);
         const prog = await fetchMyProgress(id).catch(() => []);
         if (!alive) return;
-        setCompleted(new Set((Array.isArray(prog) ? prog : []).map((r) => String(r.lessonId))));
+        const completedIds = new Set((Array.isArray(prog) ? prog : []).map((r) => String(r.lessonId)));
+        setCompleted(completedIds);
+        if (requestedLessonId) {
+          setActiveLesson(getRequestedLesson(lessonData, requestedLessonId));
+        } else if (resumeRequested) {
+          setActiveLesson(getNextLesson(lessonData, completedIds));
+        }
       } finally {
         if (alive) setLoading(false);
       }
@@ -88,7 +98,7 @@ export default function CourseAccess() {
     return () => {
       alive = false;
     };
-  }, [id]);
+  }, [id, requestedLessonId, resumeRequested]);
 
   const unlockedCount = useMemo(() => lessons.filter((l) => !l.locked).length, [lessons]);
   const percent = lessons.length ? Math.round((completed.size / lessons.length) * 100) : 0;
