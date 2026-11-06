@@ -2962,6 +2962,79 @@ async function updateUserStreak(db, userId, activityDate) {
   return { currentStreak, longestStreak };
 }
 
+async function handleApiRecommendations(request, env, origin, user) {
+  if (!user) {
+    return buildResponse({ message: 'Authentication required' }, 401, createHeaders(origin));
+  }
+  if (request.method !== 'GET') {
+    return buildResponse({ message: 'Method not allowed' }, 405, createHeaders(origin));
+  }
+
+  // Get categories of courses the user has completed or is enrolled in
+  const completedRows = await env.KHUB_DB.prepare(
+    `SELECT DISTINCT c.categoryId FROM lesson_progress lp
+     JOIN lessons l ON l.id = lp.lessonId AND l.deletedAt IS NULL
+     JOIN courses c ON c.id = l.courseId AND c.deletedAt IS NULL
+     WHERE lp.userId = ? AND c.categoryId IS NOT NULL`
+  ).bind(user.id).all();
+
+  const enrolledRows = await env.KHUB_DB.prepare(
+    `SELECT DISTINCT c.categoryId FROM subscriptions s
+     JOIN courses c ON c.id = s.courseId AND c.deletedAt IS NULL
+     WHERE s.userEmail = ? AND c.categoryId IS NOT NULL`
+  ).bind(user.email).all();
+
+  const categoryIds = new Set();
+  (completedRows.results || []).forEach((r) => { if (r.categoryId) categoryIds.add(r.categoryId); });
+  (enrolledRows.results || []).forEach((r) => { if (r.categoryId) categoryIds.add(r.categoryId); });
+
+  // Get enrolled course IDs to exclude
+  const enrolledCourseRows = await env.KHUB_DB.prepare(
+    'SELECT courseId FROM subscriptions WHERE userEmail = ?'
+  ).bind(user.email).all();
+  const enrolledCourseIds = new Set((enrolledCourseRows.results || []).map((r) => r.courseId));
+
+  // Recommend courses in the same categories that the user hasn't enrolled in
+  let recommendations = [];
+  if (categoryIds.size > 0) {
+    const catList = Array.from(categoryIds);
+    const placeholders = catList.map(() => '?').join(',');
+    const rows = await env.KHUB_DB.prepare(
+      `SELECT c.id, c.title, c.description, c.price, c.cover, c.level, c.durationHours,
+              c.categoryId, c.instructorId,
+              AVG(r.rating) AS averageRating, COUNT(r.id) AS reviewCount
+       FROM courses c
+       LEFT JOIN reviews r ON r.courseId = c.id AND r.deletedAt IS NULL
+       WHERE c.deletedAt IS NULL AND c.published = 1 AND c.categoryId IN (${placeholders})
+       GROUP BY c.id
+       ORDER BY averageRating DESC, reviewCount DESC
+       LIMIT 10`
+    ).bind(...catList).all();
+
+    recommendations = (rows.results || []).map((row) => ({
+      ...row,
+      averageRating: Number(row.averageRating) || 0,
+      reviewCount: Number(row.reviewCount) || 0,
+    })).filter((c) => !enrolledCourseIds.has(c.id));
+  }
+
+  // Fallback: popular courses if no category-based recommendations
+  if (recommendations.length === 0) {
+    const rows = await env.KHUB_DB.prepare(
+      `SELECT c.id, c.title, c.description, c.price, c.cover, c.level, c.durationHours,
+              c.categoryId, c.instructorId,
+              0 AS averageRating, 0 AS reviewCount
+       FROM courses c
+       WHERE c.deletedAt IS NULL AND c.published = 1
+       ORDER BY c.createdAt DESC
+       LIMIT 10`
+    ).all();
+    recommendations = rows.results || [];
+  }
+
+  return buildResponse(recommendations, 200, createHeaders(origin));
+}
+
 async function handleApiStreaks(request, env, origin, user) {
   if (!user) {
     return buildResponse({ message: 'Authentication required' }, 401, createHeaders(origin));
@@ -3341,6 +3414,9 @@ async function handleRequest(request, env) {
     }
     if (path === '/api/streaks') {
       return handleApiStreaks(request, env, origin, user);
+    }
+    if (path === '/api/recommendations') {
+      return handleApiRecommendations(request, env, origin, user);
     }
     if (path === '/api/news' || path.startsWith('/api/news/')) {
       return handleApiNews(request, env, origin, user);
