@@ -2409,6 +2409,46 @@ function validateUpload(contentType, size) {
   return { ok: true };
 }
 
+async function handleApiBookmarks(request, env, origin, user) {
+  if (!user) {
+    return buildResponse({ message: 'Authentication required' }, 401, createHeaders(origin));
+  }
+  const url = new URL(request.url);
+  const segments = url.pathname.split('/').filter(Boolean);
+  const lessonId = segments[segments.length - 1];
+
+  if (request.method === 'GET' && url.pathname === '/api/bookmarks') {
+    const rows = await env.KHUB_DB.prepare(
+      'SELECT lb.id, lb.userId, lb.lessonId, lb.createdAt, l.title AS lessonTitle, l.courseId FROM lesson_bookmarks lb LEFT JOIN lessons l ON l.id = lb.lessonId AND l.deletedAt IS NULL WHERE lb.userId = ? ORDER BY lb.createdAt DESC'
+    ).bind(user.id).all();
+    return buildResponse(rows.results || [], 200, createHeaders(origin));
+  }
+
+  if (request.method === 'POST' && url.pathname === '/api/bookmarks') {
+    const body = await request.json().catch(() => ({}));
+    const targetLessonId = String(body.lessonId || '');
+    if (!targetLessonId) {
+      return buildResponse({ message: 'lessonId is required' }, 400, createHeaders(origin));
+    }
+    const lesson = await env.KHUB_DB.prepare('SELECT id FROM lessons WHERE id = ? AND deletedAt IS NULL').bind(targetLessonId).first();
+    if (!lesson) {
+      return buildResponse({ message: 'Lesson not found' }, 404, createHeaders(origin));
+    }
+    const now = new Date().toISOString();
+    await env.KHUB_DB.prepare(
+      'INSERT OR IGNORE INTO lesson_bookmarks (id, userId, lessonId, createdAt) VALUES (?, ?, ?, ?)'
+    ).bind(crypto.randomUUID(), user.id, targetLessonId, now).run();
+    return buildResponse({ userId: user.id, lessonId: targetLessonId, createdAt: now }, 201, createHeaders(origin));
+  }
+
+  if (request.method === 'DELETE' && lessonId && url.pathname.startsWith('/api/bookmarks/')) {
+    await env.KHUB_DB.prepare('DELETE FROM lesson_bookmarks WHERE userId = ? AND lessonId = ?').bind(user.id, lessonId).run();
+    return buildResponse({ ok: true }, 200, createHeaders(origin));
+  }
+
+  return buildResponse({ message: 'Not found' }, 404, createHeaders(origin));
+}
+
 async function handleApiUploads(request, env, origin, user) {
   if (!user) {
     return buildResponse({ message: 'Authentication required' }, 401, createHeaders(origin));
@@ -2991,6 +3031,9 @@ async function handleRequest(request, env) {
     }
     if (path === '/api/subscriptions' || path.startsWith('/api/subscriptions/')) {
       return handleApiSubscriptions(request, env, origin, user);
+    }
+    if (path === '/api/bookmarks' || path.startsWith('/api/bookmarks/')) {
+      return handleApiBookmarks(request, env, origin, user);
     }
     if (path === '/api/uploads' || path.startsWith('/api/uploads/')) {
       return handleApiUploads(request, env, origin, user);
