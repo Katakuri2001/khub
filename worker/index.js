@@ -2409,6 +2409,46 @@ function validateUpload(contentType, size) {
   return { ok: true };
 }
 
+async function handleApiWishlist(request, env, origin, user) {
+  if (!user) {
+    return buildResponse({ message: 'Authentication required' }, 401, createHeaders(origin));
+  }
+  const url = new URL(request.url);
+  const segments = url.pathname.split('/').filter(Boolean);
+  const courseId = segments[segments.length - 1];
+
+  if (request.method === 'GET' && url.pathname === '/api/wishlist') {
+    const rows = await env.KHUB_DB.prepare(
+      'SELECT w.id, w.userId, w.courseId, w.createdAt, c.title AS courseTitle, c.description AS courseDescription FROM wishlists w LEFT JOIN courses c ON c.id = w.courseId AND c.deletedAt IS NULL WHERE w.userId = ? ORDER BY w.createdAt DESC'
+    ).bind(user.id).all();
+    return buildResponse(rows.results || [], 200, createHeaders(origin));
+  }
+
+  if (request.method === 'POST' && url.pathname === '/api/wishlist') {
+    const body = await request.json().catch(() => ({}));
+    const targetCourseId = String(body.courseId || '');
+    if (!targetCourseId) {
+      return buildResponse({ message: 'courseId is required' }, 400, createHeaders(origin));
+    }
+    const course = await env.KHUB_DB.prepare('SELECT id FROM courses WHERE id = ? AND deletedAt IS NULL').bind(targetCourseId).first();
+    if (!course) {
+      return buildResponse({ message: 'Course not found' }, 404, createHeaders(origin));
+    }
+    const now = new Date().toISOString();
+    await env.KHUB_DB.prepare(
+      'INSERT OR IGNORE INTO wishlists (id, userId, courseId, createdAt) VALUES (?, ?, ?, ?)'
+    ).bind(crypto.randomUUID(), user.id, targetCourseId, now).run();
+    return buildResponse({ userId: user.id, courseId: targetCourseId, createdAt: now }, 201, createHeaders(origin));
+  }
+
+  if (request.method === 'DELETE' && courseId && url.pathname.startsWith('/api/wishlist/')) {
+    await env.KHUB_DB.prepare('DELETE FROM wishlists WHERE userId = ? AND courseId = ?').bind(user.id, courseId).run();
+    return buildResponse({ ok: true }, 200, createHeaders(origin));
+  }
+
+  return buildResponse({ message: 'Not found' }, 404, createHeaders(origin));
+}
+
 async function handleApiRecentlyViewed(request, env, origin, user) {
   if (!user) {
     return buildResponse({ message: 'Authentication required' }, 401, createHeaders(origin));
@@ -3116,6 +3156,9 @@ async function handleRequest(request, env) {
     }
     if (path === '/api/recently-viewed') {
       return handleApiRecentlyViewed(request, env, origin, user);
+    }
+    if (path === '/api/wishlist' || path.startsWith('/api/wishlist/')) {
+      return handleApiWishlist(request, env, origin, user);
     }
     if (path === '/api/uploads' || path.startsWith('/api/uploads/')) {
       return handleApiUploads(request, env, origin, user);
