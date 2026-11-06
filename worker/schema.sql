@@ -84,6 +84,7 @@ CREATE TABLE IF NOT EXISTS subscriptions (
   paymentPlan TEXT,
   payments TEXT,
   active INTEGER NOT NULL DEFAULT 1,
+  expiresAt TEXT,
   createdAt TEXT NOT NULL,
   updatedAt TEXT NOT NULL
 );

@@ -987,6 +987,12 @@ async function getAccessLevel(db, user, courseId) {
     .first();
   if (!subRow) return { level: 'free' };
   const sub = normalizeSubscription(subRow);
+
+  // Expired subscriptions are treated as no access
+  if (sub.expiresAt && new Date(sub.expiresAt) <= new Date()) {
+    return { level: 'free', subscription: sub };
+  }
+
   if (sub.paymentPlan === 'half') {
     const payments = Array.isArray(sub.payments) ? sub.payments : [];
     const paidCount = payments.filter((payment) =>
@@ -2264,6 +2270,7 @@ async function handleApiSubscriptions(request, env, origin, user) {
       paymentPlan: plan,
       payments,
       active: false,
+      expiresAt: null,
       createdAt: now,
       updatedAt: now
     };
