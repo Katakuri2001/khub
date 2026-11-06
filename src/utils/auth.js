@@ -2,6 +2,11 @@ const USER_KEY = 'khub_user';
 const AUTH_KEY = 'khub_auth';
 const TOKEN_KEY = 'khub_token';
 
+// Access token is held in module memory only, never in localStorage,
+// to reduce XSS exfiltration surface. The refresh token remains an
+// HttpOnly cookie managed by the Worker.
+let accessToken = null;
+
 export function normalizeUser(s) {
   if (!s) return null;
   const t = s.email || s.username || '';
@@ -39,6 +44,7 @@ export function setStoredUser(s) {
 
 export function clearAuthStorage() {
   try {
+    accessToken = null;
     localStorage.removeItem(USER_KEY);
     localStorage.removeItem(AUTH_KEY);
     localStorage.removeItem(TOKEN_KEY);
@@ -55,7 +61,7 @@ export function setAuthStorage(token, user) {
       localStorage.setItem(USER_KEY, JSON.stringify(r));
       localStorage.setItem(AUTH_KEY, JSON.stringify({ user: r }));
     }
-    if (token) localStorage.setItem(TOKEN_KEY, token);
+    if (token) accessToken = token;
     return true;
   } catch {
     return false;
@@ -63,11 +69,7 @@ export function setAuthStorage(token, user) {
 }
 
 export function getToken() {
-  try {
-    return localStorage.getItem(TOKEN_KEY) || null;
-  } catch {
-    return null;
-  }
+  return accessToken;
 }
 
 export const getUser = getStoredUser;
