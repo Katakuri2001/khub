@@ -109,6 +109,8 @@ CREATE TABLE IF NOT EXISTS lessons (
   pdfUrl TEXT,
   pdfSize INTEGER NOT NULL DEFAULT 0,
   orderIndex INTEGER NOT NULL DEFAULT 0,
+  schedulePublishAt TEXT,
+  isPublished INTEGER NOT NULL DEFAULT 1,
   deletedAt TEXT,
   createdAt TEXT NOT NULL,
   updatedAt TEXT
@@ -174,6 +176,8 @@ CREATE TABLE IF NOT EXISTS reviews (
   comment TEXT,
   deletedAt TEXT,
   verifiedPurchase INTEGER NOT NULL DEFAULT 0,
+  teacherResponse TEXT,
+  respondedAt TEXT,
   createdAt TEXT NOT NULL,
   updatedAt TEXT NOT NULL
 );
@@ -319,3 +323,98 @@ CREATE TABLE IF NOT EXISTS course_answers (
 );
 CREATE INDEX IF NOT EXISTS idx_questions_course ON course_questions(courseId, createdAt DESC);
 CREATE INDEX IF NOT EXISTS idx_answers_question ON course_answers(questionId, createdAt ASC);
+
+CREATE TABLE IF NOT EXISTS assignments (
+  id TEXT PRIMARY KEY,
+  courseId TEXT NOT NULL,
+  lessonId TEXT,
+  title TEXT NOT NULL,
+  instructions TEXT,
+  dueDate TEXT,
+  points INTEGER NOT NULL DEFAULT 100,
+  createdAt TEXT NOT NULL,
+  updatedAt TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_assignments_course ON assignments(courseId);
+
+CREATE TABLE IF NOT EXISTS assignment_submissions (
+  id TEXT PRIMARY KEY,
+  assignmentId TEXT NOT NULL,
+  userId TEXT NOT NULL,
+  userEmail TEXT NOT NULL,
+  content TEXT,
+  fileKey TEXT,
+  fileUrl TEXT,
+  grade INTEGER,
+  feedback TEXT,
+  submittedAt TEXT NOT NULL,
+  gradedAt TEXT,
+  gradedBy TEXT,
+  UNIQUE(assignmentId, userId)
+);
+CREATE INDEX IF NOT EXISTS idx_submissions_assignment ON assignment_submissions(assignmentId);
+CREATE INDEX IF NOT EXISTS idx_submissions_user ON assignment_submissions(userId);
+
+CREATE TABLE IF NOT EXISTS quizzes (
+  id TEXT PRIMARY KEY,
+  courseId TEXT NOT NULL,
+  lessonId TEXT,
+  title TEXT NOT NULL,
+  passingScore INTEGER NOT NULL DEFAULT 70,
+  createdAt TEXT NOT NULL,
+  updatedAt TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS quiz_questions (
+  id TEXT PRIMARY KEY,
+  quizId TEXT NOT NULL,
+  question TEXT NOT NULL,
+  points INTEGER NOT NULL DEFAULT 1,
+  orderIndex INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS quiz_options (
+  id TEXT PRIMARY KEY,
+  questionId TEXT NOT NULL,
+  optionText TEXT NOT NULL,
+  isCorrect INTEGER NOT NULL DEFAULT 0,
+  orderIndex INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS quiz_attempts (
+  id TEXT PRIMARY KEY,
+  quizId TEXT NOT NULL,
+  userId TEXT NOT NULL,
+  score INTEGER NOT NULL,
+  passed INTEGER NOT NULL DEFAULT 0,
+  startedAt TEXT NOT NULL,
+  completedAt TEXT
+);
+CREATE TABLE IF NOT EXISTS quiz_answers (
+  id TEXT PRIMARY KEY,
+  attemptId TEXT NOT NULL,
+  questionId TEXT NOT NULL,
+  optionId TEXT,
+  isCorrect INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_quizzes_course ON quizzes(courseId);
+CREATE INDEX IF NOT EXISTS idx_attempts_user ON quiz_attempts(userId, quizId);
+
+CREATE TABLE IF NOT EXISTS course_announcements (
+  id TEXT PRIMARY KEY,
+  courseId TEXT NOT NULL,
+  authorId TEXT NOT NULL,
+  title TEXT NOT NULL,
+  content TEXT NOT NULL,
+  publishedAt TEXT NOT NULL,
+  createdAt TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_announcements_course ON course_announcements(courseId, publishedAt DESC);
+
+CREATE TABLE IF NOT EXISTS teaching_events (
+  id TEXT PRIMARY KEY,
+  teacherId TEXT NOT NULL,
+  title TEXT NOT NULL,
+  startsAt TEXT NOT NULL,
+  endsAt TEXT NOT NULL,
+  type TEXT,
+  createdAt TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_events_teacher ON teaching_events(teacherId, startsAt);
