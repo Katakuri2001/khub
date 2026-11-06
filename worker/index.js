@@ -1,3 +1,4 @@
+import bcrypt from 'bcryptjs';
 import * as auth from './src/auth.js';
 import { normalizeCourseMetadata, validateCourseMetadata } from './courseMetadata.js';
 
@@ -2301,7 +2302,45 @@ async function handleApiSubscriptions(request, env, origin, user) {
   }
   return buildResponse({ message: 'Not found' }, 404, createHeaders(origin));
 }
- 
+
+const UPLOAD_LIMITS = [
+  { mime: 'application/pdf', maxSize: 100 * 1024 * 1024 },
+  { mimePrefix: 'video/', maxSize: 500 * 1024 * 1024 },
+  { mimePrefix: 'image/', maxSize: 10 * 1024 * 1024 },
+];
+
+function validateUpload(contentType, size) {
+  if (!contentType) {
+    return { ok: false, status: 400, message: 'Content type is required' };
+  }
+
+  let maxSize = null;
+  for (const limit of UPLOAD_LIMITS) {
+    const matches =
+      (limit.mime && contentType === limit.mime) ||
+      (limit.mimePrefix && contentType.startsWith(limit.mimePrefix));
+    if (matches) {
+      maxSize = limit.maxSize;
+      break;
+    }
+  }
+
+  if (maxSize === null) {
+    return { ok: false, status: 400, message: 'Unsupported file type' };
+  }
+
+  if (size > maxSize) {
+    const maxMB = Math.round(maxSize / (1024 * 1024));
+    return {
+      ok: false,
+      status: 413,
+      message: `File too large. Maximum size is ${maxMB} MB.`,
+    };
+  }
+
+  return { ok: true };
+}
+
 async function handleApiUploads(request, env, origin, user) {
   if (!user) {
     return buildResponse({ message: 'Authentication required' }, 401, createHeaders(origin));
@@ -2359,6 +2398,10 @@ async function handleApiUploads(request, env, origin, user) {
     }
     const bytes = new Uint8Array(await file.arrayBuffer());
     const contentType = file.type || 'application/pdf';
+    const pdfValidation = validateUpload(contentType, bytes.byteLength);
+    if (!pdfValidation.ok) {
+      return buildResponse({ message: pdfValidation.message }, pdfValidation.status, createHeaders(origin));
+    }
     const key = `${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9.\-_]/g, '_')}`;
     if (env.KHUB_UPLOADS) {
       await env.KHUB_UPLOADS.put(key, bytes, { httpMetadata: { contentType } });
@@ -2386,6 +2429,10 @@ async function handleApiUploads(request, env, origin, user) {
         }
       const bytes = new Uint8Array(await request.arrayBuffer());
       const contentType = request.headers.get('Content-Type') || 'application/octet-stream';
+      const rawValidation = validateUpload(contentType, bytes.byteLength);
+      if (!rawValidation.ok) {
+        return buildResponse({ message: rawValidation.message }, rawValidation.status, createHeaders(origin));
+      }
       if (env.KHUB_UPLOADS) {
         await env.KHUB_UPLOADS.put(rawKey, bytes, { httpMetadata: { contentType } });
       }
@@ -2409,6 +2456,10 @@ async function handleApiUploads(request, env, origin, user) {
     }
     const bytes = new Uint8Array(await file.arrayBuffer());
     const contentType = file.type || 'application/octet-stream';
+    const formValidation = validateUpload(contentType, bytes.byteLength);
+    if (!formValidation.ok) {
+      return buildResponse({ message: formValidation.message }, formValidation.status, createHeaders(origin));
+    }
     const filename = `${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9.\-_]/g, '_')}`;
     let url;
     if (env.KHUB_UPLOADS) {
