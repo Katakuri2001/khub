@@ -1,6 +1,21 @@
 import * as auth from './src/auth.js';
 import { normalizeCourseMetadata, validateCourseMetadata } from './courseMetadata.js';
 
+// Constants still referenced by local functions in this module
+// (auth helpers were extracted to worker/src/auth.js but local copies remain).
+const DEFAULT_ACCESS_EXPIRES_IN = '15m';
+const DEFAULT_REFRESH_EXPIRES_IN = '7d';
+const DEFAULT_BCRYPT_ROUNDS = 12;
+const DEFAULT_COOKIE_PATH = '/';
+const DEFAULT_COOKIE_SAME_SITE = 'None';
+const DEFAULT_COOKIE_SECURE = 'true';
+const DEFAULT_ALLOWED_METHODS = 'GET,POST,PUT,PATCH,DELETE,OPTIONS';
+const DEFAULT_ALLOWED_HEADERS =
+  'Content-Type,Authorization,X-Requested-With,X-Refresh-Token,Cookie';
+
+const rateLimitStore = new Map();
+const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
+
 function normalizeEmail(email) {
   return String(email || '').trim().toLowerCase();
 }
@@ -798,12 +813,62 @@ async function handleR2Get(request, env, origin) {
   if (!env.KHUB_UPLOADS) {
     return buildResponse({ message: 'Not found' }, 404, createHeaders(origin));
   }
+  const user = await auth.authenticateOptional(request, env);
   const url = new URL(request.url);
   const key = decodeURIComponent(url.pathname.replace(/^\/r2\//, ''));
   const object = await env.KHUB_UPLOADS.get(key);
   if (!object) {
     return buildResponse({ message: 'Not found' }, 404, createHeaders(origin));
   }
+
+  // Determine what this media belongs to and enforce access control.
+  const upload = await queryUploadByFilename(env.KHUB_DB, key);
+
+  if (upload) {
+    // Is this key referenced as lesson media (video or PDF)?
+    const lessonRows = await env.KHUB_DB.prepare(
+      `SELECT courseId FROM lessons
+       WHERE (INSTR(videoUrl, ?) > 0 OR INSTR(pdfUrl, ?) > 0 OR pdfKey = ?)
+       AND deletedAt IS NULL`
+    ).bind(key, key, key).all();
+
+    if (lessonRows.results && lessonRows.results.length > 0) {
+      // Lesson media: require enrollment or staff access.
+      const courseId = lessonRows.results[0].courseId;
+      if (!user) {
+        return buildResponse({ message: 'Authentication required' }, 401, createHeaders(origin));
+      }
+      const role = auth.normalizeRole(user.role);
+      if (!(role === 'admin' || role === 'subadmin')) {
+        const access = await getAccessLevel(env.KHUB_DB, user, courseId);
+        if (access.level === 'anonymous' || access.level === 'free') {
+          return buildResponse({ message: 'Forbidden' }, 403, createHeaders(origin));
+        }
+      }
+    } else {
+      // Not lesson media. Is it a course cover (public)?
+      const courseRows = await env.KHUB_DB.prepare(
+        `SELECT id FROM courses WHERE INSTR(cover, ?) > 0 AND deletedAt IS NULL`
+      ).bind(key).all();
+
+      if (!(courseRows.results && courseRows.results.length > 0)) {
+        // Not a course cover either: other uploads (payment proofs, etc.) require staff.
+        if (!user) {
+          return buildResponse({ message: 'Authentication required' }, 401, createHeaders(origin));
+        }
+        const role = auth.normalizeRole(user.role);
+        if (role !== 'admin' && role !== 'subadmin') {
+          return buildResponse({ message: 'Forbidden' }, 403, createHeaders(origin));
+        }
+      }
+    }
+  } else {
+    // Key not in the uploads table at all: require authentication as a safety measure.
+    if (!user) {
+      return buildResponse({ message: 'Authentication required' }, 401, createHeaders(origin));
+    }
+  }
+
   const headers = new Headers();
   headers.set('Content-Type', object.httpMetadata?.contentType || 'application/octet-stream');
   headers.set('Cache-Control', 'public, max-age=31536000, immutable');
