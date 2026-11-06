@@ -8,6 +8,8 @@ import { getNextLesson, getRequestedLesson } from '../utils/learnerProgress';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { IconPlay, IconLock, IconCheck, IconArrowLeft, IconCalendar, IconBook } from '../components/Icons';
+import BookmarkToggle from '../components/learner/BookmarkToggle';
+import LessonNotes from '../components/learner/LessonNotes';
 
 function toEmbedUrl(url) {
   if (!url) return null;
@@ -113,6 +115,64 @@ export default function CourseAccess() {
   const [loading, setLoading] = useState(true);
   const [meetingSent, setMeetingSent] = useState(false);
   const [sendingMeeting, setSendingMeeting] = useState(false);
+  const [bookmarked, setBookmarked] = useState(false);
+  const [lessonNote, setLessonNote] = useState('');
+
+  const API_BASE = import.meta.env?.VITE_API_URL || 'https://khub-api.kaungsethmue2001.workers.dev';
+  const authHeaders = () => {
+    const token = localStorage.getItem('khub_token');
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  };
+
+  useEffect(() => {
+    if (!activeLesson) return;
+    // Load bookmark status
+    fetch(`${API_BASE}/api/bookmarks`, {
+      headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+      credentials: 'include',
+    })
+      .then((r) => r.json())
+      .then((list) => {
+        const isBookmarked = Array.isArray(list) && list.some((b) => String(b.lessonId) === String(activeLesson.id));
+        setBookmarked(isBookmarked);
+      })
+      .catch(() => {});
+
+    // Load lesson notes
+    fetch(`${API_BASE}/api/notes/${activeLesson.id}`, {
+      headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+      credentials: 'include',
+    })
+      .then((r) => r.json())
+      .then((data) => {
+        setLessonNote(data?.content || '');
+      })
+      .catch(() => setLessonNote(''));
+  }, [activeLesson]);
+
+  const handleBookmarkToggle = async (checked, lessonId) => {
+    const method = checked ? 'POST' : 'DELETE';
+    const url = checked
+      ? `${API_BASE}/api/bookmarks`
+      : `${API_BASE}/api/bookmarks/${lessonId}`;
+    const body = checked ? JSON.stringify({ lessonId }) : undefined;
+    await fetch(url, {
+      method,
+      headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+      credentials: 'include',
+      ...(body ? { body } : {}),
+    });
+    setBookmarked(checked);
+  };
+
+  const handleNoteSave = async (lessonId, content) => {
+    await fetch(`${API_BASE}/api/notes/${lessonId}`, {
+      method: 'PUT',
+      headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ content }),
+    });
+  };
 
   useEffect(() => {
     let alive = true;
@@ -376,15 +436,26 @@ export default function CourseAccess() {
       </div>
 
       {activeLesson && (
-        <LessonPlayer
-          lesson={activeLesson}
-          onClose={() => setActiveLesson(null)}
-          positionSeconds={lessonPositions[String(activeLesson.id)] || 0}
-          onPositionChange={(lessonId, position, duration) => {
-            setLessonPositions((prev) => ({ ...prev, [lessonId]: position }));
-            updateProgressPosition(lessonId, position, duration).catch(() => {});
-          }}
-        />
+        <div className="flex flex-col gap-4">
+          <div className="flex justify-between items-start">
+            <h2 className="text-xl font-bold text-white">{activeLesson.title}</h2>
+            <BookmarkToggle
+              lessonId={activeLesson.id}
+              isBookmarked={bookmarked}
+              onToggle={handleBookmarkToggle}
+            />
+          </div>
+          <LessonNotes lessonId={activeLesson.id} note={lessonNote} onUpdate={handleNoteSave} />
+          <LessonPlayer
+            lesson={activeLesson}
+            onClose={() => setActiveLesson(null)}
+            positionSeconds={lessonPositions[String(activeLesson.id)] || 0}
+            onPositionChange={(lessonId, position, duration) => {
+              setLessonPositions((prev) => ({ ...prev, [lessonId]: position }));
+              updateProgressPosition(lessonId, position, duration).catch(() => {});
+            }}
+          />
+        </div>
       )}
       <Footer />
     </div>
