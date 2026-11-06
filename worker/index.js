@@ -1,17 +1,5 @@
-import bcrypt from 'bcryptjs';
+import * as auth from './src/auth.js';
 import { normalizeCourseMetadata, validateCourseMetadata } from './courseMetadata.js';
-
-const DEFAULT_ACCESS_EXPIRES_IN = '15m';
-const DEFAULT_REFRESH_EXPIRES_IN = '7d';
-const DEFAULT_BCRYPT_ROUNDS = 12;
-const DEFAULT_COOKIE_PATH = '/';
-const DEFAULT_COOKIE_SAME_SITE = 'None';
-const DEFAULT_COOKIE_SECURE = 'true';
-const DEFAULT_ALLOWED_METHODS = 'GET,POST,PUT,PATCH,DELETE,OPTIONS';
-const DEFAULT_ALLOWED_HEADERS = 'Content-Type,Authorization,X-Requested-With,X-Refresh-Token,Cookie';
-
-const rateLimitStore = new Map();
-const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
 
 function normalizeEmail(email) {
   return String(email || '').trim().toLowerCase();
