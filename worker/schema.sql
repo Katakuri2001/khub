@@ -404,6 +404,7 @@ CREATE TABLE IF NOT EXISTS course_announcements (
   title TEXT NOT NULL,
   content TEXT NOT NULL,
   publishedAt TEXT NOT NULL,
+  updatedAt TEXT NOT NULL,
   createdAt TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_announcements_course ON course_announcements(courseId, publishedAt DESC);
@@ -415,6 +416,7 @@ CREATE TABLE IF NOT EXISTS teaching_events (
   startsAt TEXT NOT NULL,
   endsAt TEXT NOT NULL,
   type TEXT,
+  updatedAt TEXT NOT NULL,
   createdAt TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_events_teacher ON teaching_events(teacherId, startsAt);

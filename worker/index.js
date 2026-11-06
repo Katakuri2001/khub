@@ -2201,7 +2201,7 @@ async function handleApiTeacherStudents(request, env, origin, user) {
     return buildResponse({
       courseId,
       userId,
-      totalLessons,
+      totalLessons: total,
       completedLessons: rows.results ? rows.results.length : 0,
       progress: total > 0 ? Math.round((rows.results ? rows.results.length : 0) / total * 100) : 0,
       lessons: (rows.results || []).map((r) => ({
@@ -2291,7 +2291,7 @@ async function handleApiAssignmentSubmissions(request, env, origin, user) {
   const role = normalizeRole(user.role);
   const url = new URL(request.url);
   const segments = url.pathname.split('/').filter(Boolean);
-  const submissionId = segments[segments.length - 1];
+  const submissionId = segments[segments.length - 2];
   if (request.method === 'GET' && url.pathname.match(/^\/api\/assignments\/[^/]+\/submissions$/)) {
     const assignmentId = segments[segments.length - 2];
     const assignment = await env.KHUB_DB.prepare('SELECT * FROM assignments WHERE id = ?').bind(assignmentId).first();
@@ -2506,7 +2506,7 @@ async function handleApiCourseAnnouncements(request, env, origin, user) {
   const url = new URL(request.url);
   const segments = url.pathname.split('/').filter(Boolean);
   const announcementId = segments[segments.length - 1];
-  const courseId = segments[segments.length - 3];
+  const courseId = segments[2];
   if (request.method === 'GET' && url.pathname.match(/^\/api\/courses\/[^/]+\/announcements\/?$/)) {
     const course = await env.KHUB_DB.prepare('SELECT id FROM courses WHERE id = ? AND deletedAt IS NULL').bind(courseId).first();
     if (!course) return buildResponse({ message: 'Course not found' }, 404, createHeaders(origin));
@@ -2610,8 +2610,8 @@ async function handleApiTeachingCalendar(request, env, origin, user) {
     }
     const now = new Date().toISOString();
     await env.KHUB_DB.prepare(
-      'UPDATE teaching_events SET title = ?, startsAt = ?, endsAt = ?, type = ? WHERE id = ?'
-    ).bind(body.title !== undefined ? String(body.title) : existing.title, body.startsAt !== undefined ? String(body.startsAt) : existing.startsAt, body.endsAt !== undefined ? String(body.endsAt) : existing.endsAt, body.type !== undefined ? String(body.type) : existing.type, eventId).run();
+      'UPDATE teaching_events SET title = ?, startsAt = ?, endsAt = ?, type = ?, updatedAt = ? WHERE id = ?'
+    ).bind(body.title !== undefined ? String(body.title) : existing.title, body.startsAt !== undefined ? String(body.startsAt) : existing.startsAt, body.endsAt !== undefined ? String(body.endsAt) : existing.endsAt, body.type !== undefined ? String(body.type) : existing.type, now, eventId).run();
     return buildResponse({ ...existing, ...body, updatedAt: now }, 200, createHeaders(origin));
   }
   if (request.method === 'DELETE' && url.pathname.startsWith('/api/teacher/calendar/')) {
@@ -3951,6 +3951,9 @@ async function handleRequest(request, env) {
 
   if (path.startsWith('/api/')) {
     const user = await authenticateOptional(request, env);
+    if (path.match(/\/api\/courses\/[^/]+\/announcements/)) {
+      return handleApiCourseAnnouncements(request, env, origin, user);
+    }
     if (path === '/api/courses' || path.startsWith('/api/courses/')) {
       if (path.includes('/lessons') || path.includes('/videos')) {
         return handleApiCourses(request, env, origin, user);
@@ -4013,6 +4016,12 @@ async function handleRequest(request, env) {
     }
     if (path.match(/\/api\/teacher\/courses\/[^/]+\/students\/[^/]+\/progress$/)) {
       return handleApiTeacherStudents(request, env, origin, user);
+    }
+    if (path.match(/\/api\/assignments\/[^/]+\/submit$/)) {
+      return handleApiAssignmentSubmissions(request, env, origin, user);
+    }
+    if (path.match(/\/api\/assignments\/[^/]+\/submissions$/)) {
+      return handleApiAssignmentSubmissions(request, env, origin, user);
     }
     if (path === '/api/assignments' || path.startsWith('/api/assignments/')) {
       return handleApiAssignments(request, env, origin, user);
