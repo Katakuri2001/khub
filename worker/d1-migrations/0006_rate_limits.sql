@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS rate_limits (
+  key TEXT PRIMARY KEY,
+  count INTEGER NOT NULL DEFAULT 0,
+  windowStart TEXT NOT NULL,
+  updatedAt TEXT NOT NULL
+);

@@ -13,7 +13,6 @@ const DEFAULT_ALLOWED_METHODS = 'GET,POST,PUT,PATCH,DELETE,OPTIONS';
 const DEFAULT_ALLOWED_HEADERS =
   'Content-Type,Authorization,X-Requested-With,X-Refresh-Token,Cookie';
 
-const rateLimitStore = new Map();
 const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
 
 function normalizeEmail(email) {
@@ -130,15 +129,25 @@ function getRateLimitKey(request, action) {
   return `${action}:${ip}`;
 }
 
-function recordRateLimit(request, action, count) {
+async function recordRateLimit(db, request, action, count) {
   const key = getRateLimitKey(request, action);
-  const now = Date.now();
-  const record = rateLimitStore.get(key) || [];
-  const validSince = now - RATE_LIMIT_WINDOW_MS;
-  const filtered = record.filter((timestamp) => timestamp > validSince);
-  filtered.push(now);
-  rateLimitStore.set(key, filtered);
-  return filtered.length <= count;
+  const now = new Date().toISOString();
+  const windowStart = new Date(Date.now() - RATE_LIMIT_WINDOW_MS).toISOString();
+
+  // Drop expired windows
+  await db.prepare('DELETE FROM rate_limits WHERE windowStart < ?').bind(windowStart).run();
+
+  const row = await db.prepare('SELECT count FROM rate_limits WHERE key = ?').bind(key).first();
+  const currentCount = row ? Number(row.count) : 0;
+  const newCount = currentCount + 1;
+
+  await db.prepare(
+    'INSERT OR REPLACE INTO rate_limits (key, count, windowStart, updatedAt) VALUES (?, ?, ?, ?)'
+  )
+    .bind(key, newCount, now, now)
+    .run();
+
+  return newCount <= count;
 }
 
 function getRateLimit(request, config, action) {
@@ -146,10 +155,10 @@ function getRateLimit(request, config, action) {
   return { action, count };
 }
 
-function isRateLimited(request, config, action) {
+async function isRateLimited(db, request, config, action) {
   const limit = getRateLimit(request, config, action);
   if (!limit.count) return false;
-  return !recordRateLimit(request, limit.action, limit.count);
+  return !(await recordRateLimit(db, request, limit.action, limit.count));
 }
 
 function createHeaders(origin, extra = {}) {
@@ -1307,7 +1316,7 @@ async function authenticateOptional(request, env) {
 
 async function handleRegister(request, env, origin) {
   const config = getConfig(env);
-  if (isRateLimited(request, config, 'AUTH_REGISTER_RATE_LIMIT')) {
+  if (await isRateLimited(env.KHUB_DB, request, config, 'AUTH_REGISTER_RATE_LIMIT')) {
     return buildResponse({ message: 'Too many requests. Please try again later.' }, 429, createHeaders(origin));
   }
   const cookieConfig = buildCookieConfig(config);
@@ -1367,7 +1376,7 @@ async function handleRegister(request, env, origin) {
 
 async function handleLogin(request, env, origin) {
   const config = getConfig(env);
-  if (isRateLimited(request, config, 'AUTH_LOGIN_RATE_LIMIT')) {
+  if (await isRateLimited(env.KHUB_DB, request, config, 'AUTH_LOGIN_RATE_LIMIT')) {
     return buildResponse({ message: 'Too many requests. Please try again later.' }, 429, createHeaders(origin));
   }
   const cookieConfig = buildCookieConfig(config);
@@ -1397,7 +1406,7 @@ async function handleLogin(request, env, origin) {
 
 async function handleRefresh(request, env, origin) {
   const config = getConfig(env);
-  if (isRateLimited(request, config, 'AUTH_REFRESH_RATE_LIMIT')) {
+  if (await isRateLimited(env.KHUB_DB, request, config, 'AUTH_REFRESH_RATE_LIMIT')) {
     return buildResponse({ message: 'Too many requests. Please try again later.' }, 429, createHeaders(origin));
   }
   const cookieConfig = buildCookieConfig(config);
@@ -1632,7 +1641,7 @@ async function handleApiSupport(request, env, origin, user) {
   }
   if (method === 'POST' && request.url.endsWith('/api/support')) {
     const config = getConfig(env);
-    if (isRateLimited(request, config, 'SUPPORT_RATE_LIMIT')) {
+    if (await isRateLimited(env.KHUB_DB, request, config, 'SUPPORT_RATE_LIMIT')) {
       return buildResponse({ message: 'Too many requests. Please try again later.' }, 429, createHeaders(origin));
     }
     const body = await request.json().catch(() => ({}));
@@ -2523,7 +2532,7 @@ async function db_findLesson(db, lessonId) {
 
 async function handlePasswordResetRequest(request, env, origin) {
   const config = getConfig(env);
-  if (isRateLimited(request, config, 'AUTH_PASSWORD_RESET_RATE_LIMIT')) {
+  if (await isRateLimited(env.KHUB_DB, request, config, 'AUTH_PASSWORD_RESET_RATE_LIMIT')) {
     return buildResponse({ message: 'Too many requests. Please try again later.' }, 429, createHeaders(origin));
   }
   if (!env.EMAIL || !env.PASSWORD_RESET_FROM) {
@@ -2581,7 +2590,7 @@ async function handlePasswordResetRequest(request, env, origin) {
 
 async function handlePasswordResetConfirm(request, env, origin) {
   const config = getConfig(env);
-  if (isRateLimited(request, config, 'AUTH_PASSWORD_RESET_CONFIRM_RATE_LIMIT')) {
+  if (await isRateLimited(env.KHUB_DB, request, config, 'AUTH_PASSWORD_RESET_CONFIRM_RATE_LIMIT')) {
     return buildResponse({ message: 'Too many requests. Please try again later.' }, 429, createHeaders(origin));
   }
   const body = await request.json().catch(() => ({}));
@@ -2615,7 +2624,7 @@ async function handlePasswordResetConfirm(request, env, origin) {
 
 async function handleChangePassword(request, env, origin) {
   const config = getConfig(env);
-  if (isRateLimited(request, config, 'AUTH_PASSWORD_RESET_CONFIRM_RATE_LIMIT')) {
+  if (await isRateLimited(env.KHUB_DB, request, config, 'AUTH_PASSWORD_RESET_CONFIRM_RATE_LIMIT')) {
     return buildResponse({ message: 'Too many requests. Please try again later.' }, 429, createHeaders(origin));
   }
   const currentUser = await authenticateAccessToken(request, env);
@@ -2657,7 +2666,7 @@ async function handleChangePassword(request, env, origin) {
 
 async function handleEmailVerificationResend(request, env, origin) {
   const config = getConfig(env);
-  if (isRateLimited(request, config, 'AUTH_EMAIL_VERIFICATION_RATE_LIMIT')) {
+  if (await isRateLimited(env.KHUB_DB, request, config, 'AUTH_EMAIL_VERIFICATION_RATE_LIMIT')) {
     return buildResponse({ message: 'Too many requests. Please try again later.' }, 429, createHeaders(origin));
   }
   const body = await request.json().catch(() => ({}));
@@ -2687,7 +2696,7 @@ async function handleEmailVerificationResend(request, env, origin) {
 
 async function handleEmailVerificationConfirm(request, env, origin) {
   const config = getConfig(env);
-  if (isRateLimited(request, config, 'AUTH_EMAIL_VERIFICATION_RATE_LIMIT')) {
+  if (await isRateLimited(env.KHUB_DB, request, config, 'AUTH_EMAIL_VERIFICATION_RATE_LIMIT')) {
     return buildResponse({ message: 'Too many requests. Please try again later.' }, 429, createHeaders(origin));
   }
   const body = await request.json().catch(() => ({}));
