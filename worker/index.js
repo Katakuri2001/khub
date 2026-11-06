@@ -1794,6 +1794,7 @@ async function handleAdminUsers(request, env, origin, user) {
     }
     await softDeleteRowById(env.KHUB_DB, 'users', segments[2]);
     await revokeUserRefreshSessions(env.KHUB_DB, segments[2]);
+    await auditLog(env, user, 'user.delete', 'user', segments[2], null, request);
     return buildResponse({ ok: true }, 200, createHeaders(origin));
   }
   if (request.method === 'DELETE' && segments.length === 3 && segments[1] === 'teachers') {
@@ -1801,6 +1802,7 @@ async function handleAdminUsers(request, env, origin, user) {
       return buildResponse({ message: 'Only admins can delete teachers' }, 403, createHeaders(origin));
     }
     await softDeleteRowById(env.KHUB_DB, 'teachers', segments[2]);
+    await auditLog(env, user, 'teacher.delete', 'teacher', segments[2], null, request);
     return buildResponse({ ok: true }, 200, createHeaders(origin));
   }
   return buildResponse({ message: 'Not found' }, 404, createHeaders(origin));
@@ -1893,6 +1895,10 @@ async function handleApiCourses(request, env, origin, user) {
     const validationError = await validateCourse(env.KHUB_DB, course, { requireReady: course.published });
     if (validationError) return buildResponse({ message: validationError }, 400, createHeaders(origin));
     await insertCourse(env.KHUB_DB, course);
+    await auditLog(env, user, 'course.create', 'course', course.id, {
+      title: course.title,
+      author: course.author,
+    }, request);
     return buildResponse(normalizeCourse(course), 201, createHeaders(origin));
   }
  
@@ -1968,6 +1974,10 @@ async function handleApiCourses(request, env, origin, user) {
     });
     if (validationError) return buildResponse({ message: validationError }, 400, createHeaders(origin));
     const updated = await updateCourse(env.KHUB_DB, courseId, patch);
+    await auditLog(env, user, 'course.update', 'course', courseId, {
+      title: patch.title,
+      published: patch.published,
+    }, request);
     if (!updated) return buildResponse({ message: 'Course not found' }, 404, createHeaders(origin));
     return buildResponse(updated, 200, createHeaders(origin));
   }
@@ -1977,6 +1987,7 @@ async function handleApiCourses(request, env, origin, user) {
       return buildResponse({ message: 'Only admin may delete' }, 403, createHeaders(origin));
     }
     await deleteCourse(env.KHUB_DB, courseId);
+    await auditLog(env, user, 'course.delete', 'course', courseId, null, request);
     return buildResponse({ ok: true }, 200, createHeaders(origin));
   }
  
@@ -2017,6 +2028,11 @@ async function handleApiTeachers(request, env, origin, user) {
       updatedAt: new Date().toISOString()
     };
     await insertTeacher(env.KHUB_DB, teacher);
+    await auditLog(env, user, 'teacher.create', 'teacher', teacher.id, {
+      name: teacher.name,
+      email: teacher.email,
+      permitted: teacher.permitted,
+    }, request);
     const anyUserRow = await env.KHUB_DB.prepare('SELECT * FROM users WHERE email = ? LIMIT 1').bind(teacher.email).first();
     if (!anyUserRow) {
       const config = getConfig(env);
@@ -2047,6 +2063,11 @@ async function handleApiTeachers(request, env, origin, user) {
     }
     const body = await request.json().catch(() => ({}));
     const updated = await updateTeacher(env.KHUB_DB, teacherId, body);
+    await auditLog(env, user, 'teacher.update', 'teacher', teacherId, {
+      name: body.name,
+      email: body.email,
+      permitted: body.permitted,
+    }, request);
     if (!updated) return buildResponse({ message: 'Teacher not found' }, 404, createHeaders(origin));
     return buildResponse(updated, 200, createHeaders(origin));
   }
@@ -2056,6 +2077,7 @@ async function handleApiTeachers(request, env, origin, user) {
       return buildResponse({ message: 'Only admins may delete teacher accounts' }, 403, createHeaders(origin));
     }
     await softDeleteRowById(env.KHUB_DB, 'teachers', teacherId);
+    await auditLog(env, user, 'teacher.delete', 'teacher', teacherId, null, request);
     return buildResponse({ ok: true }, 200, createHeaders(origin));
   }
  
@@ -2124,6 +2146,30 @@ async function handleApiNotifications(request, env, origin, user) {
   return buildResponse({ message: 'Not found' }, 404, createHeaders(origin));
 }
  
+async function auditLog(env, user, action, resourceType, resourceId, metadata, request) {
+  try {
+    await env.KHUB_DB.prepare(
+      `INSERT INTO audit_logs (id, actorId, actorEmail, actorRole, action, resourceType, resourceId, metadata, ipAddress, userAgent, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+      .bind(
+        crypto.randomUUID(),
+        user?.id || null,
+        user?.email || null,
+        user?.role || null,
+        action,
+        resourceType,
+        resourceId || null,
+        metadata ? JSON.stringify(metadata) : null,
+        request.headers.get('CF-Connecting-IP') || request.headers.get('X-Forwarded-For') || '',
+        request.headers.get('User-Agent') || '',
+        new Date().toISOString()
+      )
+      .run();
+  } catch {
+    // Audit logging must not fail the primary request
+  }
+}
+
 async function handleApiSubscriptions(request, env, origin, user) {
   if (!user) {
     return buildResponse({ message: 'Authentication required' }, 401, createHeaders(origin));
@@ -2222,6 +2268,11 @@ async function handleApiSubscriptions(request, env, origin, user) {
       updatedAt: now
     };
     await insertSubscription(env.KHUB_DB, subscription);
+    await auditLog(env, user, 'subscription.create', 'subscription', subscription.id, {
+      courseId,
+      userEmail: targetEmail,
+      paymentPlan: plan,
+    }, request);
     return buildResponse({ ...normalizeSubscription(subscription), message: 'Subscription created. Awaiting admin approval.' }, 201, createHeaders(origin));
   }
   if (request.method === 'POST' && url.pathname.endsWith('/pay')) {
@@ -2251,6 +2302,9 @@ async function handleApiSubscriptions(request, env, origin, user) {
     unpaid.at = new Date().toISOString();
     if (screenshotUrl) unpaid.screenshotUrl = screenshotUrl;
     const updated = await updateSubscription(env.KHUB_DB, subscriptionId, { payments });
+    await auditLog(env, user, 'subscription.pay', 'subscription', subscriptionId, {
+      screenshotUrl,
+    }, request);
     return buildResponse({ ...normalizeSubscription(updated), message: 'Final payment submitted. Awaiting admin approval.' }, 200, createHeaders(origin));
   }
   if (request.method === 'POST' && segments.length === 4 && segments[3] === 'reject') {
@@ -2278,6 +2332,9 @@ async function handleApiSubscriptions(request, env, origin, user) {
       reviewedAt: new Date().toISOString()
     };
     const updated = await updateSubscription(env.KHUB_DB, subscriptionId, { payments });
+    await auditLog(env, user, 'subscription.reject', 'subscription', subscriptionId, {
+      reason,
+    }, request);
     return buildResponse({ ...normalizeSubscription(updated), message: 'Payment rejected. The learner can submit new proof.' }, 200, createHeaders(origin));
   }
   if (request.method === 'PUT' && segments.length === 3 && subscriptionId) {
@@ -2298,6 +2355,10 @@ async function handleApiSubscriptions(request, env, origin, user) {
     if (typeof body.paymentPlan === 'string' && body.paymentPlan) patch.paymentPlan = body.paymentPlan;
     if (Array.isArray(body.payments)) patch.payments = body.payments;
     const updated = await updateSubscription(env.KHUB_DB, subscriptionId, patch);
+    await auditLog(env, user, 'subscription.update', 'subscription', subscriptionId, {
+      active: patch.active,
+      paymentPlan: patch.paymentPlan,
+    }, request);
     return buildResponse(normalizeSubscription(updated), 200, createHeaders(origin));
   }
   return buildResponse({ message: 'Not found' }, 404, createHeaders(origin));
