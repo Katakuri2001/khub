@@ -1121,12 +1121,16 @@ async function listPopularCourses(db, limit = 6) {
 async function upsertLessonProgress(db, entry) {
   const existing = await db.prepare('SELECT id FROM lesson_progress WHERE userId = ? AND lessonId = ?').bind(entry.userId, entry.lessonId).first();
   if (existing) {
-    await db.prepare('UPDATE lesson_progress SET completedAt = ?, courseId = ? WHERE id = ?').bind(entry.completedAt, entry.courseId, existing.id).run();
+    await db.prepare(
+      'UPDATE lesson_progress SET completedAt = ?, courseId = ?, positionSeconds = ?, durationSeconds = ?, updatedAt = ? WHERE id = ?'
+    ).bind(entry.completedAt, entry.courseId, entry.positionSeconds || 0, entry.durationSeconds || 0, entry.completedAt, existing.id).run();
     return { ...entry, id: existing.id };
   }
   const id = crypto.randomUUID();
-  await db.prepare('INSERT INTO lesson_progress (id, userId, courseId, lessonId, completedAt) VALUES (?, ?, ?, ?, ?)')
-    .bind(id, entry.userId, entry.courseId, entry.lessonId, entry.completedAt)
+  await db.prepare(
+    'INSERT INTO lesson_progress (id, userId, courseId, lessonId, completedAt, positionSeconds, durationSeconds, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+  )
+    .bind(id, entry.userId, entry.courseId, entry.lessonId, entry.completedAt, entry.positionSeconds || 0, entry.durationSeconds || 0, entry.completedAt)
     .run();
   return { ...entry, id };
 }
@@ -2777,6 +2781,60 @@ async function handleApiReviews(request, env, origin, user) {
   return buildResponse({ message: 'Not found' }, 404, createHeaders(origin));
 }
 
+async function updateUserStreak(db, userId, activityDate) {
+  const activityDay = activityDate.slice(0, 10);
+  const existing = await db.prepare('SELECT * FROM user_streaks WHERE userId = ?').bind(userId).first();
+  const now = new Date().toISOString();
+
+  if (!existing) {
+    await db.prepare(
+      'INSERT INTO user_streaks (id, userId, currentStreak, longestStreak, lastActivityDate, updatedAt) VALUES (?, ?, 1, 1, ?, ?)'
+    ).bind(crypto.randomUUID(), userId, activityDay, now).run();
+    return { currentStreak: 1, longestStreak: 1 };
+  }
+
+  let currentStreak = Number(existing.currentStreak || 0);
+  let longestStreak = Number(existing.longestStreak || 0);
+  const lastActivity = existing.lastActivityDate ? existing.lastActivityDate.slice(0, 10) : null;
+
+  if (lastActivity === activityDay) {
+    // Same day, no streak change
+    return { currentStreak, longestStreak };
+  }
+
+  const lastDate = lastActivity ? new Date(lastActivity) : null;
+  const activityDateObj = new Date(activityDay);
+  const diffDays = lastDate ? Math.ceil((activityDateObj - lastDate) / (1000 * 60 * 60 * 24)) : 1;
+
+  if (diffDays === 1) {
+    currentStreak += 1;
+  } else if (diffDays > 1) {
+    currentStreak = 1;
+  }
+
+  if (currentStreak > longestStreak) {
+    longestStreak = currentStreak;
+  }
+
+  await db.prepare(
+    'UPDATE user_streaks SET currentStreak = ?, longestStreak = ?, lastActivityDate = ?, updatedAt = ? WHERE userId = ?'
+  ).bind(currentStreak, longestStreak, activityDay, now, userId).run();
+
+  return { currentStreak, longestStreak };
+}
+
+async function handleApiStreaks(request, env, origin, user) {
+  if (!user) {
+    return buildResponse({ message: 'Authentication required' }, 401, createHeaders(origin));
+  }
+  const url = new URL(request.url);
+  if (request.method === 'GET' && url.pathname === '/api/streaks') {
+    const row = await env.KHUB_DB.prepare('SELECT currentStreak, longestStreak, lastActivityDate FROM user_streaks WHERE userId = ?').bind(user.id).first();
+    return buildResponse(row || { currentStreak: 0, longestStreak: 0, lastActivityDate: null }, 200, createHeaders(origin));
+  }
+  return buildResponse({ message: 'Not found' }, 404, createHeaders(origin));
+}
+
 async function handleApiProgress(request, env, origin, user) {
   if (!user) {
     return buildResponse({ message: 'Authentication required' }, 401, createHeaders(origin));
@@ -2795,12 +2853,18 @@ async function handleApiProgress(request, env, origin, user) {
     }
     const lessonRow = await db_findLesson(env.KHUB_DB, lessonId);
     if (!lessonRow) return buildResponse({ message: 'Lesson not found' }, 404, createHeaders(origin));
+    const now = new Date().toISOString();
+    const positionSeconds = Number(body.positionSeconds || 0);
+    const durationSeconds = Number(body.durationSeconds || 0);
     const entry = await upsertLessonProgress(env.KHUB_DB, {
       userId: user.id,
       courseId: lessonRow.courseId ?? lessonRow.course_id,
       lessonId,
-      completedAt: new Date().toISOString()
+      completedAt: now,
+      positionSeconds,
+      durationSeconds,
     });
+    await updateUserStreak(env.KHUB_DB, user.id, now);
     return buildResponse(entry, 201, createHeaders(origin));
   }
   if (request.method === 'DELETE' && url.pathname === '/api/progress') {
@@ -3123,6 +3187,9 @@ async function handleRequest(request, env) {
     }
     if (path === '/api/progress') {
       return handleApiProgress(request, env, origin, user);
+    }
+    if (path === '/api/streaks') {
+      return handleApiStreaks(request, env, origin, user);
     }
     if (path === '/api/news' || path.startsWith('/api/news/')) {
       return handleApiNews(request, env, origin, user);
