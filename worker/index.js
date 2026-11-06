@@ -1817,7 +1817,86 @@ async function handleAdminUsers(request, env, origin, user) {
   }
   return buildResponse({ message: 'Not found' }, 404, createHeaders(origin));
 }
- 
+
+async function handleApiCourseQA(request, env, origin, user) {
+  if (!user) {
+    return buildResponse({ message: 'Authentication required' }, 401, createHeaders(origin));
+  }
+  const url = new URL(request.url);
+  const segments = url.pathname.split('/').filter(Boolean);
+  const role = normalizeRole(user.role);
+  const isStaff = role === 'admin' || role === 'subadmin';
+
+  // GET/POST /api/courses/:courseId/questions
+  if (segments.length === 4 && segments[1] === 'courses' && segments[3] === 'questions') {
+    const courseId = segments[2];
+    if (request.method === 'GET') {
+      // Verify course exists and user has access
+      const course = await env.KHUB_DB.prepare('SELECT id FROM courses WHERE id = ? AND deletedAt IS NULL').bind(courseId).first();
+      if (!course) return buildResponse({ message: 'Course not found' }, 404, createHeaders(origin));
+
+      const access = await getAccessLevel(env.KHUB_DB, user, courseId);
+      if (access.level === 'anonymous') return buildResponse({ message: 'Forbidden' }, 403, createHeaders(origin));
+
+      const rows = await env.KHUB_DB.prepare(
+        'SELECT cq.id, cq.courseId, cq.lessonId, cq.userId, cq.userEmail, cq.username, cq.title, cq.content, cq.createdAt, cq.updatedAt FROM course_questions cq WHERE cq.courseId = ? ORDER BY cq.createdAt DESC'
+      ).bind(courseId).all();
+      return buildResponse(rows.results || [], 200, createHeaders(origin));
+    }
+    if (request.method === 'POST') {
+      const body = await request.json().catch(() => ({}));
+      const title = String(body.title || '').trim();
+      const content = String(body.content || '').trim();
+      const lessonId = body.lessonId || null;
+      if (!title || !content) {
+        return buildResponse({ message: 'Title and content are required' }, 400, createHeaders(origin));
+      }
+      const now = new Date().toISOString();
+      await env.KHUB_DB.prepare(
+        'INSERT INTO course_questions (id, courseId, lessonId, userId, userEmail, username, title, content, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+      ).bind(crypto.randomUUID(), courseId, lessonId, user.id, user.email, user.username || user.name || user.email, title, content, now, now).run();
+      return buildResponse({ message: 'Question posted' }, 201, createHeaders(origin));
+    }
+  }
+
+  // POST /api/questions/:questionId/answers
+  if (segments.length === 4 && segments[1] === 'questions' && segments[3] === 'answers') {
+    const questionId = segments[2];
+    if (request.method === 'POST') {
+      const body = await request.json().catch(() => ({}));
+      const content = String(body.content || '').trim();
+      if (!content) {
+        return buildResponse({ message: 'Content is required' }, 400, createHeaders(origin));
+      }
+      const question = await env.KHUB_DB.prepare('SELECT * FROM course_questions WHERE id = ?').bind(questionId).first();
+      if (!question) return buildResponse({ message: 'Question not found' }, 404, createHeaders(origin));
+      const now = new Date().toISOString();
+      await env.KHUB_DB.prepare(
+        'INSERT INTO course_answers (id, questionId, userId, userEmail, content, isAccepted, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, 0, ?, ?)'
+      ).bind(crypto.randomUUID(), questionId, user.id, user.email, content, now, now).run();
+      return buildResponse({ message: 'Answer posted' }, 201, createHeaders(origin));
+    }
+  }
+
+  // PUT /api/answers/:answerId/accept
+  if (segments.length === 4 && segments[1] === 'answers' && segments[3] === 'accept') {
+    const answerId = segments[2];
+    if (request.method === 'PUT') {
+      const answer = await env.KHUB_DB.prepare('SELECT a.*, q.userId AS questionUserId FROM course_answers a JOIN course_questions q ON q.id = a.questionId WHERE a.id = ?').bind(answerId).first();
+      if (!answer) return buildResponse({ message: 'Answer not found' }, 404, createHeaders(origin));
+      if (String(answer.questionUserId).toLowerCase() !== String(user.email).toLowerCase() && !isStaff) {
+        return buildResponse({ message: 'Only the question author or staff can accept answers' }, 403, createHeaders(origin));
+      }
+      // Unset any previously accepted answer for this question
+      await env.KHUB_DB.prepare('UPDATE course_answers SET isAccepted = 0 WHERE questionId = ?').bind(answer.questionId).run();
+      await env.KHUB_DB.prepare('UPDATE course_answers SET isAccepted = 1 WHERE id = ?').bind(answerId).run();
+      return buildResponse({ message: 'Answer accepted' }, 200, createHeaders(origin));
+    }
+  }
+
+  return buildResponse({ message: 'Not found' }, 404, createHeaders(origin));
+}
+
 async function handleApiCourses(request, env, origin, user) {
   const method = request.method;
   const url = new URL(request.url);
@@ -3230,8 +3309,20 @@ async function handleRequest(request, env) {
 
   if (path.startsWith('/api/')) {
     const user = await authenticateOptional(request, env);
-    if ((path === '/api/courses' || path.startsWith('/api/courses/')) && !path.includes('/lessons') && !path.includes('/videos')) {
+    if (path === '/api/courses' || path.startsWith('/api/courses/')) {
+      if (path.includes('/lessons') || path.includes('/videos')) {
+        return handleApiCourses(request, env, origin, user);
+      }
+      if (path.match(/\/api\/courses\/[^/]+\/questions$/)) {
+        return handleApiCourseQA(request, env, origin, user);
+      }
       return handleApiCourses(request, env, origin, user);
+    }
+    if (path.match(/\/api\/questions\/[^/]+\/answers$/)) {
+      return handleApiCourseQA(request, env, origin, user);
+    }
+    if (path.match(/\/api\/answers\/[^/]+\/accept$/)) {
+      return handleApiCourseQA(request, env, origin, user);
     }
     if (path.startsWith('/api/courses/') && (path.endsWith('/lessons') || path.includes('/lessons/') || path.endsWith('/videos'))) {
       return handleApiLessons(request, env, origin, user);
