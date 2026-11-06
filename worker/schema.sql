@@ -184,6 +184,9 @@ CREATE TABLE IF NOT EXISTS lesson_progress (
   courseId TEXT NOT NULL,
   lessonId TEXT NOT NULL,
   completedAt TEXT NOT NULL,
+  positionSeconds INTEGER NOT NULL DEFAULT 0,
+  durationSeconds INTEGER NOT NULL DEFAULT 0,
+  updatedAt TEXT,
   UNIQUE(userId, lessonId)
 );
 
@@ -222,3 +225,97 @@ CREATE TABLE IF NOT EXISTS rate_limits (
   windowStart TEXT NOT NULL,
   updatedAt TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS lesson_bookmarks (
+  id TEXT PRIMARY KEY,
+  userId TEXT NOT NULL,
+  lessonId TEXT NOT NULL,
+  createdAt TEXT NOT NULL,
+  UNIQUE(userId, lessonId)
+);
+CREATE INDEX IF NOT EXISTS idx_bookmarks_user ON lesson_bookmarks(userId);
+CREATE INDEX IF NOT EXISTS idx_bookmarks_lesson ON lesson_bookmarks(lessonId);
+
+CREATE TABLE IF NOT EXISTS lesson_notes (
+  id TEXT PRIMARY KEY,
+  userId TEXT NOT NULL,
+  lessonId TEXT NOT NULL,
+  content TEXT NOT NULL DEFAULT '',
+  updatedAt TEXT NOT NULL,
+  UNIQUE(userId, lessonId)
+);
+CREATE INDEX IF NOT EXISTS idx_notes_user ON lesson_notes(userId);
+CREATE INDEX IF NOT EXISTS idx_notes_lesson ON lesson_notes(lessonId);
+
+CREATE TABLE IF NOT EXISTS recently_viewed (
+  id TEXT PRIMARY KEY,
+  userId TEXT NOT NULL,
+  courseId TEXT NOT NULL,
+  viewedAt TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_recently_viewed_user ON recently_viewed(userId, viewedAt DESC);
+CREATE INDEX IF NOT EXISTS idx_recently_viewed_course ON recently_viewed(courseId);
+
+CREATE TABLE IF NOT EXISTS wishlists (
+  id TEXT PRIMARY KEY,
+  userId TEXT NOT NULL,
+  courseId TEXT NOT NULL,
+  createdAt TEXT NOT NULL,
+  UNIQUE(userId, courseId)
+);
+CREATE INDEX IF NOT EXISTS idx_wishlists_user ON wishlists(userId);
+CREATE INDEX IF NOT EXISTS idx_wishlists_course ON wishlists(courseId);
+
+CREATE TABLE IF NOT EXISTS user_streaks (
+  id TEXT PRIMARY KEY,
+  userId TEXT NOT NULL UNIQUE,
+  currentStreak INTEGER NOT NULL DEFAULT 0,
+  longestStreak INTEGER NOT NULL DEFAULT 0,
+  lastActivityDate TEXT,
+  updatedAt TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_streaks_user ON user_streaks(userId);
+
+CREATE TABLE IF NOT EXISTS notification_preferences (
+  id TEXT PRIMARY KEY,
+  userId TEXT NOT NULL UNIQUE,
+  emailEnabled INTEGER NOT NULL DEFAULT 0,
+  pushEnabled INTEGER NOT NULL DEFAULT 1,
+  categories TEXT,
+  updatedAt TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_prefs_user ON notification_preferences(userId);
+
+CREATE TABLE IF NOT EXISTS user_notification_read (
+  id TEXT PRIMARY KEY,
+  userId TEXT NOT NULL,
+  notificationId TEXT NOT NULL,
+  readAt TEXT NOT NULL,
+  UNIQUE(userId, notificationId)
+);
+CREATE INDEX IF NOT EXISTS idx_read_user ON user_notification_read(userId);
+
+CREATE TABLE IF NOT EXISTS course_questions (
+  id TEXT PRIMARY KEY,
+  courseId TEXT NOT NULL,
+  lessonId TEXT,
+  userId TEXT NOT NULL,
+  userEmail TEXT NOT NULL,
+  username TEXT,
+  title TEXT NOT NULL,
+  content TEXT NOT NULL,
+  createdAt TEXT NOT NULL,
+  updatedAt TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS course_answers (
+  id TEXT PRIMARY KEY,
+  questionId TEXT NOT NULL,
+  userId TEXT NOT NULL,
+  userEmail TEXT NOT NULL,
+  content TEXT NOT NULL,
+  isAccepted INTEGER NOT NULL DEFAULT 0,
+  createdAt TEXT NOT NULL,
+  updatedAt TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_questions_course ON course_questions(courseId, createdAt DESC);
+CREATE INDEX IF NOT EXISTS idx_answers_question ON course_answers(questionId, createdAt ASC);
