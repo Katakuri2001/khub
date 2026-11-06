@@ -2099,7 +2099,8 @@ async function handleApiNotifications(request, env, origin, user) {
     return buildResponse({ message: 'Authentication required' }, 401, createHeaders(origin));
   }
   const url = new URL(request.url);
-  const notificationId = url.pathname.split('/').pop();
+  const segments = url.pathname.split('/').filter(Boolean);
+  const notificationId = segments[segments.length - 1];
   const role = normalizeRole(user.role);
   const isStaff = role === 'admin' || role === 'subadmin';
   if (request.method === 'GET' && url.pathname === '/api/notifications') {
@@ -2141,7 +2142,9 @@ async function handleApiNotifications(request, env, origin, user) {
     await insertNotification(env.KHUB_DB, notification);
     return buildResponse(notification, 201, createHeaders(origin));
   }
-  if (request.method === 'PUT' && notificationId) {
+  // Skip special sub-routes for the general PUT handler
+  if (notificationId !== 'preferences' && notificationId !== 'unread-count' && notificationId !== 'read') {
+    if (request.method === 'PUT' && notificationId) {
     const existing = await queryRowById(env.KHUB_DB, 'notifications', notificationId);
     if (!existing) return buildResponse({ message: 'Notification not found' }, 404, createHeaders(origin));
     const canModify = isStaff
@@ -2153,6 +2156,63 @@ async function handleApiNotifications(request, env, origin, user) {
     const updated = await updateNotification(env.KHUB_DB, notificationId, body);
     return buildResponse(updated, 200, createHeaders(origin));
   }
+}
+
+  // Notification preferences
+  if (notificationId === 'preferences' && url.pathname === '/api/notifications/preferences') {
+    if (request.method === 'GET') {
+      let prefs = await env.KHUB_DB.prepare('SELECT * FROM notification_preferences WHERE userId = ?').bind(user.id).first();
+      if (!prefs) {
+        const now = new Date().toISOString();
+        await env.KHUB_DB.prepare(
+          'INSERT INTO notification_preferences (id, userId, emailEnabled, pushEnabled, categories, updatedAt) VALUES (?, ?, 0, 1, NULL, ?)'
+        ).bind(crypto.randomUUID(), user.id, now).run();
+        prefs = { userId: user.id, emailEnabled: 0, pushEnabled: 1, categories: null, updatedAt: now };
+      }
+      return buildResponse(prefs, 200, createHeaders(origin));
+    }
+    if (request.method === 'PUT') {
+      const body = await request.json().catch(() => ({}));
+      const now = new Date().toISOString();
+      const emailEnabled = body.emailEnabled !== undefined ? (body.emailEnabled ? 1 : 0) : 0;
+      const pushEnabled = body.pushEnabled !== undefined ? (body.pushEnabled ? 1 : 0) : 1;
+      const categories = body.categories !== undefined ? JSON.stringify(body.categories) : null;
+      await env.KHUB_DB.prepare(
+        'INSERT OR REPLACE INTO notification_preferences (id, userId, emailEnabled, pushEnabled, categories, updatedAt) VALUES (COALESCE((SELECT id FROM notification_preferences WHERE userId = ?), ?), ?, ?, ?, ?, ?)'
+      ).bind(user.id, crypto.randomUUID(), user.id, emailEnabled, pushEnabled, categories, now).run();
+      return buildResponse({ userId: user.id, emailEnabled, pushEnabled, categories, updatedAt: now }, 200, createHeaders(origin));
+    }
+  }
+
+  // Unread count
+  if (notificationId === 'unread-count' && url.pathname === '/api/notifications/unread-count') {
+    if (request.method === 'GET') {
+      const count = await env.KHUB_DB.prepare(
+        'SELECT COUNT(*) AS total FROM notifications n LEFT JOIN user_notification_read unr ON unr.notificationId = n.id AND unr.userId = ? WHERE (n.toEmail = ? OR n.toRole = ? OR n.fromEmail = ?) AND unr.id IS NULL'
+      ).bind(user.id, user.email.toLowerCase(), role, user.email.toLowerCase()).first();
+      return buildResponse({ unreadCount: Number(count?.total || 0) }, 200, createHeaders(origin));
+    }
+  }
+
+  // Mark notification as read: POST /api/notifications/:id/read
+  if (notificationId === 'read' && segments.length === 4 && segments[2] !== 'read' && segments[2] !== 'preferences' && segments[2] !== 'unread-count') {
+    const targetNotificationId = segments[2];
+    if (request.method === 'POST') {
+      const existing = await queryRowById(env.KHUB_DB, 'notifications', targetNotificationId);
+      if (!existing) return buildResponse({ message: 'Notification not found' }, 404, createHeaders(origin));
+      const canModify = isStaff
+        || String(existing.fromEmail || '').toLowerCase() === String(user.email).toLowerCase()
+        || String(existing.toEmail || '').toLowerCase() === String(user.email).toLowerCase()
+        || (!existing.toEmail && String(existing.toRole || '').toLowerCase() === role);
+      if (!canModify) return buildResponse({ message: 'Forbidden' }, 403, createHeaders(origin));
+      const now = new Date().toISOString();
+      await env.KHUB_DB.prepare(
+        'INSERT OR REPLACE INTO user_notification_read (id, userId, notificationId, readAt) VALUES (?, ?, ?, ?)'
+      ).bind(crypto.randomUUID(), user.id, targetNotificationId, now).run();
+      return buildResponse({ ok: true }, 200, createHeaders(origin));
+    }
+  }
+
   return buildResponse({ message: 'Not found' }, 404, createHeaders(origin));
 }
  
