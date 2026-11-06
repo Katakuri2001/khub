@@ -173,6 +173,7 @@ CREATE TABLE IF NOT EXISTS reviews (
   rating INTEGER NOT NULL DEFAULT 5,
   comment TEXT,
   deletedAt TEXT,
+  verifiedPurchase INTEGER NOT NULL DEFAULT 0,
   createdAt TEXT NOT NULL,
   updatedAt TEXT NOT NULL
 );

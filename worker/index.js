@@ -2572,6 +2572,16 @@ async function handleApiReviews(request, env, origin, user) {
       return buildResponse({ message: 'Comment is required' }, 400, createHeaders(origin));
     }
     const now = new Date().toISOString();
+
+    // Verify purchase: only enrolled/active subscribers get verifiedPurchase=1
+    let verifiedPurchase = 0;
+    if (review.courseId) {
+      const access = await getAccessLevel(env.KHUB_DB, user, review.courseId);
+      if (access.level === 'full' || access.level === 'half') {
+        verifiedPurchase = 1;
+      }
+    }
+
     const review = {
       id: crypto.randomUUID(),
       courseId: body.courseId || body.course_id ? String(body.courseId || body.course_id) : null,
@@ -2580,6 +2590,7 @@ async function handleApiReviews(request, env, origin, user) {
       username: user.username || user.name || user.email,
       rating,
       comment,
+      verifiedPurchase,
       createdAt: now,
       updatedAt: now
     };
