@@ -2409,6 +2409,51 @@ function validateUpload(contentType, size) {
   return { ok: true };
 }
 
+async function handleApiRecentlyViewed(request, env, origin, user) {
+  if (!user) {
+    return buildResponse({ message: 'Authentication required' }, 401, createHeaders(origin));
+  }
+  const url = new URL(request.url);
+
+  if (request.method === 'GET' && url.pathname === '/api/recently-viewed') {
+    const rows = await env.KHUB_DB.prepare(
+      'SELECT rv.id, rv.userId, rv.courseId, rv.viewedAt, c.title AS courseTitle, c.description AS courseDescription FROM recently_viewed rv LEFT JOIN courses c ON c.id = rv.courseId AND c.deletedAt IS NULL WHERE rv.userId = ? ORDER BY rv.viewedAt DESC'
+    ).bind(user.id).all();
+    return buildResponse(rows.results || [], 200, createHeaders(origin));
+  }
+
+  if (request.method === 'POST' && url.pathname === '/api/recently-viewed') {
+    const body = await request.json().catch(() => ({}));
+    const courseId = String(body.courseId || '');
+    if (!courseId) {
+      return buildResponse({ message: 'courseId is required' }, 400, createHeaders(origin));
+    }
+    const course = await env.KHUB_DB.prepare('SELECT id FROM courses WHERE id = ? AND deletedAt IS NULL').bind(courseId).first();
+    if (!course) {
+      return buildResponse({ message: 'Course not found' }, 404, createHeaders(origin));
+    }
+    const now = new Date().toISOString();
+    // Remove existing entry for this user+course, then insert new
+    await env.KHUB_DB.prepare('DELETE FROM recently_viewed WHERE userId = ? AND courseId = ?').bind(user.id, courseId).run();
+    await env.KHUB_DB.prepare(
+      'INSERT INTO recently_viewed (id, userId, courseId, viewedAt) VALUES (?, ?, ?, ?)'
+    ).bind(crypto.randomUUID(), user.id, courseId, now).run();
+    // Cap at 50 per user, delete oldest
+    const rows = await env.KHUB_DB.prepare(
+      'SELECT id FROM recently_viewed WHERE userId = ? ORDER BY viewedAt DESC'
+    ).bind(user.id).all();
+    if (rows.results && rows.results.length > 50) {
+      const toDelete = rows.results.slice(50).map((r) => r.id);
+      for (const id of toDelete) {
+        await env.KHUB_DB.prepare('DELETE FROM recently_viewed WHERE id = ?').bind(id).run();
+      }
+    }
+    return buildResponse({ userId: user.id, courseId, viewedAt: now }, 201, createHeaders(origin));
+  }
+
+  return buildResponse({ message: 'Not found' }, 404, createHeaders(origin));
+}
+
 async function handleApiNotes(request, env, origin, user) {
   if (!user) {
     return buildResponse({ message: 'Authentication required' }, 401, createHeaders(origin));
@@ -3068,6 +3113,9 @@ async function handleRequest(request, env) {
     }
     if (path === '/api/notes' || path.startsWith('/api/notes/')) {
       return handleApiNotes(request, env, origin, user);
+    }
+    if (path === '/api/recently-viewed') {
+      return handleApiRecentlyViewed(request, env, origin, user);
     }
     if (path === '/api/uploads' || path.startsWith('/api/uploads/')) {
       return handleApiUploads(request, env, origin, user);
