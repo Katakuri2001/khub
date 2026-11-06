@@ -2409,6 +2409,37 @@ function validateUpload(contentType, size) {
   return { ok: true };
 }
 
+async function handleApiNotes(request, env, origin, user) {
+  if (!user) {
+    return buildResponse({ message: 'Authentication required' }, 401, createHeaders(origin));
+  }
+  const url = new URL(request.url);
+  const segments = url.pathname.split('/').filter(Boolean);
+  const lessonId = segments[segments.length - 1];
+
+  if (request.method === 'GET' && url.pathname.startsWith('/api/notes/') && lessonId) {
+    const row = await env.KHUB_DB.prepare(
+      'SELECT * FROM lesson_notes WHERE userId = ? AND lessonId = ?'
+    ).bind(user.id, lessonId).first();
+    return buildResponse(row || { content: '' }, 200, createHeaders(origin));
+  }
+
+  if (request.method === 'PUT' && url.pathname.startsWith('/api/notes/') && lessonId) {
+    const body = await request.json().catch(() => ({}));
+    const content = String(body.content || '');
+    if (content.length > 10000) {
+      return buildResponse({ message: 'Note content must be at most 10,000 characters' }, 400, createHeaders(origin));
+    }
+    const now = new Date().toISOString();
+    await env.KHUB_DB.prepare(
+      'INSERT OR REPLACE INTO lesson_notes (id, userId, lessonId, content, updatedAt) VALUES (COALESCE((SELECT id FROM lesson_notes WHERE userId = ? AND lessonId = ?), ?), ?, ?, ?, ?)'
+    ).bind(user.id, lessonId, crypto.randomUUID(), user.id, lessonId, content, now).run();
+    return buildResponse({ userId: user.id, lessonId, content, updatedAt: now }, 200, createHeaders(origin));
+  }
+
+  return buildResponse({ message: 'Not found' }, 404, createHeaders(origin));
+}
+
 async function handleApiBookmarks(request, env, origin, user) {
   if (!user) {
     return buildResponse({ message: 'Authentication required' }, 401, createHeaders(origin));
@@ -3034,6 +3065,9 @@ async function handleRequest(request, env) {
     }
     if (path === '/api/bookmarks' || path.startsWith('/api/bookmarks/')) {
       return handleApiBookmarks(request, env, origin, user);
+    }
+    if (path === '/api/notes' || path.startsWith('/api/notes/')) {
+      return handleApiNotes(request, env, origin, user);
     }
     if (path === '/api/uploads' || path.startsWith('/api/uploads/')) {
       return handleApiUploads(request, env, origin, user);
