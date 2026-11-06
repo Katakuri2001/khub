@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useRef } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { fetchCourse, fetchCourseVideos } from '../api/coursesApi';
-import { fetchMyProgress, markLessonComplete } from '../api/progressApi';
+import { fetchMyProgress, markLessonComplete, updateProgressPosition } from '../api/progressApi';
 import { createNotification } from '../api/notificationsApi';
 import { getStoredUser } from '../utils/auth';
 import { getNextLesson, getRequestedLesson } from '../utils/learnerProgress';
@@ -18,9 +18,41 @@ function toEmbedUrl(url) {
   return null;
 }
 
-function LessonPlayer({ lesson, onClose }) {
+function LessonPlayer({ lesson, onClose, positionSeconds = 0, onPositionChange }) {
   const embed = toEmbedUrl(lesson.videoUrl);
   const isVideoFile = /\.(mp4|webm|ogg|mov)(\?|$)/i.test(lesson.videoUrl || '');
+  const videoRef = useRef(null);
+  const positionRef = useRef(positionSeconds);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !isVideoFile) return;
+
+    // Resume at saved position
+    if (positionSeconds > 0) {
+      video.currentTime = positionSeconds;
+    }
+
+    const throttledUpdate = throttle((time) => {
+      positionRef.current = time;
+      if (onPositionChange) onPositionChange(lesson.id, Math.round(time), video.duration ? Math.round(video.duration) : 0);
+    }, 5000);
+
+    const handleTimeUpdate = () => throttledUpdate(video.currentTime);
+    const handlePause = () => throttledUpdate(video.currentTime);
+    const handleSeeking = () => throttledUpdate(video.currentTime);
+
+    video.addEventListener('timeupdate', handleTimeUpdate);
+    video.addEventListener('pause', handlePause);
+    video.addEventListener('seeking', handleSeeking);
+
+    return () => {
+      video.removeEventListener('timeupdate', handleTimeUpdate);
+      video.removeEventListener('pause', handlePause);
+      video.removeEventListener('seeking', handleSeeking);
+    };
+  }, [lesson.id, positionSeconds, isVideoFile, onPositionChange]);
+
   return (
     <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 fade-in-up m-sheet-backdrop" onClick={onClose}>
       <div className="w-full max-w-4xl m-sheet-on-mobile" onClick={(e) => e.stopPropagation()}>
@@ -34,7 +66,7 @@ function LessonPlayer({ lesson, onClose }) {
           {embed ? (
             <iframe src={embed} title={lesson.title} className="w-full aspect-video" allowFullScreen allow="autoplay; encrypted-media" />
           ) : isVideoFile ? (
-            <video controls autoPlay className="w-full aspect-video bg-black">
+            <video ref={videoRef} controls autoPlay className="w-full aspect-video bg-black">
               <source src={lesson.videoUrl} />
             </video>
           ) : (
@@ -56,6 +88,17 @@ function LessonPlayer({ lesson, onClose }) {
   );
 }
 
+function throttle(fn, limit) {
+  let inThrottle;
+  return (...args) => {
+    if (!inThrottle) {
+      fn.apply(null, args);
+      inThrottle = true;
+      setTimeout(() => (inThrottle = false), limit);
+    }
+  };
+}
+
 export default function CourseAccess() {
   const { id } = useParams();
   const [searchParams] = useSearchParams();
@@ -65,6 +108,7 @@ export default function CourseAccess() {
   const [course, setCourse] = useState(null);
   const [lessons, setLessons] = useState([]);
   const [completed, setCompleted] = useState(new Set());
+  const [lessonPositions, setLessonPositions] = useState({});
   const [activeLesson, setActiveLesson] = useState(null);
   const [loading, setLoading] = useState(true);
   const [meetingSent, setMeetingSent] = useState(false);
@@ -84,7 +128,14 @@ export default function CourseAccess() {
         const prog = await fetchMyProgress(id).catch(() => []);
         if (!alive) return;
         const completedIds = new Set((Array.isArray(prog) ? prog : []).map((r) => String(r.lessonId)));
+        const positions = {};
+        (Array.isArray(prog) ? prog : []).forEach((r) => {
+          if (r.positionSeconds && r.positionSeconds > 0) {
+            positions[String(r.lessonId)] = r.positionSeconds;
+          }
+        });
         setCompleted(completedIds);
+        setLessonPositions(positions);
         if (requestedLessonId) {
           setActiveLesson(getRequestedLesson(lessonData, requestedLessonId));
         } else if (resumeRequested) {
@@ -324,7 +375,17 @@ export default function CourseAccess() {
         </div>
       </div>
 
-      {activeLesson && <LessonPlayer lesson={activeLesson} onClose={() => setActiveLesson(null)} />}
+      {activeLesson && (
+        <LessonPlayer
+          lesson={activeLesson}
+          onClose={() => setActiveLesson(null)}
+          positionSeconds={lessonPositions[String(activeLesson.id)] || 0}
+          onPositionChange={(lessonId, position, duration) => {
+            setLessonPositions((prev) => ({ ...prev, [lessonId]: position }));
+            updateProgressPosition(lessonId, position, duration).catch(() => {});
+          }}
+        />
+      )}
       <Footer />
     </div>
   );
