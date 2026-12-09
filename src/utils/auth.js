@@ -23,6 +23,16 @@ export function normalizeUser(s) {
   };
 }
 
+export function getProtectedRouteState(user, loading, allowedRoles) {
+  if (loading) return 'loading';
+  if (!user) return 'unauthenticated';
+  if (!allowedRoles?.length) return 'authorized';
+
+  const role = String(user.role || (Array.isArray(user.roles) && user.roles[0]) || '').toLowerCase();
+  const isAllowed = allowedRoles.some((allowedRole) => String(allowedRole).toLowerCase() === role);
+  return isAllowed ? 'authorized' : 'forbidden';
+}
+
 export function getStoredUser() {
   try {
     const s = localStorage.getItem(USER_KEY);

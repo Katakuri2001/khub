@@ -8,7 +8,7 @@ const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => getStoredUser());
-  const [loading, setLoading] = useState(!getStoredUser());
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let alive = true;

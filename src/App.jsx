@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react'
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { AuthProvider } from './hooks/useAuth'
+import RequireRoles from './components/RequireRoles'
 import Intro from './components/Intro'
 import Home from './pages/Home'
 import Membership from './pages/Membership'
@@ -25,18 +26,6 @@ import Bundle from './pages/Bundle'
 import CourseAccess from './pages/CourseAccess'
 import MyCourses from './pages/MyCourses'
 import UserDashboard from './pages/UserDashboard'
-import { getStoredUser } from './utils/auth'
-
-function RequireRoles({ allowedRoles = null, children }) {
-  const user = getStoredUser()
-  if (!user) return <Navigate to="/login" replace />
-  if (allowedRoles && allowedRoles.length > 0) {
-    const role = String(user.role || (user.roles && user.roles[0]) || '').toLowerCase()
-    const list = allowedRoles.map((r) => String(r).toLowerCase())
-    if (!list.includes(role)) return <Navigate to="/" replace />
-  }
-  return children
-}
 
 function App() {
   const [introDone, setIntroDone] = useState(() => {

@@ -16,6 +16,12 @@ import {
   clearAuthStorage,
   getStoredUser,
 } from './auth.js';
+import * as auth from './auth.js';
+
+function getProtectedRouteState(...args) {
+  assert.equal(typeof auth.getProtectedRouteState, 'function');
+  return auth.getProtectedRouteState(...args);
+}
 
 test('access token is held in memory, not localStorage', () => {
   clearAuthStorage();
@@ -33,4 +39,28 @@ test('getStoredUser still reads user from localStorage', () => {
   assert.equal(user.email, 'a@b.c');
   assert.equal(user.role, 'user');
   clearAuthStorage();
+});
+
+test('protected route stays loading without a cached user during restoration', () => {
+  assert.equal(getProtectedRouteState(null, true, ['admin']), 'loading');
+});
+
+test('protected route hides a cached admin while restoration is pending', () => {
+  assert.equal(getProtectedRouteState({ role: 'admin' }, true, ['admin']), 'loading');
+});
+
+test('protected route rejects a missing user after restoration', () => {
+  assert.equal(getProtectedRouteState(null, false, ['admin']), 'unauthenticated');
+});
+
+test('protected route rejects a user with a disallowed role', () => {
+  assert.equal(getProtectedRouteState({ role: 'user' }, false, ['admin']), 'forbidden');
+});
+
+test('protected route accepts an allowed role case-insensitively', () => {
+  assert.equal(getProtectedRouteState({ role: 'Teacher' }, false, ['teacher']), 'authorized');
+});
+
+test('protected route accepts any authenticated user without role restrictions', () => {
+  assert.equal(getProtectedRouteState({ role: 'teacher' }, false, null), 'authorized');
 });
