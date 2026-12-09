@@ -306,19 +306,6 @@ function buildCookieConfig(config) {
   };
 }
 
-function buildJwtPayload(user, tokenUse, expiresIn) {
-  const now = Math.floor(Date.now() / 1000);
-  const exp = now + Math.floor(parseExpiresIn(expiresIn) / 1000);
-  return {
-    sub: user.id,
-    email: user.email,
-    role: user.role,
-    tokenUse,
-    iat: now,
-    exp
-  };
-}
-
 async function createJwtToken(payload, secret) {
   const header = encodeJson({ alg: 'HS256', typ: 'JWT' });
   const body = encodeJson(payload);
@@ -1294,8 +1281,8 @@ async function markUserEmailVerified(db, userId) {
 }
 
 async function issueTokens(db, user, request, config) {
-  const accessToken = await createJwtToken(buildJwtPayload(user, 'access', config.accessTokenExpiresIn), config.jwtSecret);
-  const refreshToken = await createJwtToken(buildJwtPayload(user, 'refresh', config.refreshTokenExpiresIn), config.jwtRefreshSecret);
+  const accessToken = await createJwtToken(auth.buildJwtPayload(user, 'access', config.accessTokenExpiresIn), config.jwtSecret);
+  const refreshToken = await createJwtToken(auth.buildJwtPayload(user, 'refresh', config.refreshTokenExpiresIn), config.jwtRefreshSecret);
   const expiresAt = new Date(Date.now() + parseExpiresIn(config.refreshTokenExpiresIn)).toISOString();
 
   await insertRefreshSession(db, {

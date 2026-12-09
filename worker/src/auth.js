@@ -325,6 +325,7 @@ function buildJwtPayload(user, tokenUse, expiresIn) {
     email: user.email,
     role: user.role,
     tokenUse,
+    jti: crypto.randomUUID(),
     iat: now,
     exp,
   };

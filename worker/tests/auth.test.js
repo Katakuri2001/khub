@@ -8,6 +8,7 @@ import {
   normalizeRole,
   parseExpiresIn,
   sanitizeUser,
+  buildJwtPayload,
 } from '../src/auth.js';
 
 const JWT_SECRET = 'test-secret-key-for-unit-tests';
@@ -64,6 +65,22 @@ test('createJwtToken and verifyJwtToken round-trip', async () => {
   assert.equal(decoded.email, 'test@khub.test');
   assert.equal(decoded.role, 'user');
   assert.equal(decoded.tokenUse, 'access');
+});
+
+test('buildJwtPayload gives same-second token issuances unique identifiers', () => {
+  const originalNow = Date.now;
+  Date.now = () => 1_767_000_000_000;
+
+  try {
+    const user = { id: 'user-1', email: 'test@khub.test', role: 'user' };
+    const first = buildJwtPayload(user, 'refresh', '7d');
+    const second = buildJwtPayload(user, 'refresh', '7d');
+
+    assert.equal(first.iat, second.iat);
+    assert.notEqual(first.jti, second.jti);
+  } finally {
+    Date.now = originalNow;
+  }
 });
 
 test('verifyJwtToken rejects wrong secret', async () => {

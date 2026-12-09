@@ -33,7 +33,7 @@ export function AuthProvider({ children }) {
         if (alive) setLoading(false);
       }
     }
-    if (getStoredUser()) run();
+    run();
     return () => {
       alive = false;
     };
