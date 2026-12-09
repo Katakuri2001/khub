@@ -5,8 +5,8 @@ account_id = "e86299bf709f164c49c7743f56829687"
 workers_dev = true
 
 [vars]
-FRONTEND_URL = "https://khub-ef0.pages.dev"
-CORS_ORIGINS = "https://khub-ef0.pages.dev"
+FRONTEND_URL = "https://knowledgehubmm.com"
+CORS_ORIGINS = "https://knowledgehubmm.com,https://khub-ef0.pages.dev"
 JWT_EXPIRES_IN = "15m"
 JWT_REFRESH_EXPIRES_IN = "7d"
 BCRYPT_ROUNDS = "12"
