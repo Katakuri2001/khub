@@ -2437,7 +2437,6 @@ async function handleApiQuizzes(request, env, origin, user) {
       'INSERT INTO quiz_attempts (id, quizId, userId, score, passed, startedAt, completedAt) VALUES (?, ?, ?, ?, ?, ?, ?)'
     ).bind(attemptId, targetQuizId, user.id, score, passed ? 1 : 0, body.startedAt || now, now).run();
     for (const ans of answers) {
-      const q = questionRows.results?.find((qr) => qr.id === ans.questionId);
       const option = ans.optionId ? await env.KHUB_DB.prepare('SELECT isCorrect FROM quiz_options WHERE id = ?').bind(ans.optionId).first() : null;
       await env.KHUB_DB.prepare(
         'INSERT INTO quiz_answers (id, attemptId, questionId, optionId, isCorrect) VALUES (?, ?, ?, ?, ?)'
@@ -2618,7 +2617,6 @@ async function handleApiReviewResponse(request, env, origin, user) {
   if (!user) {
     return buildResponse({ message: 'Authentication required' }, 401, createHeaders(origin));
   }
-  const role = normalizeRole(user.role);
   const url = new URL(request.url);
   const reviewId = url.pathname.split('/').pop();
   if (request.method === 'PUT' && url.pathname.endsWith('/response')) {
