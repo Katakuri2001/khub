@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { getStoredUser, getToken, clearAuthStorage, setStoredUser } from '../utils/auth';
-import { validateSession } from '../api/authApi';
-import { apiLogout } from '../api/authApi';
+import { restoreSession } from '../utils/authBootstrap';
+import { apiLogout, validateSession } from '../api/authApi';
+import { refreshAccessToken } from '../api/request';
 
 const AuthContext = createContext(null);
 
@@ -14,8 +15,7 @@ export function AuthProvider({ children }) {
     async function run() {
       setLoading(true);
       try {
-        const token = getToken();
-        const result = await validateSession(token);
+        const result = await restoreSession(getToken(), refreshAccessToken, validateSession);
         if (!alive) return;
         if (result?.valid) {
           const nextUser = result.user || result;
