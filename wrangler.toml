@@ -10,7 +10,7 @@ routes = [
 
 [vars]
 FRONTEND_URL = "https://knowledgehubmm.com"
-CORS_ORIGINS = "https://knowledgehubmm.com,https://www.knowledgehubmm.com,https://knowledgehubmm.z.com,http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173"
+CORS_ORIGINS = "https://knowledgehubmm.com,https://www.knowledgehubmm.com,https://knowledgehubmm.z.com,https://khub.pages.dev,https://khub-ef0.pages.dev,http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173"
 JWT_EXPIRES_IN = "15m"
 JWT_REFRESH_EXPIRES_IN = "7d"
 BCRYPT_ROUNDS = "12"
