@@ -6,6 +6,9 @@ export async function submitSupport(payload) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
   });
-  if (!res.ok) throw new Error('Failed to submit support request');
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({ message: 'Failed to submit support request' }));
+    throw new Error(data.message || 'Failed to submit support request');
+  }
   return res.json();
 }

@@ -1,0 +1,2 @@
+ALTER TABLE lessons ADD COLUMN schedulePublishAt TEXT;
+ALTER TABLE lessons ADD COLUMN isPublished INTEGER NOT NULL DEFAULT 1;

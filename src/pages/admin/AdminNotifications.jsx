@@ -26,16 +26,6 @@ async function updateNotification(id, payload) {
   return normalizeList(await res.json());
 }
 
-async function seedDemoNotifications() {
-  const res = await fetch(`${getApiBase()}/notifications/seed-demo`, {
-    method: 'POST',
-    headers: authHeaders(true),
-    credentials: 'include',
-  });
-  if (!res.ok) throw new Error('Failed to seed notifications');
-  return res.json();
-}
-
 function NotificationItem({ notification, onView, onMarkHandled }) {
   const isTeacherApp = notification.type === 'teacher_application';
   const badgeClass = isTeacherApp
@@ -370,26 +360,16 @@ export default function AdminNotifications() {
 
   return (
     <div className="bg-gradient-to-br from-gray-800/50 to-gray-900/50 backdrop-blur-xl border border-[#00CBB8]/30 rounded-2xl p-6 shadow-2xl">
-      <div className="flex justify-between items-center mb-6">
-        <div className="flex items-center space-x-3">
-          <h2 className="text-2xl font-bold text-white">Notifications</h2>
-          {newCount > 0 && (
-            <span className="px-3 py-1 bg-cyan-500/20 text-[#00CBB8] rounded-full text-sm border border-cyan-500/30">
-              {newCount} new
-            </span>
-          )}
+        <div className="flex justify-between items-center mb-6">
+          <div className="flex items-center space-x-3">
+            <h2 className="text-2xl font-bold text-white">Notifications</h2>
+            {newCount > 0 && (
+              <span className="px-3 py-1 bg-cyan-500/20 text-[#00CBB8] rounded-full text-sm border border-cyan-500/30">
+                {newCount} new
+              </span>
+            )}
+          </div>
         </div>
-        <button
-          className="px-4 py-2 bg-cyan-500/20 text-[#00CBB8] rounded-lg hover:bg-cyan-500/30 transition-colors border border-cyan-500/30"
-          onClick={() =>
-            seedDemoNotifications()
-              .then(() => load())
-              .catch(console.error)
-          }
-        >
-          Seed Demo
-        </button>
-      </div>
 
       <div className="space-y-4">
         {notes.length === 0 ? (

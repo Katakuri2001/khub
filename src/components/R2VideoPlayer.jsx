@@ -54,8 +54,8 @@ export default function R2VideoPlayer({ uploadKey = null, uploadId = null, onClo
   }, [src]);
 
   return (
-    <div className={`fixed inset-0 z-50 flex items-center justify-center bg-black/70 ${className}`}>
-      <div className="w-full max-w-4xl mx-4 bg-[#0b0b0b] rounded-lg overflow-hidden shadow-lg">
+    <div className={`fixed inset-0 z-50 flex items-center justify-center bg-black/70 m-sheet-backdrop ${className}`}>
+      <div className="w-full max-w-4xl mx-4 bg-[#0b0b0b] rounded-lg overflow-hidden shadow-lg m-sheet-on-mobile">
         <div className="flex items-center justify-between p-3 bg-[#0f1720]">
           <div className="text-white font-semibold">Video Player</div>
           <div className="flex items-center gap-2">

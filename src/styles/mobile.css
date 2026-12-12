@@ -1,0 +1,159 @@
+/* ============================================================
+   K-Hub — Mobile Design Layer (loaded LAST, after design-system)
+   Senior mobile UX rules for <= 1023px (phones / small tablets).
+   Desktop breakpoint stays at lg (1024px) to match the navbar.
+   ============================================================ */
+
+/* ---------- 1. Kill horizontal overflow (root cause of
+   "things misplaced / pushed off-screen" on mobile) ---------- */
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+}
+body {
+  /* clip (not hidden) so position:sticky nav keeps working */
+  overflow-x: clip;
+}
+@supports not (overflow-x: clip) {
+  body {
+    overflow-x: hidden;
+  }
+  html {
+    overflow-x: hidden;
+  }
+}
+
+/* Media never exceeds the viewport width */
+img,
+video,
+canvas,
+iframe,
+svg {
+  max-width: 100%;
+}
+
+/* ---------- 2. Touch targets: >= 44x44px (Apple/Google min) ---------- */
+.tap {
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Larger tap area for icon-only controls on mobile */
+@media (max-width: 1023px) {
+  button[aria-label],
+  a[aria-label] {
+    min-height: 40px;
+  }
+}
+
+/* ---------- 3. Page gutters (comfortable 16-20px side padding) ---------- */
+.page-gutter {
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+@media (min-width: 640px) {
+  .page-gutter {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+}
+
+/* ---------- 4. Bottom-sheet modal pattern for mobile ----------
+   Add `m-sheet-on-mobile` to a modal's inner card. On phones it
+   becomes a full-width sheet sliding up from the bottom with its
+   own scroll, instead of a cramped centered dialog. */
+@keyframes sheetUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@media (max-width: 1023px) {
+  .m-sheet-on-mobile {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    top: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: 92vh;
+    margin: 0 !important;
+    border-radius: 22px 22px 0 0 !important;
+    animation: sheetUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  /* the dimming backdrop should not clip the sheet */
+  .m-sheet-backdrop.m-sheet-on-mobile {
+    align-items: flex-end !important;
+    padding: 0 !important;
+  }
+}
+
+/* ---------- 5. Table -> stacked cards on mobile ----------
+   Add class `khub-table--cards` to the table's scroll wrapper
+   and `data-label="..."` to each <td>. Thead is hidden; each
+   row becomes a card with label/value rows. */
+@media (max-width: 767px) {
+  .khub-table--cards table,
+  .khub-table--cards thead,
+  .khub-table--cards tbody,
+  .khub-table--cards tr,
+  .khub-table--cards th,
+  .khub-table--cards td {
+    display: block;
+    width: 100%;
+  }
+  .khub-table--cards thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .khub-table--cards tr {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 14px;
+    padding: 0.5rem 0.25rem;
+    margin-bottom: 0.85rem;
+  }
+  .khub-table--cards td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.5rem 0.85rem !important;
+    border: none !important;
+    text-align: right;
+  }
+  .khub-table--cards td::before {
+    content: attr(data-label);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: #94a3b8;
+    text-align: left;
+    flex: 0 0 auto;
+  }
+}
+
+/* ---------- 6. Bottom tab bar safe area ---------- */
+/* Added to <body> while the MobileTabBar is mounted so footer /
+   page content isn't hidden behind the fixed bar. */
+.has-tabbar {
+  padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+}
+.tabbar-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}

@@ -26,19 +26,19 @@ const IMAGES = {
 const FEATURES = [
   {
     icon: <IconBook className="text-white text-[24px]" />,
-    iconBg: '#5B72EE',
+    iconBg: '#0B245C',
     title: 'Wide Variety of Classes to choose',
     text: 'Over 20+ courses related to Engineering softwares and Languages.',
   },
   {
     icon: <IconAward className="text-white text-[24px]" />,
-    iconBg: '#00CBB8',
+    iconBg: '#49BBBD',
     title: 'Can choose based on your schedules',
     text: 'Weekday and weekend classes so learning never clashes with daily life.',
   },
   {
     icon: <MdGroups className="text-white text-[26px]" />,
-    iconBg: '#29B9E7',
+    iconBg: '#F0781E',
     title: 'Create Community',
     text: 'Discussion spaces that encourage brainstorming and real connection.',
   },
@@ -48,6 +48,29 @@ const MEETING_STEPS = [
   { step: '1', title: 'You Appoint', text: 'Pick a course and tap “Request 1-on-1” to book a private meeting with a teacher.' },
   { step: '2', title: 'We Review', text: 'The teacher or admin instantly receives your request in their dashboard notifications.' },
   { step: '3', title: 'You Get Notified', text: 'Once confirmed, a reply notification lands straight in your account with the details.' },
+];
+
+const GETTING_STARTED_STEPS = [
+  {
+    number: '01',
+    title: 'Choose a course',
+    description: 'Explore the catalog and find a subject and schedule that fit your goals.',
+  },
+  {
+    number: '02',
+    title: 'Choose how to pay',
+    description: 'Select full payment or split the course fee into two installments.',
+  },
+  {
+    number: '03',
+    title: 'Send your payment proof',
+    description: 'Pay using the checkout QR code, then upload a screenshot of the transfer.',
+  },
+  {
+    number: '04',
+    title: 'Start learning',
+    description: 'After the K-Hub team verifies your payment, your course lessons unlock.',
+  },
 ];
 
 export default function Home() {
@@ -71,27 +94,44 @@ export default function Home() {
       <Navbar />
 
       {/* ================= HERO ================= */}
-      <section className="relative w-full khub-hero-radial overflow-hidden">
-        <header className="container mx-auto px-4 sm:px-6 lg:px-12 pt-16 pb-14 lg:pt-20 lg:pb-16 text-center">
-          <h1 className="font-Lexend font-bold text-[32px] leading-tight sm:text-5xl lg:text-[56px] tracking-wide text-white fade-in-up">
-            Course Anytime, <span className="gradient-text">Any Where.</span>
-          </h1>
-          <p className="mt-5 font-Poppins text-base sm:text-lg lg:text-xl text-slate-300 max-w-2xl mx-auto fade-in-up" style={{ animationDelay: '0.1s' }}>
-            Start a new journey to improve your skills with us — online, on your schedule.
-          </p>
-          <div className="mt-10 flex justify-center gap-x-4 gap-y-3 flex-wrap fade-in-up" style={{ animationDelay: '0.2s' }}>
-            <Link
-              to="/Course"
-              className="khub-pill-dark w-[160px] sm:w-[180px] lg:w-[200px] h-[50px] lg:h-[58px] font-Lexend text-base lg:text-lg select-none"
-            >
-              Explore
-            </Link>
-            <Link
-              to="/Blog"
-              className="khub-pill-outline w-[160px] sm:w-[180px] lg:w-[200px] h-[50px] lg:h-[58px] font-Lexend text-base lg:text-lg select-none"
-            >
-              About Us
-            </Link>
+      <section className="relative w-full overflow-hidden">
+        <header className="container mx-auto grid grid-cols-1 lg:grid-cols-[1.05fr_0.95fr] items-center gap-10 px-4 sm:px-6 lg:px-12 pt-12 pb-14 lg:pt-16 lg:pb-20">
+          <div className="max-w-2xl">
+            <p className="mb-5 text-xs font-semibold uppercase tracking-[0.2em] text-[#49BBBD]">
+              Learn with K-Hub
+            </p>
+            <h1 className="font-Lexend font-bold text-[38px] leading-[1.12] sm:text-5xl lg:text-[60px] tracking-tight text-white">
+              Learn a skill. <span className="gradient-text">Build your future.</span>
+            </h1>
+            <p className="mt-6 font-Poppins text-base sm:text-lg text-slate-300 max-w-xl leading-relaxed">
+              Practical courses and real guidance from experienced instructors, at a pace that works for you.
+            </p>
+            <div className="mt-8 flex gap-3 flex-wrap">
+              <Link
+                to="/Course"
+                className="khub-pill-dark min-h-12 px-7 font-Poppins text-sm font-semibold select-none"
+              >
+                Browse courses
+              </Link>
+              <Link
+                to="/Blog"
+                className="khub-pill-outline min-h-12 px-7 font-Poppins text-sm font-semibold select-none"
+              >
+                About K-Hub
+              </Link>
+            </div>
+          </div>
+          <div className="relative lg:pl-8">
+            <img
+              src={IMAGES.teacher}
+              alt="Students learning together"
+              fetchPriority="high"
+              className="w-full h-[260px] sm:h-[360px] lg:h-[400px] object-cover rounded-2xl"
+            />
+            <div className="absolute -bottom-4 left-4 sm:left-8 rounded-xl border border-white/10 bg-[#14243a] px-4 py-3 shadow-[var(--khub-shadow-md)]">
+              <p className="text-sm font-semibold text-white">Learning that fits real life</p>
+              <p className="mt-1 text-xs text-slate-300">Online courses and live classes</p>
+            </div>
           </div>
         </header>
       </section>
@@ -129,18 +169,53 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ================= IMAGE BAND ================= */}
-      <section className="w-full khub-img-band overflow-hidden bg-[#131a30] h-[240px] sm:h-[360px] lg:h-[500px] mt-8 mb-4">
-        <img src={IMAGES.banner} alt="Students learning on K-Hub" loading="lazy" className="w-full h-full object-cover" />
+      {/* ================= GETTING STARTED ================= */}
+      <section className="container mx-auto px-4 sm:px-6 lg:px-12 mt-12 lg:mt-16 mb-4">
+        <div className="rounded-2xl border border-white/10 bg-[#14243a] p-6 sm:p-8 lg:p-10">
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+            <div className="max-w-2xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#49BBBD]">
+                Getting started
+              </p>
+              <h2 className="mt-3 font-Lexend text-2xl sm:text-3xl font-bold text-white">
+                From your first course to your first lesson
+              </h2>
+              <p className="mt-3 max-w-xl text-sm sm:text-base leading-relaxed text-slate-300">
+                A clear path to get you enrolled and learning, with payment verification handled by our team.
+              </p>
+            </div>
+            <Link
+              to="/Course"
+              className="khub-pill-outline min-h-11 w-fit px-5 font-Poppins text-sm font-semibold"
+            >
+              Explore courses
+            </Link>
+          </div>
+
+          <ol className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            {GETTING_STARTED_STEPS.map((step) => (
+              <li
+                key={step.number}
+                className="rounded-xl border border-white/10 bg-[#0d1423]/55 p-5"
+              >
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#49BBBD]/10 font-Lexend text-sm font-bold text-[#49BBBD]">
+                  {step.number}
+                </span>
+                <h3 className="mt-4 font-Poppins text-base font-semibold text-white">
+                  {step.title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-300">
+                  {step.description}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </div>
       </section>
 
       {/* ================= WHAT IS K-HUB — REDESIGNED ================= */}
       <section id="what-is-khub" className="container mx-auto px-4 sm:px-6 lg:px-12 mt-16 lg:mt-24 scroll-mt-24">
         <div className="relative rounded-[28px] lg:rounded-[40px] border border-white/10 bg-gradient-to-br from-white/[0.05] via-white/[0.02] to-transparent backdrop-blur-sm overflow-hidden">
-          {/* decorative glows */}
-          <div className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[#5B72EE]/15 blur-[90px]" />
-          <div className="pointer-events-none absolute -bottom-28 -left-20 w-80 h-80 rounded-full bg-[#00CBB8]/12 blur-[100px]" />
-
           <div className="relative grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 p-6 sm:p-10 lg:p-14 items-center">
             {/* Copy */}
             <div className="fade-in-up">
@@ -239,24 +314,14 @@ export default function Home() {
               </p>
             </div>
           </div>
-          <div className="group relative rounded-3xl overflow-hidden border border-white/10 shadow-[var(--khub-shadow-md)] hover:border-[#29B9E7]/40 transition-colors bg-gradient-to-br from-[#5B72EE] via-[#4b5fd6] to-[#29B9E7] fade-in-right">
+          <div className="group relative rounded-3xl overflow-hidden border border-white/10 shadow-[var(--khub-shadow-md)] bg-[#14243a] fade-in-right">
             <div className="w-full h-52 sm:h-64 relative overflow-hidden flex items-center justify-center">
-              <div className="absolute inset-0 opacity-25 bg-[radial-gradient(circle_at_30%_30%,white,transparent_50%)]" />
-              {[0, 1, 2, 3].map((n) => (
-                <div
-                  key={n}
-                  className={`absolute w-14 h-14 sm:w-20 sm:h-20 rounded-2xl bg-white/15 backdrop-blur-md border border-white/30 flex items-center justify-center float-animation shadow-xl`}
-                  style={{
-                    left: `${16 + n * 18}%`,
-                    top: `${n % 2 === 0 ? 26 : 44}%`,
-                    animationDelay: `${n * 0.7}s`,
-                    zIndex: n === 0 ? 10 : 1,
-                    transform: `scale(${n === 0 ? 1.35 : 1})`,
-                  }}
-                >
-                  <MdGroups className={n === 0 ? 'text-white text-xl' : 'text-white/60 text-lg'} />
-                </div>
-              ))}
+              <img src={IMAGES.teacher} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover opacity-45" />
+              <div className="absolute inset-0 bg-black/45" />
+              <div className="relative z-10 flex items-center gap-4 text-white">
+                <MdGroups className="text-4xl text-[#49BBBD]" aria-hidden="true" />
+                <span className="font-Lexend text-2xl sm:text-3xl">Learn together</span>
+              </div>
             </div>
             <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-[#0b0f1e]/95 via-[#0b0f1e]/55 to-transparent text-left">
               <span className="text-[10px] uppercase tracking-[0.25em] text-white/85 font-bold">Zoom Meetings</span>

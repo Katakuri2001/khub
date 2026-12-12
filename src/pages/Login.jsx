@@ -147,6 +147,7 @@ export default function Login() {
             <div className="flex items-center justify-between">
               <button
                 type="button"
+                onClick={() => navigate('/forgot-password')}
                 className="text-[#49BBBD] hover:text-[#00CBB8] text-sm font-medium transition-colors duration-200"
               >
                 Forgot password?

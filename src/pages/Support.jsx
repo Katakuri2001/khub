@@ -7,19 +7,24 @@ export default function Support() {
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
   const [status, setStatus] = useState(null);
+  const [reference, setReference] = useState('');
+  const [error, setError] = useState('');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setStatus('sending');
+    setError('');
+    setReference('');
     try {
-      await submitSupport({ name, email, message });
+      const result = await submitSupport({ name, email, message });
       setStatus('sent');
+      setReference(result.reference || '');
       setName('');
       setEmail('');
       setMessage('');
     } catch (err) {
-      console.error(err);
       setStatus('error');
+      setError(err.message || 'Failed to send your request. Try again later.');
     }
   };
 
@@ -36,43 +41,59 @@ export default function Support() {
           </p>
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label className="block text-sm text-white mb-2 font-Poppins">Name</label>
+              <label htmlFor="support-name" className="block text-sm text-white mb-2 font-Poppins">Name</label>
               <input
+                id="support-name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Your full name"
                 className="w-full px-4 py-3 khub-input"
+                maxLength={100}
+                autoComplete="name"
+                required
               />
             </div>
             <div>
-              <label className="block text-sm text-white mb-2 font-Poppins">Email</label>
+              <label htmlFor="support-email" className="block text-sm text-white mb-2 font-Poppins">Email</label>
               <input
+                id="support-email"
+                type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
                 className="w-full px-4 py-3 khub-input"
+                autoComplete="email"
+                required
               />
             </div>
             <div>
-              <label className="block text-sm text-white mb-2 font-Poppins">Message</label>
+              <label htmlFor="support-message" className="block text-sm text-white mb-2 font-Poppins">Message</label>
               <textarea
+                id="support-message"
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 rows={6}
                 placeholder="Describe your issue or question"
                 className="w-full px-4 py-3 khub-input"
+                maxLength={2000}
+                required
               />
+              <p className="mt-1 text-right text-xs text-slate-400">{message.length}/2000</p>
             </div>
             <div className="flex items-center gap-4">
               <button
                 type="submit"
+                disabled={status === 'sending'}
                 className="px-6 py-3 bg-gradient-to-r from-[#00F0D0] to-[#5B72EE] text-black font-semibold rounded-full shadow-md hover:scale-[1.02] transition"
               >
-                Send
+                {status === 'sending' ? 'Sending...' : 'Send'}
               </button>
-              {status === 'sending' && <span className="text-slate-300">Sending...</span>}
-              {status === 'error' && <span className="text-red-400">Failed to send. Try again later.</span>}
-              {status === 'sent' && <span className="text-green-400">Message sent — thank you!</span>}
+              {status === 'error' && <span role="alert" className="text-red-400">{error}</span>}
+              {status === 'sent' && (
+                <span role="status" className="text-green-400">
+                  Message sent. Reference: {reference || 'submitted'}.
+                </span>
+              )}
             </div>
           </form>
         </div>

@@ -24,3 +24,17 @@ export async function markLessonComplete(lessonId) {
   }
   return res.json();
 }
+
+export async function updateProgressPosition(lessonId, positionSeconds, durationSeconds = 0) {
+  const res = await fetchWithTimeout(`${getApiBase()}/progress`, {
+    method: 'POST',
+    headers: authHeaders(true),
+    credentials: 'include',
+    body: JSON.stringify({ lessonId, positionSeconds, durationSeconds }),
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({ message: 'Failed to save progress' }));
+    throw new Error(data.message || 'Failed to save progress');
+  }
+  return res.json();
+}

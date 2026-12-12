@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { listSubscriptions, makePayment } from '../../api/subscriptionsApi';
+import { listSubscriptions } from '../../api/subscriptionsApi';
 import { listNotifications } from '../../api/notificationsApi';
 import { getUser, setUser, clearUser } from '../../utils/auth';
 import { useNavigate } from 'react-router-dom';

@@ -4,12 +4,12 @@ import { fetchCourses } from '../api/coursesApi';
 import { fetchSubscriptions } from '../api/subscriptionsApi';
 import { fetchReviews, createReview, updateReview, deleteReview } from '../api/reviewsApi';
 import { listNotifications } from '../api/notificationsApi';
-import { getStoredUser } from '../utils/auth';
-import { useAuth } from '../hooks/useAuth';
-import { IconStar, IconEdit, IconTrash, IconBookOpen, IconBell, IconCalendar, IconCheck, IconLock } from '../components/Icons';
-import Navbar from '../components/Navbar';
+import { getStoredUser, clearAuthStorage } from '../utils/auth';
+import { IconStar, IconEdit, IconTrash, IconBookOpen, IconBell, IconCalendar, IconCheck, IconLock, IconLogout } from '../components/Icons';
 import Footer from '../components/Footer';
 import ChangePasswordForm from '../components/common/ChangePasswordForm';
+
+const LOGO = '/assets/Group%20111-DBo5oW6Z.png';
 
 function CourseCard({ course, subscription, onReview, userReview }) {
   const progress = subscription?.progress || 0;
@@ -285,7 +285,6 @@ function MeetingInbox({ notifications, user }) {
 }
 
 export default function UserDashboard() {
-  const { logout } = useAuth();
   const navigate = useNavigate();
   const [courses, setCourses] = useState([]);
   const [subscriptions, setSubscriptions] = useState([]);
@@ -296,6 +295,8 @@ export default function UserDashboard() {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('courses');
   const [user] = useState(() => getStoredUser());
+  const [navOpen, setNavOpen] = useState(true);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
     if (!user) {
@@ -359,7 +360,8 @@ export default function UserDashboard() {
   };
 
   const handleLogout = () => {
-    logout();
+    clearAuthStorage();
+    navigate('/');
   };
 
   const entries = subscriptions
@@ -380,88 +382,162 @@ export default function UserDashboard() {
     );
   }
 
+  const meetingBadge = notifications.filter(
+    (n) => n.type === 'meeting_reply' && String(n.toEmail || '').toLowerCase() === String(user?.email || '').toLowerCase()
+  ).length;
+
+  const userTabs = [
+    { id: 'courses', label: 'My Courses', icon: IconBookOpen },
+    { id: 'reviews', label: 'My Reviews', icon: IconStar },
+    { id: 'meetings', label: 'Meetings', icon: IconBell },
+    { id: 'settings', label: 'Settings', icon: IconLock },
+  ];
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#05060f] via-[#091124] to-[#0a152e] text-white">
-      <Navbar />
-      <div className="container mx-auto px-4 sm:px-6 lg:px-12 py-8">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12">
-          <div>
-            <h1 className="text-4xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-[#7ef2d6] via-[#d6a5ff] to-[#8fd8ff]">
-              User Dashboard
-            </h1>
-            <p className="text-slate-400 mt-2 text-lg">
-              Welcome back, {user?.username || 'User'}! Manage your courses and reviews.
-            </p>
-          </div>
+      <div className="relative z-10 flex">
+        <aside
+          className={`flex flex-col border-r border-white/10 bg-[#0d1426]/85 backdrop-blur-xl transition-[width,transform] duration-300 ease-in-out
+            fixed inset-y-0 left-0 z-50 w-64
+            ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}
+            lg:static lg:z-auto lg:translate-x-0 ${navOpen ? 'lg:w-64' : 'lg:w-[84px]'}`}
+        >
           <button
-            onClick={handleLogout}
-            className="px-6 py-2 bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white border border-red-500/20 rounded-lg transition font-medium"
+            type="button"
+            onClick={() => {
+              setNavOpen((v) => !v);
+              setMobileOpen(false);
+            }}
+            title="Toggle sidebar"
+            aria-label={navOpen ? 'Collapse sidebar' : 'Expand sidebar'}
+            className="flex items-center gap-3 p-5 w-full text-left hover:bg-white/5 transition-colors tap"
           >
-            Logout
+            <img src={LOGO} alt="K-Hub" className="w-9 h-9 rounded-full ring-1 ring-white/15 shrink-0" />
+            {navOpen && (
+              <div className="min-w-0">
+                <h2 className="text-xl font-bold font-Lexend leading-tight truncate text-white">
+                  <span className="text-white">Khub </span>
+                  <span className="text-[#00CBB8]">User</span>
+                </h2>
+                <p className="text-[10px] text-slate-300 uppercase tracking-widest font-Poppins">
+                  {user?.username || 'User'} Portal
+                </p>
+              </div>
+            )}
           </button>
-        </div>
-
-        <div className="flex flex-wrap gap-2 mb-8 border-b border-white/10 pb-4">
-          {[
-            { id: 'courses', label: 'My Courses', icon: <IconBookOpen className="text-sm" /> },
-            { id: 'reviews', label: 'My Reviews', icon: <IconStar className="text-sm" /> },
-            { id: 'meetings', label: 'Meetings', icon: <IconBell className="text-sm" />, badge: notifications.filter((n) => n.type === 'meeting_reply' && String(n.toEmail || '').toLowerCase() === String(user?.email || '').toLowerCase()).length },
-            { id: 'settings', label: 'Settings', icon: <IconLock className="text-sm" /> },
-          ].map((item) => (
+          <div className="flex-1 overflow-y-auto py-4">
+            <nav className="space-y-1 px-3">
+              {userTabs.map((t) => (
+                <button
+                  key={t.id}
+                  onClick={() => {
+                    setActiveTab(t.id);
+                    setMobileOpen(false);
+                  }}
+                  title={!navOpen ? t.label : undefined}
+                  className={`relative w-full flex items-center gap-3 px-3 py-3 rounded-lg transition-all ${
+                    navOpen ? '' : 'justify-start'
+                  } ${
+                    activeTab === t.id
+                      ? 'bg-[#00CBB8]/10 border border-[#00CBB8]/50 text-white font-medium'
+                      : 'text-slate-400 hover:text-white hover:bg-white/5'
+                  }`}
+                >
+                  <t.icon className="w-5 h-5 shrink-0" />
+                  {navOpen && <span className="truncate">{t.label}</span>}
+                  {t.id === 'meetings' && meetingBadge > 0 && (
+                    navOpen ? (
+                      <span className="ml-auto text-[10px] font-bold px-2 py-0.5 rounded-full bg-gradient-to-r from-pink-500 to-red-500 text-white">
+                        {meetingBadge}
+                      </span>
+                    ) : (
+                      <span className="absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-gradient-to-r from-pink-500 to-red-500" />
+                    )
+                  )}
+                </button>
+              ))}
+            </nav>
+          </div>
+          <div className={`p-4 border-t border-white/10 ${navOpen ? '' : 'flex flex-col items-center gap-3'}`}>
             <button
-              key={item.id}
-              onClick={() => setActiveTab(item.id)}
-              className={`relative px-6 py-2.5 rounded-full font-medium text-sm transition-all duration-300 flex items-center gap-2 ${activeTab === item.id ? 'bg-[#00CBB8]/10 text-[#00CBB8] border border-[#00CBB8]/30 shadow-[0_0_15px_rgba(0,230,208,0.1)]' : 'bg-transparent text-slate-400 hover:text-white hover:bg-white/5 border border-transparent'}`}
+              onClick={handleLogout}
+              title={!navOpen ? 'Logout' : undefined}
+              className={`w-full flex items-center gap-3 px-3 py-2 bg-red-500/10 text-red-500 hover:bg-red-500/20 rounded-lg text-sm transition-colors ${navOpen ? 'mt-2' : 'mt-2 justify-start'}`}
             >
-              {item.icon}
-              {item.label}
-              {item.badge > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-gradient-to-r from-pink-500 to-red-500 text-white text-[11px] font-bold flex items-center justify-center pulse-glow">
-                  {item.badge}
-                </span>
-              )}
+              <IconLogout className="w-5 h-5 shrink-0" />
+              {navOpen && <span>Logout</span>}
             </button>
-          ))}
-        </div>
-
-        <div className="min-h-[400px]">
-          {activeTab === 'courses' && (
-            <div className="space-y-6">
-              {entries.length === 0 ? (
-                <div className="py-16 text-center text-gray-500 bg-white/[0.05] rounded-2xl border border-dashed border-white/10">
-                  <IconBookOpen className="text-4xl mx-auto mb-4 text-gray-600" />
-                  <p className="text-lg">No enrolled courses yet.</p>
-                  <p className="text-sm mt-2">Browse our course catalog to get started!</p>
+          </div>
+        </aside>
+        {mobileOpen && (
+          <div
+            className="fixed inset-0 z-40 bg-black/50 lg:hidden"
+            onClick={() => setMobileOpen(false)}
+            aria-hidden="true"
+          />
+        )}
+        <div className="flex-1 min-w-0">
+          <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-12 py-8">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-12">
+              <div>
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setMobileOpen(true)}
+                    aria-label="Open navigation"
+                    className="tap shrink-0 flex items-center rounded-xl border border-white/10 bg-white/5 px-2 py-1.5 lg:hidden"
+                  >
+                    <img src={LOGO} alt="K-Hub" className="w-7 h-7 rounded-full ring-1 ring-white/15" />
+                  </button>
+                  <h1 className="text-4xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-[#7ef2d6] via-[#d6a5ff] to-[#8fd8ff]">
+                    User Dashboard
+                  </h1>
                 </div>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {entries.map(({ course, subscription }) => (
-                    <CourseCard
-                      key={subscription.id}
-                      course={course}
-                      subscription={subscription}
-                      userReview={getUserReviewForCourse(course.id)}
-                      onReview={handleReviewClick}
-                    />
-                  ))}
+                <p className="text-slate-400 mt-2 text-lg">
+                  Welcome back, {user?.username || 'User'}! Manage your courses and reviews.
+                </p>
+              </div>
+            </div>
+            <div className="min-h-[400px]">
+              {activeTab === 'courses' && (
+                <div className="space-y-6">
+                  {entries.length === 0 ? (
+                    <div className="py-16 text-center text-gray-500 bg-white/[0.05] rounded-2xl border border-dashed border-white/10">
+                      <IconBookOpen className="text-4xl mx-auto mb-4 text-gray-600" />
+                      <p className="text-lg">No enrolled courses yet.</p>
+                      <p className="text-sm mt-2">Browse our course catalog to get started!</p>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {entries.map(({ course, subscription }) => (
+                        <CourseCard
+                          key={subscription.id}
+                          course={course}
+                          subscription={subscription}
+                          userReview={getUserReviewForCourse(course.id)}
+                          onReview={handleReviewClick}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {activeTab === 'reviews' && (
+                <MyReviews reviews={myReviews} onDelete={handleDeleteReview} />
+              )}
+
+              {activeTab === 'meetings' && (
+                <MeetingInbox notifications={notifications} user={user} />
+              )}
+
+              {activeTab === 'settings' && (
+                <div className="max-w-xl">
+                  <ChangePasswordForm />
                 </div>
               )}
             </div>
-          )}
-
-          {activeTab === 'reviews' && (
-            <MyReviews reviews={myReviews} onDelete={handleDeleteReview} />
-          )}
-
-          {activeTab === 'meetings' && (
-            <MeetingInbox notifications={notifications} user={user} />
-          )}
-
-          {activeTab === 'settings' && (
-            <div className="max-w-xl">
-              <ChangePasswordForm />
-            </div>
-          )}
+          </div>
         </div>
       </div>
 

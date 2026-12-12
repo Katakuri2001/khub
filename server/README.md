@@ -1,49 +1,7 @@
-# Mock API Server
+# Legacy Express Backend
 
-This folder contains a small Express-based mock API server used for local development. It implements authentication (JWT) and simple REST endpoints for courses, teachers, notifications and subscriptions. Data is persisted to JSON files under `server/data/`.
+This directory contains an older Express/MongoDB backend. It is not the production API used by the current frontend or the root Cloudflare Worker deployment.
 
-Run (PowerShell):
+`npm start` runs `src/index.js`, which connects to MongoDB and serves the legacy API on port 4000 by default. It requires a reachable MongoDB instance and suitable environment variables; production mode requires `MONGODB_URI`, `JWT_SECRET`, and `JWT_REFRESH_SECRET`.
 
-```powershell
-cd .\khub\server
-npm install
-npm start
-```
-
-By default the server listens on port 4000. Endpoints of interest:
-- POST /signin { email, password }
-- POST /validate { token }
-- GET /api/courses
-- POST /api/courses (requires Authorization: Bearer <token> for teacher/admin)
-- PUT /api/courses/:id
-- DELETE /api/courses/:id (admin only)
-- GET /api/notifications
-- POST /api/notifications
-- GET /api/teachers
-- POST /api/teachers (admin only)
-- GET /api/subscriptions
-- POST /api/subscriptions
-- POST /api/subscriptions/:id/pay
-- POST /api/seed (dev only) — populate demo data
-
-Demo users are created in `server/data/users.json` when you run the server:
-- admin.example@gmail.com / adminpass (admin)
-- teacher.example@gmail.com / teacherpass (teacher)
-- user.example@gmail.com / userpass (user)
-
-Note: This server is for local development/demo only. Passwords are stored in cleartext. Do not deploy to production.
-Mock Auth Server
-
-Run a tiny Express-based mock auth server for local testing.
-
-Install and start:
-
-```powershell
-cd khub/server; npm install; npm start
-```
-
-The server exposes:
-- POST /signin { email, password } -> { token, user }
-- POST /validate { token } -> { valid: boolean, user? }
-
-The server uses `JWT_SECRET` from `.env` if provided; otherwise a dev secret is used.
+Do not use the development defaults or deploy this backend as a replacement for the Cloudflare Worker without first reviewing its routes, authentication, data, and deployment configuration. For the active application setup, see the root [README.md](../README.md).

@@ -2,41 +2,36 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import BackButton from './common/BackButton';
 import { useAuth } from '../hooks/useAuth';
-import { getStoredUser } from '../utils/auth';
 import { getSetting } from '../api/settingsApi';
 import { listNotifications } from '../api/notificationsApi';
 import { IconChevronDown, IconMenu, IconX, IconUser, IconBell } from './Icons';
 import CourseDropdown from './CourseDropdown';
+import MobileTabBar from './nav/MobileTabBar';
 
 const LOGO = '/assets/Group%20111-DBo5oW6Z.png';
 
 const desktopLink = ({ isActive }) =>
   `relative font-Poppins font-medium text-[15px] xl:text-base px-1 py-1 transition-colors duration-150 cNavTag ${
-    isActive ? 'text-[#00CBB8]' : 'text-slate-200 hover:text-white'
+    isActive ? 'text-[#49BBBD]' : 'text-slate-200 hover:text-white'
   }`;
 
 export default function Navbar() {
   const [weekly_plansEnabled, setWeeklyPlansEnabled] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [user, setUser] = useState(() => getStoredUser());
   const [unreadCount, setUnreadCount] = useState(0);
   const dropdownRef = useRef(null);
-  const { user: ctxUser } = useAuth();
+  const { user } = useAuth();
   const location = useLocation();
   const hideBack = location.pathname === '/' || location.pathname === '/LoginForm';
 
   useEffect(() => {
-    setUser(getStoredUser());
-  }, [ctxUser?.email]);
-
-  useEffect(() => {
     let alive = true;
-    if (!getStoredUser()) return;
+    if (!user) return;
     listNotifications()
       .then((notes) => {
         if (!alive) return;
-        const me = String(getStoredUser()?.email || '').toLowerCase();
+        const me = String(user?.email || '').toLowerCase();
         const unread = (Array.isArray(notes) ? notes : []).filter(
           (n) => n.type === 'meeting_reply' && String(n.toEmail || '').toLowerCase() === me && !n.handled,
         ).length;
@@ -46,7 +41,7 @@ export default function Navbar() {
     return () => {
       alive = false;
     };
-  }, [ctxUser?.email]);
+  }, [user?.email]);
 
   useEffect(() => {
     getSetting('membership_plans')
@@ -212,6 +207,70 @@ export default function Navbar() {
                 Membership
               </NavLink>
             )}
+
+            {/* Authenticated-only quick links */}
+            {user && (
+              <>
+                <div className="mt-3 mb-1 px-4 text-[11px] uppercase tracking-wider text-slate-500 font-Poppins">
+                  Your K-Hub
+                </div>
+                <NavLink
+                  to="/my-courses"
+                  onClick={() => setMobileOpen(false)}
+                  className={({ isActive }) =>
+                    `px-4 py-3.5 rounded-xl font-Poppins text-base font-medium transition-colors ${
+                      isActive ? 'bg-[#00CBB8]/10 text-[#00CBB8]' : 'text-slate-200 hover:bg-white/5 hover:text-white'
+                    }`
+                  }
+                >
+                  My Courses
+                </NavLink>
+                <NavLink
+                  to={accountPath}
+                  onClick={() => setMobileOpen(false)}
+                  className={({ isActive }) =>
+                    `px-4 py-3.5 rounded-xl font-Poppins text-base font-medium transition-colors ${
+                      isActive ? 'bg-[#00CBB8]/10 text-[#00CBB8]' : 'text-slate-200 hover:bg-white/5 hover:text-white'
+                    }`
+                  }
+                >
+                  {role === 'admin' || role === 'subadmin'
+                    ? 'Admin Console'
+                    : role === 'teacher'
+                      ? 'Teacher Portal'
+                      : 'My Dashboard'}
+                </NavLink>
+                {role === 'user' && (
+                  <NavLink
+                    to="/TeacherApplicationForm"
+                    onClick={() => setMobileOpen(false)}
+                    className="px-4 py-3.5 rounded-xl font-Poppins text-base font-medium text-slate-200 hover:bg-white/5 hover:text-white transition-colors"
+                  >
+                    Become a Teacher
+                  </NavLink>
+                )}
+              </>
+            )}
+
+            {/* Secondary / public */}
+            <div className="mt-3 mb-1 px-4 text-[11px] uppercase tracking-wider text-slate-500 font-Poppins">
+              More
+            </div>
+            <NavLink
+              to="/support"
+              onClick={() => setMobileOpen(false)}
+              className="px-4 py-3.5 rounded-xl font-Poppins text-base font-medium text-slate-200 hover:bg-white/5 hover:text-white transition-colors"
+            >
+              Support
+            </NavLink>
+            <NavLink
+              to="/help"
+              onClick={() => setMobileOpen(false)}
+              className="px-4 py-3.5 rounded-xl font-Poppins text-base font-medium text-slate-200 hover:bg-white/5 hover:text-white transition-colors"
+            >
+              Help Center
+            </NavLink>
+
             <div className="mt-4 pt-4 border-t border-white/10 flex items-center gap-3">
               <UserButton size="lg" />
               <Link
@@ -222,12 +281,23 @@ export default function Navbar() {
                 {user ? 'My Account' : 'Sign In / Register'}
               </Link>
             </div>
+            {!user && (
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                <Link to="/LoginForm" onClick={() => setMobileOpen(false)} className="khub-pill-outline py-3 text-sm font-Poppins">
+                  Sign In
+                </Link>
+                <Link to="/signup" onClick={() => setMobileOpen(false)} className="khub-pill-dark py-3 text-sm font-Poppins">
+                  Create Account
+                </Link>
+              </div>
+            )}
             <Link to="/Course" onClick={() => setMobileOpen(false)} className="khub-pill-dark mt-4 w-full py-3 text-sm font-Poppins">
               Get Started
             </Link>
           </div>
         </div>
       )}
+      <MobileTabBar />
     </nav>
   );
 }

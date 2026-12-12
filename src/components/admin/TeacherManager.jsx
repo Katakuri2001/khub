@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { listTeachers, createTeacher, seedDemoTeachers } from '../../api/teachersApi';
+import { listTeachers, createTeacher } from '../../api/teachersApi';
 
 export default function TeacherManager() {
   const [teachers, setTeachers] = useState([]);
@@ -24,7 +24,6 @@ export default function TeacherManager() {
         <input value={name} onChange={(e)=>setName(e.target.value)} placeholder="Name" className="px-2 py-1 rounded bg-white/5 text-white" />
         <input value={email} onChange={(e)=>setEmail(e.target.value)} placeholder="Email" className="px-2 py-1 rounded bg-white/5 text-white" />
         <button className="px-2 py-1 bg-green-600 rounded text-white">Create</button>
-        <button type="button" onClick={()=>seedDemoTeachers().then(()=>load())} className="px-2 py-1 bg-blue-600 rounded text-white">Seed</button>
       </form>
 
       <div className="mt-3 space-y-2">

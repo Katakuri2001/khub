@@ -1,4 +1,4 @@
-import { apiCourses, fetchWithTimeout, authHeaders, getApiOrigin } from './request';
+import { apiCourses, fetchWithTimeout, authHeaders } from './request';
 
 export async function fetchCourses() {
   const res = await fetchWithTimeout(apiCourses(), {
@@ -83,43 +83,4 @@ export async function fetchCourseVideos(id) {
   if (Array.isArray(data?.lessons)) return data.lessons;
   if (Array.isArray(data?.results)) return data.results;
   return [];
-}
-
-export async function seedDemoCourses() {
-  const targets = [`${apiCourses()}/seed-demo`, `${getApiOrigin()}/seed`];
-  let res;
-  try {
-    res = await fetchWithTimeout(targets[0], {
-      method: 'POST',
-      headers: authHeaders(true),
-      credentials: 'include',
-    });
-  } catch (e) {
-    try {
-      res = await fetchWithTimeout(targets[1], {
-        method: 'POST',
-        headers: authHeaders(true),
-        credentials: 'include',
-      });
-    } catch {
-      throw new Error('Failed to seed demo courses: ' + e.message);
-    }
-  }
-  if (!res || !res.ok) {
-    try {
-      res = await fetchWithTimeout(targets[1], {
-        method: 'POST',
-        headers: authHeaders(true),
-        credentials: 'include',
-      });
-    } catch (e) {
-      const body = await (res && res.text ? res.text().catch(() => '') : Promise.resolve(''));
-      throw new Error('Failed to seed demo courses: ' + (body || e.message || 'unknown'));
-    }
-  }
-  if (!res.ok) {
-    const body = await res.text().catch(() => '');
-    throw new Error('Failed to seed demo courses: ' + body);
-  }
-  return res.json();
 }

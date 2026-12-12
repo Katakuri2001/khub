@@ -36,13 +36,13 @@ export default function SubscriptionsManager() {
       <div className="mt-3 space-y-2">
         {subs.length===0 && <div className="text-white/70">No subscriptions</div>}
         {subs.map(s => (
-          <div key={s.id} className="p-2 bg-white/3 rounded flex justify-between items-start">
-            <div>
-              <div className="text-white font-medium">{s.userEmail} — Course {s.courseId}</div>
+           <div key={s.id} className="p-2 bg-white/3 rounded flex justify-between items-start gap-2">
+             <div className="min-w-0">
+               <div className="text-white font-medium break-words">{s.userEmail} — Course {s.courseId}</div>
               <div className="text-sm text-white/70">Plan: {s.paymentPlan} • Status: {s.active? 'Active' : 'Pending'}</div>
             </div>
             <div className="flex flex-col items-end gap-2">
-              {!s.active && <button onClick={()=>handleConfirm(s)} className="px-2 py-1 bg-green-600 rounded text-white text-sm">Confirm Payment</button>}
+               {!s.active && <button onClick={()=>handleConfirm(s)} className="px-2 py-1 bg-green-600 rounded text-white text-sm shrink-0">Confirm Payment</button>}
             </div>
           </div>
         ))}

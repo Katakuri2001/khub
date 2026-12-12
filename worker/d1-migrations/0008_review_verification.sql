@@ -1,0 +1,1 @@
+ALTER TABLE reviews ADD COLUMN verifiedPurchase INTEGER NOT NULL DEFAULT 0;

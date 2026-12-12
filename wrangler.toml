@@ -4,10 +4,6 @@ compatibility_date = "2026-08-09"
 account_id = "e86299bf709f164c49c7743f56829687"
 workers_dev = true
 
-routes = [
-  { pattern = "api.knowledgehubmm.com", custom_domain = true }
-]
-
 [vars]
 FRONTEND_URL = "https://knowledgehubmm.com"
 CORS_ORIGINS = "https://knowledgehubmm.com,https://www.knowledgehubmm.com,https://knowledgehubmm.z.com,https://khub.pages.dev,https://khub-ef0.pages.dev,http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173"
@@ -23,6 +19,7 @@ LEGACY_BACKEND_URL = ""
 binding = "KHUB_DB"
 database_name = "khub"
 database_id = "31607932-ab93-4309-a539-ac297a6ea620"
+migrations_dir = "worker/d1-migrations"
 
 [[r2_buckets]]
 binding = "KHUB_UPLOADS"
@@ -31,6 +28,8 @@ bucket_name = "khubvideos"
 [env.local]
 name = "khub-api-local"
 compatibility_date = "2026-05-03"
+workers_dev = false
+routes = []
 
 [env.local.vars]
 FRONTEND_URL = "http://localhost:5173"
@@ -45,10 +44,10 @@ LEGACY_BACKEND_URL = ""
 
 [[env.local.d1_databases]]
 binding = "KHUB_DB"
-database_name = "khub"
-database_id = "31607932-ab93-4309-a539-ac297a6ea620"
+database_name = "khub-local"
+database_id = "f31f29c9-8c8a-4bd0-9e97-7a8a2c533f81"
+migrations_dir = "worker/d1-migrations"
 
 [[env.local.r2_buckets]]
 binding = "KHUB_UPLOADS"
-bucket_name = "khubvideos"
-
+bucket_name = "khub-local-uploads"

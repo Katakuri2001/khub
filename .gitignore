@@ -12,14 +12,19 @@ dist
 dist-ssr
 *.local
 .dev.vars
+.dev.vars.*
 .env
 .wrangler
 *.zip
 .env.local
 .env.production
+.local-test-credentials.json
 server/.env
 server/.env.local
 server/.env.production
+
+# Locally installed agent skills
+.agents/skills/
 
 # Editor directories and files
 .vscode/*

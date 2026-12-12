@@ -9,16 +9,18 @@
 - react-icons v5 (Fa6/Md sets) + custom SVG set (`src/components/Icons.jsx`)
 - Entry: `index.html` → `src/main.jsx` → `src/App.jsx`; stylesheets: `src/styles/futuristic.css`, `custom.css`, `design-system.css`, `live.css`
 
-## Design system ("futuristic" glassmorphic/neon theme)
-- **Palette**: teal accent `#00CBB8`; blue gradients `#5B72EE` → `#29B9E7`; secondary teal `#49BBBD`; dark indigo `#252641`
-- **Fonts**: Lexend (headings) + Poppins (body), bundled locally — classes `font-Lexend`, `font-Poppins`
+## Design system (logo-matched, practical learning theme)
+- **Palette**: logo teal `#49BBBD`; deep logo navy `#0B245C`; logo gold `#F8D410`; logo orange `#F0781E`; navy-charcoal background `#0D1423`; raised surface `#14243A`
+- **Fonts**: Georgia-style editorial headings via `font-Lexend`; Poppins body via `font-Poppins`. Both original font files remain bundled.
 - **Reusable utility classes** (defined in the styles/*.css files):
-  - Buttons: `btn-neon`
-  - Surfaces: `glass-morphism` (frosted glass), `card-futuristic`, `card-title`
-  - Backgrounds: `bg-animated`, `khub-hero-radial`, `gradient-text`
+  - Buttons: `btn-neon` (legacy name; now a solid logo-teal button)
+  - Surfaces: `glass-morphism` (legacy name; now an opaque surface), `card-futuristic`, `card-title`
+  - Backgrounds: `bg-animated` (legacy name; now a static charcoal background), `khub-hero-radial`, `gradient-text` (solid accent text)
   - Inputs/pills: `khub-input`, `khub-pill-dark`, `khub-pill-outline`
-  - Motion: `fade-in-up`, `fade-in-left`, `fade-in-right`, `hover-lift`, `float-animation`, `pulse-glow`, `marquee-track`, `reveal-card`, `step-line`
-- Sticky glassmorphic navbar; full-screen intro/splash animation shown once per session; footer component shared sitewide
+  - Motion: legacy reveal/glow/float helpers are disabled in the shared foundation; reduced-motion preferences are respected globally
+- Sticky opaque navbar and shared footer. The homepage now uses a left-aligned learning-focused hero with course discovery actions and photography, followed by a practical four-step enrollment guide in place of its decorative photo banner. Logo teal, navy, gold, and orange are used as the shared brand palette.
+- The existing one-session intro/splash is still part of the app; its behavior was not changed in this visual update.
+- Styles load from `src/main.jsx` in this order: `index.css`, `futuristic.css`, `custom.css`, `design-system.css`, `mobile.css`.
 
 ## Routes & pages (all in `src/pages/`, guarded by role checks)
 
@@ -69,10 +71,10 @@
 - No 404/catch-all page exists
 - AI-powered FAQ module exists in old dead code; current FAQs are plain settings-driven
 
-## Suggested UI improvement targets
+## Remaining UI improvement targets
 1. Add a proper 404 page and blog detail route
 2. Wire up forgot-password flow (backend endpoints already exist)
-3. Improve checkout clarity (installment explainer steps use `step-line` class)
+3. Continue refining checkout clarity and installment explanation
 4. Mobile responsiveness pass on navbar dropdowns and admin tables
-5. Empty/loading/error states standardization (skeletons exist only on Home grid)
-6. Accessibility: focus states, aria labels on icon-only buttons
+5. Standardize empty/loading/error states (skeletons exist only on Home grid)
+6. Continue accessibility checks for focus states, touch targets, contrast, and icon-only controls

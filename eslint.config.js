@@ -45,4 +45,12 @@ export default defineConfig([
       'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
     },
   },
+  {
+    files: ['worker/**/*.js'],
+    languageOptions: {
+      globals: {
+        WebSocketPair: 'readonly',
+      },
+    },
+  },
 ])

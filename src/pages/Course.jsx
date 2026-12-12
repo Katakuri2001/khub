@@ -39,6 +39,10 @@ export default function Course() {
   const [query, setQuery] = useState('');
   const [featuredIdx, setFeaturedIdx] = useState(0);
   const [activeCategory, setActiveCategory] = useState(null);
+  const [levelFilter, setLevelFilter] = useState('');
+  const [minPrice, setMinPrice] = useState('');
+  const [maxPrice, setMaxPrice] = useState('');
+  const [sortBy, setSortBy] = useState('newest');
 
   useEffect(() => {
     async function load() {
@@ -93,12 +97,22 @@ export default function Course() {
     const title = (course.title || '').toLowerCase();
     const desc = (course.description || '').toLowerCase();
     const matchesQuery = !q || title.includes(q) || desc.includes(q);
-    return matchesCat && matchesQuery;
+    const matchesLevel = !levelFilter || String(course.level || '').toLowerCase() === levelFilter.toLowerCase();
+    const price = Number(course.discount_price || course.price) || 0;
+    const matchesMinPrice = minPrice === '' || price >= Number(minPrice);
+    const matchesMaxPrice = maxPrice === '' || price <= Number(maxPrice);
+    return matchesCat && matchesQuery && matchesLevel && matchesMinPrice && matchesMaxPrice;
+  }).sort((a, b) => {
+    if (sortBy === 'price-low') return (Number(a.discount_price || a.price) || 0) - (Number(b.discount_price || b.price) || 0);
+    if (sortBy === 'price-high') return (Number(b.discount_price || b.price) || 0) - (Number(a.discount_price || a.price) || 0);
+    if (sortBy === 'title') return String(a.title || '').localeCompare(String(b.title || ''));
+    return (Date.parse(b.createdAt || b.created_at || 0) || 0) - (Date.parse(a.createdAt || a.created_at || 0) || 0);
   });
 
-  const catalog = activeCategory ? filtered : courses;
-  const featuredPool = catalog.filter((course) => course.is_featured);
-  const featured = featuredPool.length ? featuredPool : catalog.slice(0, Math.min(3, catalog.length));
+  const levels = [...new Set(courses.map((course) => String(course.level || '').trim()).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b));
+  const featuredPool = filtered.filter((course) => course.is_featured);
+  const featured = featuredPool.length ? featuredPool : filtered.slice(0, Math.min(3, filtered.length));
   const current = featured.length ? featured[featuredIdx % featured.length] : null;
 
   const prevFeature = () => {
@@ -245,6 +259,32 @@ export default function Course() {
                 className="khub-input rounded-full"
               />
             </div>
+            <div className="mx-auto grid max-w-4xl grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div>
+                <label htmlFor="course-level" className="sr-only">Filter by level</label>
+                <select id="course-level" value={levelFilter} onChange={(event) => setLevelFilter(event.target.value)} className="khub-input">
+                  <option value="">All levels</option>
+                  {levels.map((level) => <option key={level} value={level}>{level}</option>)}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="course-min-price" className="sr-only">Minimum price</label>
+                <input id="course-min-price" type="number" min="0" inputMode="decimal" value={minPrice} onChange={(event) => setMinPrice(event.target.value)} placeholder="Min price" className="khub-input" />
+              </div>
+              <div>
+                <label htmlFor="course-max-price" className="sr-only">Maximum price</label>
+                <input id="course-max-price" type="number" min="0" inputMode="decimal" value={maxPrice} onChange={(event) => setMaxPrice(event.target.value)} placeholder="Max price" className="khub-input" />
+              </div>
+              <div>
+                <label htmlFor="course-sort" className="sr-only">Sort courses</label>
+                <select id="course-sort" value={sortBy} onChange={(event) => setSortBy(event.target.value)} className="khub-input">
+                  <option value="newest">Newest first</option>
+                  <option value="price-low">Price: low to high</option>
+                  <option value="price-high">Price: high to low</option>
+                  <option value="title">Title: A to Z</option>
+                </select>
+              </div>
+            </div>
             <div className="flex flex-wrap justify-center gap-4">
               <button
                 onClick={() => setActiveCategory(null)}
@@ -271,6 +311,25 @@ export default function Course() {
                 </button>
               ))}
             </div>
+            {(query || activeCategory || levelFilter || minPrice || maxPrice) && (
+              <div className="flex flex-wrap items-center justify-center gap-3 text-sm text-slate-300">
+                <span aria-live="polite">{filtered.length} course{filtered.length === 1 ? '' : 's'} found</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery('');
+                    setActiveCategory(null);
+                    setLevelFilter('');
+                    setMinPrice('');
+                    setMaxPrice('');
+                    setSortBy('newest');
+                  }}
+                  className="rounded-full border border-white/20 px-3 py-1 text-[#00CBB8] hover:border-[#00CBB8]"
+                >
+                  Clear filters
+                </button>
+              </div>
+            )}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

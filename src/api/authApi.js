@@ -44,6 +44,34 @@ export async function signup(username, email, password) {
   return { ...data, token: data.accessToken || data.token };
 }
 
+export async function requestPasswordReset(email) {
+  const res = await fetchWithTimeout(`${BASE}/password-reset/request`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    body: JSON.stringify({ email }),
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({ message: 'Could not request a password reset' }));
+    throw new Error(data.message || 'Could not request a password reset');
+  }
+  return res.json();
+}
+
+export async function confirmPasswordReset(token, password) {
+  const res = await fetchWithTimeout(`${BASE}/password-reset/confirm`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    body: JSON.stringify({ token, password }),
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({ message: 'Could not reset the password' }));
+    throw new Error(data.message || 'Could not reset the password');
+  }
+  return res.json();
+}
+
 export async function validateSession(token) {
   const getReq = token
     ? { method: 'GET', headers: { Authorization: `Bearer ${token}` } }

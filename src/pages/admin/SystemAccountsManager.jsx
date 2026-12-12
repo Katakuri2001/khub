@@ -157,7 +157,7 @@ export default function SystemAccountsManager({ isSubadmin }) {
             {success}
           </div>
         )}
-        <div className="mt-6 flex gap-2 overflow-x-auto text-sm font-semibold">
+        <div className="mt-6 flex flex-wrap gap-2 text-sm font-semibold">
           {[
             { id: 'users', label: 'Students', count: students.length },
             { id: 'teachers', label: 'Teachers', count: teacherList.length },
@@ -203,14 +203,14 @@ export default function SystemAccountsManager({ isSubadmin }) {
                   key={user.id}
                   className="group flex justify-between items-center p-4 bg-white/[0.05] hover:bg-white/[0.06] border border-transparent hover:border-[#00CBB8]/50 rounded-xl transition-all"
                 >
-                  <div className="flex flex-col">
+                  <div className="flex flex-col min-w-0">
                     <span className="text-lg text-cyan-50 font-medium">{user.username}</span>
-                    <span className="text-sm text-slate-300 font-mono">{user.email}</span>
+                    <span className="text-sm text-slate-300 font-mono break-all min-w-0">{user.email}</span>
                   </div>
                   {!isSubadmin && (
                     <button
                       onClick={() => handleDeleteUser(user.id)}
-                      className="px-4 py-2 bg-red-900/20 hover:bg-red-600 text-red-500 hover:text-white border border-red-900/50 hover:border-transparent rounded-lg text-sm font-semibold transition-all opacity-0 group-hover:opacity-100"
+                      className="px-4 py-2 bg-red-900/20 hover:bg-red-600 text-red-500 hover:text-white border border-red-900/50 hover:border-transparent rounded-lg text-sm font-semibold transition-all opacity-100 md:opacity-0 md:group-hover:opacity-100"
                     >
                       Delete Account
                     </button>
@@ -227,14 +227,14 @@ export default function SystemAccountsManager({ isSubadmin }) {
                   key={user.id}
                   className="group flex justify-between items-center p-4 bg-white/[0.05] hover:bg-white/[0.06] border border-transparent hover:border-[#5B72EE]/50 rounded-xl transition-all"
                 >
-                  <div className="flex flex-col">
+                  <div className="flex flex-col min-w-0">
                     <span className="text-lg text-purple-200 font-medium">{user.username}</span>
-                    <span className="text-sm text-slate-300 font-mono">{user.email}</span>
+                    <span className="text-sm text-slate-300 font-mono break-all min-w-0">{user.email}</span>
                   </div>
                   {!isSubadmin && (
                     <button
                       onClick={() => handleDeleteUser(user.id)}
-                      className="px-4 py-2 bg-red-900/20 hover:bg-red-600 text-red-500 hover:text-white border border-red-900/50 hover:border-transparent rounded-lg text-sm font-semibold transition-all opacity-0 group-hover:opacity-100"
+                      className="px-4 py-2 bg-red-900/20 hover:bg-red-600 text-red-500 hover:text-white border border-red-900/50 hover:border-transparent rounded-lg text-sm font-semibold transition-all opacity-100 md:opacity-0 md:group-hover:opacity-100"
                     >
                       Revoke / Delete
                     </button>
@@ -251,14 +251,14 @@ export default function SystemAccountsManager({ isSubadmin }) {
                   key={user.id}
                   className="group flex justify-between items-center p-4 bg-white/[0.05] hover:bg-white/[0.06] border border-transparent hover:border-amber-400/50 rounded-xl transition-all"
                 >
-                  <div className="flex flex-col">
+                  <div className="flex flex-col min-w-0">
                     <span className="text-lg text-amber-200 font-medium flex items-center gap-2">
                       {user.username}
                       <span className="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-[10px] font-bold uppercase tracking-wider">
                         Admin
                       </span>
                     </span>
-                    <span className="text-sm text-slate-300 font-mono">{user.email}</span>
+                    <span className="text-sm text-slate-300 font-mono break-all min-w-0">{user.email}</span>
                   </div>
                   {!isSubadmin && (
                     <span className="text-xs text-slate-500 italic">Protected</span>
@@ -275,16 +275,16 @@ export default function SystemAccountsManager({ isSubadmin }) {
                   key={teacher.id}
                   className="group flex justify-between items-center p-4 bg-white/[0.05] hover:bg-white/[0.06] border border-transparent hover:border-emerald-400/60 rounded-xl transition-all"
                 >
-                  <div className="flex flex-col">
+                  <div className="flex flex-col min-w-0">
                     <span className="text-lg text-emerald-200 font-medium">{teacher.name}</span>
-                    <span className="text-sm text-slate-300 font-mono">
+                    <span className="text-sm text-slate-300 font-mono break-all min-w-0">
                       {teacher.user_email || 'No email bound'}
                     </span>
                   </div>
                   {!isSubadmin && (
                     <button
                       onClick={() => handleDeleteTeacher(teacher.id)}
-                      className="px-4 py-2 bg-red-900/20 hover:bg-red-600 text-red-500 hover:text-white border border-red-900/50 hover:border-transparent rounded-lg text-sm font-semibold transition-all opacity-0 group-hover:opacity-100"
+                      className="px-4 py-2 bg-red-900/20 hover:bg-red-600 text-red-500 hover:text-white border border-red-900/50 hover:border-transparent rounded-lg text-sm font-semibold transition-all opacity-100 md:opacity-0 md:group-hover:opacity-100"
                     >
                       Delete Profile
                     </button>

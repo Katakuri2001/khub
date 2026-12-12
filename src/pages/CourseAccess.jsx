@@ -1,12 +1,15 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useEffect, useMemo, useState, useRef } from 'react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { fetchCourse, fetchCourseVideos } from '../api/coursesApi';
-import { fetchMyProgress, markLessonComplete } from '../api/progressApi';
+import { fetchMyProgress, markLessonComplete, updateProgressPosition } from '../api/progressApi';
 import { createNotification } from '../api/notificationsApi';
 import { getStoredUser } from '../utils/auth';
+import { getNextLesson, getRequestedLesson } from '../utils/learnerProgress';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { IconPlay, IconLock, IconCheck, IconArrowLeft, IconCalendar, IconBook } from '../components/Icons';
+import BookmarkToggle from '../components/learner/BookmarkToggle';
+import LessonNotes from '../components/learner/LessonNotes';
 
 function toEmbedUrl(url) {
   if (!url) return null;
@@ -17,12 +20,44 @@ function toEmbedUrl(url) {
   return null;
 }
 
-function LessonPlayer({ lesson, onClose }) {
+function LessonPlayer({ lesson, onClose, positionSeconds = 0, onPositionChange }) {
   const embed = toEmbedUrl(lesson.videoUrl);
   const isVideoFile = /\.(mp4|webm|ogg|mov)(\?|$)/i.test(lesson.videoUrl || '');
+  const videoRef = useRef(null);
+  const positionRef = useRef(positionSeconds);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !isVideoFile) return;
+
+    // Resume at saved position
+    if (positionSeconds > 0) {
+      video.currentTime = positionSeconds;
+    }
+
+    const throttledUpdate = throttle((time) => {
+      positionRef.current = time;
+      if (onPositionChange) onPositionChange(lesson.id, Math.round(time), video.duration ? Math.round(video.duration) : 0);
+    }, 5000);
+
+    const handleTimeUpdate = () => throttledUpdate(video.currentTime);
+    const handlePause = () => throttledUpdate(video.currentTime);
+    const handleSeeking = () => throttledUpdate(video.currentTime);
+
+    video.addEventListener('timeupdate', handleTimeUpdate);
+    video.addEventListener('pause', handlePause);
+    video.addEventListener('seeking', handleSeeking);
+
+    return () => {
+      video.removeEventListener('timeupdate', handleTimeUpdate);
+      video.removeEventListener('pause', handlePause);
+      video.removeEventListener('seeking', handleSeeking);
+    };
+  }, [lesson.id, positionSeconds, isVideoFile, onPositionChange]);
+
   return (
-    <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 fade-in-up" onClick={onClose}>
-      <div className="w-full max-w-4xl" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 fade-in-up m-sheet-backdrop" onClick={onClose}>
+      <div className="w-full max-w-4xl m-sheet-on-mobile" onClick={(e) => e.stopPropagation()}>
         <div className="flex justify-between items-center mb-4">
           <h3 className="text-xl font-bold text-white">{lesson.title}</h3>
           <button onClick={onClose} className="w-10 h-10 rounded-full bg-white/10 border border-white/25 text-white hover:bg-white/20 transition-colors backdrop-blur-sm">
@@ -33,7 +68,7 @@ function LessonPlayer({ lesson, onClose }) {
           {embed ? (
             <iframe src={embed} title={lesson.title} className="w-full aspect-video" allowFullScreen allow="autoplay; encrypted-media" />
           ) : isVideoFile ? (
-            <video controls autoPlay className="w-full aspect-video bg-black">
+            <video ref={videoRef} controls autoPlay className="w-full aspect-video bg-black">
               <source src={lesson.videoUrl} />
             </video>
           ) : (
@@ -55,16 +90,89 @@ function LessonPlayer({ lesson, onClose }) {
   );
 }
 
+function throttle(fn, limit) {
+  let inThrottle;
+  return (...args) => {
+    if (!inThrottle) {
+      fn.apply(null, args);
+      inThrottle = true;
+      setTimeout(() => (inThrottle = false), limit);
+    }
+  };
+}
+
 export default function CourseAccess() {
   const { id } = useParams();
+  const [searchParams] = useSearchParams();
+  const requestedLessonId = searchParams.get('lessonId');
+  const resumeRequested = searchParams.get('resume') === '1';
   const user = getStoredUser();
   const [course, setCourse] = useState(null);
   const [lessons, setLessons] = useState([]);
   const [completed, setCompleted] = useState(new Set());
+  const [lessonPositions, setLessonPositions] = useState({});
   const [activeLesson, setActiveLesson] = useState(null);
   const [loading, setLoading] = useState(true);
   const [meetingSent, setMeetingSent] = useState(false);
   const [sendingMeeting, setSendingMeeting] = useState(false);
+  const [bookmarked, setBookmarked] = useState(false);
+  const [lessonNote, setLessonNote] = useState('');
+
+  const API_BASE = import.meta.env?.VITE_API_URL || 'https://khub-api.kaungsethmue2001.workers.dev';
+  const authHeaders = () => {
+    const token = localStorage.getItem('khub_token');
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  };
+
+  useEffect(() => {
+    if (!activeLesson) return;
+    // Load bookmark status
+    fetch(`${API_BASE}/api/bookmarks`, {
+      headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+      credentials: 'include',
+    })
+      .then((r) => r.json())
+      .then((list) => {
+        const isBookmarked = Array.isArray(list) && list.some((b) => String(b.lessonId) === String(activeLesson.id));
+        setBookmarked(isBookmarked);
+      })
+      .catch(() => {});
+
+    // Load lesson notes
+    fetch(`${API_BASE}/api/notes/${activeLesson.id}`, {
+      headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+      credentials: 'include',
+    })
+      .then((r) => r.json())
+      .then((data) => {
+        setLessonNote(data?.content || '');
+      })
+      .catch(() => setLessonNote(''));
+  }, [activeLesson]);
+
+  const handleBookmarkToggle = async (checked, lessonId) => {
+    const method = checked ? 'POST' : 'DELETE';
+    const url = checked
+      ? `${API_BASE}/api/bookmarks`
+      : `${API_BASE}/api/bookmarks/${lessonId}`;
+    const body = checked ? JSON.stringify({ lessonId }) : undefined;
+    await fetch(url, {
+      method,
+      headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+      credentials: 'include',
+      ...(body ? { body } : {}),
+    });
+    setBookmarked(checked);
+  };
+
+  const handleNoteSave = async (lessonId, content) => {
+    await fetch(`${API_BASE}/api/notes/${lessonId}`, {
+      method: 'PUT',
+      headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ content }),
+    });
+  };
 
   useEffect(() => {
     let alive = true;
@@ -79,7 +187,20 @@ export default function CourseAccess() {
         setLessons(Array.isArray(lessonData) ? lessonData : []);
         const prog = await fetchMyProgress(id).catch(() => []);
         if (!alive) return;
-        setCompleted(new Set((Array.isArray(prog) ? prog : []).map((r) => String(r.lessonId))));
+        const completedIds = new Set((Array.isArray(prog) ? prog : []).map((r) => String(r.lessonId)));
+        const positions = {};
+        (Array.isArray(prog) ? prog : []).forEach((r) => {
+          if (r.positionSeconds && r.positionSeconds > 0) {
+            positions[String(r.lessonId)] = r.positionSeconds;
+          }
+        });
+        setCompleted(completedIds);
+        setLessonPositions(positions);
+        if (requestedLessonId) {
+          setActiveLesson(getRequestedLesson(lessonData, requestedLessonId));
+        } else if (resumeRequested) {
+          setActiveLesson(getNextLesson(lessonData, completedIds));
+        }
       } finally {
         if (alive) setLoading(false);
       }
@@ -88,7 +209,7 @@ export default function CourseAccess() {
     return () => {
       alive = false;
     };
-  }, [id]);
+  }, [id, requestedLessonId, resumeRequested]);
 
   const unlockedCount = useMemo(() => lessons.filter((l) => !l.locked).length, [lessons]);
   const percent = lessons.length ? Math.round((completed.size / lessons.length) * 100) : 0;
@@ -314,7 +435,28 @@ export default function CourseAccess() {
         </div>
       </div>
 
-      {activeLesson && <LessonPlayer lesson={activeLesson} onClose={() => setActiveLesson(null)} />}
+      {activeLesson && (
+        <div className="flex flex-col gap-4">
+          <div className="flex justify-between items-start">
+            <h2 className="text-xl font-bold text-white">{activeLesson.title}</h2>
+            <BookmarkToggle
+              lessonId={activeLesson.id}
+              isBookmarked={bookmarked}
+              onToggle={handleBookmarkToggle}
+            />
+          </div>
+          <LessonNotes lessonId={activeLesson.id} note={lessonNote} onUpdate={handleNoteSave} />
+          <LessonPlayer
+            lesson={activeLesson}
+            onClose={() => setActiveLesson(null)}
+            positionSeconds={lessonPositions[String(activeLesson.id)] || 0}
+            onPositionChange={(lessonId, position, duration) => {
+              setLessonPositions((prev) => ({ ...prev, [lessonId]: position }));
+              updateProgressPosition(lessonId, position, duration).catch(() => {});
+            }}
+          />
+        </div>
+      )}
       <Footer />
     </div>
   );

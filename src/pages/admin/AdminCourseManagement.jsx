@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { authHeaders, getApiOrigin } from '../../api/request';
 import { getStoredUser } from '../../utils/auth';
 import {
@@ -7,63 +7,169 @@ import {
   createCourse,
   updateCourse,
   deleteCourse,
-  seedDemoCourses,
 } from '../../api/coursesApi';
 import { fetchCategories, createCategory } from '../../api/categoriesApi';
 import ImageUploader from '../../components/common/ImageUploader';
 import { IconBook, IconDatabase, IconPlus } from '../../components/Icons';
 
-function CourseRow({ course, onEdit, onDelete }) {
-  const coverSrc =
-    course?.cover && String(course.cover).startsWith('/r2/')
-      ? course.cover
-      : course?.cover || '/src/assets/image/Rectangle 33.png';
+function EmptyCoursesPlaceholder() {
   return (
-    <div className="w-full h-auto rounded-2xl overflow-hidden bg-white/[0.05] border border-white/10 backdrop-blur-sm shadow-lg shadow-black/20 transition-colors hover:border-[#00CBB8]/40">
-      <div className="w-full h-40 sm:h-[200px] overflow-hidden">
-        <img src={coverSrc} alt={course.title || 'course'} className="w-full h-full object-cover" />
+    <div className="flex flex-col items-center justify-center py-24 text-center">
+      <div className="w-20 h-20 rounded-2xl bg-white/[0.05] border border-white/10 flex items-center justify-center mb-6">
+        <IconBook className="w-10 h-10 text-[#00CBB8]/50" />
       </div>
-      <div className="mt-3 px-4 pb-4">
-        <div className="flex items-center justify-between gap-2">
-          <h3 className="font-semibold text-white truncate">{course.title || 'Untitled'}</h3>
-          <div className="text-[16px] font-bold text-[#49BBBD] shrink-0">
-            {course.price ? `$ ${course.price}` : 'Free'}
+      <h3 className="text-xl font-Lexend font-bold text-white mb-3">
+        No courses yet
+      </h3>
+      <p className="text-slate-400 text-sm max-w-xs mb-8 leading-relaxed">
+        You haven&rsquo;t created any courses yet. Start by adding your first
+        course from the admin dashboard, then it will appear on the public
+        course catalog.
+      </p>
+      <Link
+        to="/Course"
+        className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-[#00F0D0] to-[#5B72EE] text-black font-semibold rounded-xl hover:from-[#00d9b9] hover:to-[#4a63e8] hover:shadow-[0_0_20px_rgba(0,240,208,0.3)] transition-all duration-300"
+      >
+        Browse Public Course Catalog
+        <span className="text-[10px]">→</span>
+      </Link>
+    </div>
+  );
+}
+
+function CourseRow({ course, onEdit, onDelete }) {
+  const [coverFailed, setCoverFailed] = useState(false);
+  return (
+    <article
+      className="group w-full min-w-0 rounded-3xl border border-white/10 bg-white/[0.04] backdrop-blur-sm shadow-xl shadow-black/20 hover:border-[#00CBB8]/60 hover:shadow-[0_0_32px_rgba(0,240,208,0.15)] transition-all duration-400 ease-out overflow-hidden"
+    >
+      <div className="relative h-64 overflow-hidden bg-gradient-to-br from-[#101a3d] via-[#123c5c] to-[#06202b] group-hover:scale-[1.03] transition-transform duration-700">
+        {course.cover && !coverFailed && (
+          <img
+            src={course.cover}
+            alt=""
+            onError={() => setCoverFailed(true)}
+            className="h-full w-full object-cover group-hover:scale-110 transition-transform duration-1000"
+          />
+        )}
+        {!course.cover && !coverFailed && (
+          <div className="absolute inset-0 flex items-center justify-center bg-black/50">
+            <IconBook className="w-12 h-12 text-white/30" />
+          </div>
+        )}
+        {(coverFailed || !course.cover) && coverFailed && (
+          <div className="absolute inset-0 flex items-center justify-center p-8">
+            <span className="font-Lexend text-xl font-bold text-white">
+              {course.title || 'Course preview'}
+            </span>
+          </div>
+        )}
+        <div className="absolute top-6 right-6 z-10 flex gap-2">
+          <span
+            className={`px-2.5 py-1 rounded-full text-xs font-bold ${
+              course.published
+                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                : 'bg-amber-500/20 text-amber-200 border border-amber-500/30'
+            }`}
+          >
+            {course.published ? 'Published' : 'Draft'}
+          </span>
+        </div>
+      </div>
+      <div className="p-8">
+        <div className="flex items-start justify-between gap-3 mb-3">
+          <h3 className="text-2xl font-Lexend font-bold text-white leading-tight truncate">
+            {course.title || 'Untitled Course'}
+          </h3>
+          <div className="shrink-0">
+            {course.price ? (
+              <span className="text-xl font-bold text-[#00F0D0]">
+                ${Number(course.price).toLocaleString()}
+              </span>
+            ) : (
+              <span className="text-xl font-bold text-[#00CBB8]">Free</span>
+            )}
           </div>
         </div>
-        <p className="mt-2 text-sm text-slate-400">
-          {course.description && course.description.length > 120
-            ? course.description.slice(0, 120) + '...'
-            : course.description || ''}
+        <p className="text-sm text-slate-400 leading-relaxed line-clamp-3 mb-7">
+          {course.description || 'No description available.'}
         </p>
-        <div className="mt-3 flex items-center justify-between">
-          <div className="flex items-center gap-x-3 min-w-0">
-            <div className="w-9 h-9 rounded-full overflow-hidden bg-white/10 shrink-0">
-              <img src="/src/assets/image/Group 122.png" alt="author" className="w-full h-full object-cover" />
+        <div className="flex flex-wrap items-center gap-3 text-sm mb-7">
+          <span
+            className={`px-3 py-1.5 rounded-full border font-medium ${
+              course.published
+                ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
+                : 'border-amber-500/30 bg-amber-500/10 text-amber-200'
+            }`}
+          >
+            {course.published ? 'Published' : 'Draft'}
+          </span>
+          {course.published && !Number(course.lessonCount) && !course.contentComingSoon && (
+            <span className="px-3 py-1.5 rounded-full bg-white/[0.05] text-xs text-amber-200 border border-amber-500/30">
+              No lessons
+            </span>
+          )}
+          <div className="flex flex-col items-start gap-1 text-xs text-slate-500">
+            <div className="flex items-center gap-2">
+              <span className="flex items-center gap-1">
+                <span>Created</span>
+                <span>{course.createdAt ? new Date(course.createdAt).toLocaleDateString() : '—'}</span>
+              </span>
+              <span className="text-slate-600">•</span>
+              <span className="flex items-center gap-1">
+                <span>Updated</span>
+                <span>{course.updatedAt ? new Date(course.updatedAt).toLocaleDateString() : '—'}</span>
+              </span>
             </div>
-            <div className="text-sm font-semibold text-slate-200 truncate">
-              {course.author_username || course.author || 'Instructor'}
+            <div className="flex items-center gap-1">
+              <span>Content uploaded</span>
+              <span>
+                {course.lastContentUploaded
+                  ? new Date(course.lastContentUploaded).toLocaleDateString()
+                  : course.updatedAt
+                    ? new Date(course.updatedAt).toLocaleDateString()
+                    : '—'}
+              </span>
             </div>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <button onClick={onEdit} className="px-3 py-1 bg-[#49BBBD]/20 text-[#49BBBD] border border-[#49BBBD]/40 hover:bg-[#49BBBD] hover:text-white transition-colors rounded">
+        </div>
+        <div className="flex items-center justify-between gap-3 pt-6 border-t border-white/5">
+          <div className="min-w-0 flex items-center gap-2">
+            <span className="text-slate-500 text-xs uppercase tracking-wider">
+              by
+            </span>
+            <span className="text-base font-medium text-slate-200 truncate">
+              {course.author_username || course.author || 'Instructor'}
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={onEdit}
+              aria-label="Edit course"
+              className="min-h-[48px] px-5 py-2.5 rounded-xl border border-white/10 bg-white/5 text-white text-base font-medium hover:bg-white/10 hover:border-white/20 transition-all duration-200 active:scale-95"
+            >
               Edit
             </button>
-            <button onClick={onDelete} className="px-3 py-1 bg-white/[0.06] border border-white/15 text-white hover:border-red-400 hover:text-red-400 transition-colors rounded">
+            <button
+              onClick={onDelete}
+              aria-label="Delete course"
+              className="min-h-[48px] px-5 py-2.5 rounded-xl border border-transparent bg-white/[0.06] text-white text-base font-medium hover:bg-red-500/10 hover:border-red-500/20 hover:text-red-400 transition-all duration-200 active:scale-95"
+            >
               Delete
             </button>
           </div>
         </div>
       </div>
-    </div>
+    </article>
   );
 }
 
 function CourseList({ courses = [], onEdit, onDelete }) {
   if (!courses || courses.length === 0) {
-    return <div className="text-white/60">No courses yet.</div>;
+    return <EmptyCoursesPlaceholder />;
   }
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+    <div className="grid grid-cols-1 gap-8">
       {courses.map((course) => (
         <CourseRow
           key={course.id}
@@ -99,7 +205,13 @@ function CourseForm({ onCreate, editing, onUpdate, onCancel }) {
     level: 'beginner',
     isFeatured: false,
     published: false,
+    contentComingSoon: false,
     cover: '',
+    learningOutcomes: '',
+    prerequisites: '',
+    targetLearner: '',
+    accessDuration: '',
+    refundTerms: '',
   });
   const [modules, setModules] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -122,7 +234,13 @@ function CourseForm({ onCreate, editing, onUpdate, onCancel }) {
         level: editing.level || 'beginner',
         isFeatured: editing.is_featured || editing.isFeatured || false,
         published: editing.status === 'published' || editing.published || false,
+        contentComingSoon: Boolean(editing.contentComingSoon || editing.content_coming_soon),
         cover: editing.cover || '',
+        learningOutcomes: editing.learningOutcomes || editing.learning_outcomes || '',
+        prerequisites: editing.prerequisites || '',
+        targetLearner: editing.targetLearner || editing.target_learner || '',
+        accessDuration: editing.accessDuration || editing.access_duration || '',
+        refundTerms: editing.refundTerms || editing.refund_terms || '',
       });
       const category =
         editing.category_name ||
@@ -209,14 +327,14 @@ function CourseForm({ onCreate, editing, onUpdate, onCancel }) {
     setError('');
     setSuccess('');
     try {
-      const instructorId = form.instructorId || (user ? user.id : null);
+      const instructorId = form.instructorId || null;
       const name = categoryName.trim();
       if (!name) {
         setError('Please select a category or enter a new category name.');
         setSubmitting(false);
         return;
       }
-      let categoryId = form.categoryId ? Number(form.categoryId) : null;
+      let categoryId = form.categoryId || null;
       let resolvedName = name;
       const existing = categories.find(
         (category) => String(category.name).toLowerCase() === name.toLowerCase(),
@@ -239,7 +357,7 @@ function CourseForm({ onCreate, editing, onUpdate, onCancel }) {
         categoryId,
         categoryName: resolvedName,
         price: parseFloat(form.price) || 0,
-        discountPrice: form.discountPrice ? parseFloat(form.discountPrice) : null,
+        discountPrice: form.discountPrice !== '' ? parseFloat(form.discountPrice) : null,
         durationHours: parseInt(form.durationHours) || 0,
         instructorId,
         status: form.published ? 'published' : 'draft',
@@ -269,6 +387,12 @@ function CourseForm({ onCreate, editing, onUpdate, onCancel }) {
           level: 'beginner',
           isFeatured: false,
           published: false,
+          contentComingSoon: false,
+          learningOutcomes: '',
+          prerequisites: '',
+          targetLearner: '',
+          accessDuration: '',
+          refundTerms: '',
         });
         setCategoryName('');
         setModules([]);
@@ -391,11 +515,87 @@ function CourseForm({ onCreate, editing, onUpdate, onCancel }) {
             >
               <option value="">Admin (Myself)</option>
               {teachers.map((teacher) => (
-                <option key={teacher.id} value={teacher.user}>
-                  {teacher.name} ({teacher.user_email || 'Teacher'})
+                <option key={teacher.id} value={teacher.id}>
+                  {teacher.name} ({teacher.email || 'Teacher'})
                 </option>
               ))}
             </select>
+          </div>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label htmlFor="course-learning-outcomes" className="block text-sm font-medium text-cyan-200 mb-2">
+              Learning outcomes (optional)
+            </label>
+            <textarea
+              id="course-learning-outcomes"
+              name="learningOutcomes"
+              value={form.learningOutcomes}
+              onChange={handleChange}
+              maxLength={4000}
+              rows={4}
+              className="w-full px-3 py-2 khub-input"
+              placeholder="List what learners will be able to do after the course."
+            />
+          </div>
+          <div>
+            <label htmlFor="course-prerequisites" className="block text-sm font-medium text-cyan-200 mb-2">
+              Prerequisites (optional)
+            </label>
+            <textarea
+              id="course-prerequisites"
+              name="prerequisites"
+              value={form.prerequisites}
+              onChange={handleChange}
+              maxLength={2000}
+              rows={4}
+              className="w-full px-3 py-2 khub-input"
+              placeholder="Describe prior knowledge or software learners need."
+            />
+          </div>
+          <div>
+            <label htmlFor="course-target-learner" className="block text-sm font-medium text-cyan-200 mb-2">
+              Who this course is for (optional)
+            </label>
+            <textarea
+              id="course-target-learner"
+              name="targetLearner"
+              value={form.targetLearner}
+              onChange={handleChange}
+              maxLength={2000}
+              rows={4}
+              className="w-full px-3 py-2 khub-input"
+              placeholder="Describe the intended learner."
+            />
+          </div>
+          <div>
+            <label htmlFor="course-access-duration" className="block text-sm font-medium text-cyan-200 mb-2">
+              Access duration (optional)
+            </label>
+            <input
+              id="course-access-duration"
+              name="accessDuration"
+              value={form.accessDuration}
+              onChange={handleChange}
+              maxLength={500}
+              className="w-full px-3 py-2 khub-input"
+              placeholder="For example: 12 months from enrollment"
+            />
+          </div>
+          <div className="md:col-span-2">
+            <label htmlFor="course-refund-terms" className="block text-sm font-medium text-cyan-200 mb-2">
+              Refund terms (optional)
+            </label>
+            <textarea
+              id="course-refund-terms"
+              name="refundTerms"
+              value={form.refundTerms}
+              onChange={handleChange}
+              maxLength={2000}
+              rows={3}
+              className="w-full px-3 py-2 khub-input"
+              placeholder="Enter only the refund terms approved for this course."
+            />
           </div>
         </div>
         <div className="grid grid-cols-2 gap-4">
@@ -480,6 +680,18 @@ function CourseForm({ onCreate, editing, onUpdate, onCancel }) {
             />
             <span className="text-sm text-cyan-200">Published</span>
           </label>
+          {isAdmin && (
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                name="contentComingSoon"
+                checked={form.contentComingSoon}
+                onChange={handleChange}
+                className="h-4 w-4 rounded border-gray-300 text-cyan-600 focus:ring-cyan-500"
+              />
+              <span className="text-sm text-cyan-200">Content is coming soon</span>
+            </label>
+          )}
         </div>
       </div>
       <div className="mt-8">
@@ -638,9 +850,42 @@ function CourseForm({ onCreate, editing, onUpdate, onCancel }) {
 
 function AdminCourseManagement() {
   const [courses, setCourses] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [editing, setEditing] = useState(null);
   const [showForm, setShowForm] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(5);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [categoryFilter, setCategoryFilter] = useState('all');
+  const [priceFilter, setPriceFilter] = useState('all');
+  const [levelFilter, setLevelFilter] = useState('all');
+
+  const filteredCourses = courses.filter((course) => {
+    const matchesSearch =
+      course.title?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      course.description?.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesStatus =
+      statusFilter === 'all' ||
+      (statusFilter === 'published' && course.published) ||
+      (statusFilter === 'draft' && !course.published);
+    const matchesCategory =
+      categoryFilter === 'all' || course.categoryId === categoryFilter;
+    const matchesPrice =
+      priceFilter === 'all' ||
+      (priceFilter === 'free' && !course.price) ||
+      (priceFilter === 'paid' && course.price);
+    const matchesLevel =
+      levelFilter === 'all' || course.level === levelFilter;
+    return matchesSearch && matchesStatus && matchesCategory && matchesPrice && matchesLevel;
+  });
+
+  const totalPages = Math.ceil(filteredCourses.length / pageSize);
+  const paginatedCourses = filteredCourses.slice(
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize
+  );
 
   function loadCourses() {
     setLoading(true);
@@ -660,8 +905,18 @@ function AdminCourseManagement() {
       .finally(() => setLoading(false));
   }
 
+  async function loadCategories() {
+    try {
+      const data = await fetchCategories();
+      setCategories(Array.isArray(data) ? data : []);
+    } catch {
+      setCategories([]);
+    }
+  }
+
   useEffect(() => {
     loadCourses();
+    loadCategories();
   }, []);
 
   useEffect(() => {
@@ -669,6 +924,10 @@ function AdminCourseManagement() {
     window.addEventListener('khub:courseCreated', refresh);
     return () => window.removeEventListener('khub:courseCreated', refresh);
   }, []);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, statusFilter, categoryFilter, priceFilter, levelFilter]);
 
   const handleCreate = (payload) =>
     createCourse(payload)
@@ -713,20 +972,6 @@ function AdminCourseManagement() {
     setShowForm(false);
   };
 
-  const handleSeed = () => {
-    setLoading(true);
-    seedDemoCourses()
-      .then(() => {
-        loadCourses();
-        alert('Demo courses seeded successfully!');
-      })
-      .catch((err) => {
-        console.error('Failed to seed demo courses:', err);
-        alert('Failed to seed demo courses: ' + err.message);
-      })
-      .finally(() => setLoading(false));
-  };
-
   return (
     <div className="min-h-screen w-full text-white bg-gradient-to-br from-[#030417] via-[#061032] to-[#081225]">
       <div className="relative overflow-hidden">
@@ -742,8 +987,7 @@ function AdminCourseManagement() {
               Course Management
             </h1>
             <p className="text-lg text-slate-300 max-w-2xl mx-auto">
-              Manage your courses, create new content, and seed demo data for your knowledge hub
-              platform.
+              Manage courses, review content readiness, and control what is visible in the public catalog.
             </p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
@@ -793,15 +1037,80 @@ function AdminCourseManagement() {
                 <IconPlus className="w-3.5 h-3.5" />
                 Create New Course
               </button>
-              <button
-                onClick={handleSeed}
-                disabled={loading}
-                className="inline-flex items-center gap-2 px-4 py-2 text-sm rounded-full border border-white/20 text-slate-300 hover:bg-red-500/10 hover:border-red-500/40 hover:text-red-400 transition disabled:opacity-50"
-              >
-                <IconDatabase className="w-3.5 h-3.5" />
-                {loading ? 'Processing...' : 'Seed Demo Data'}
-              </button>
             </div>
+          </div>
+          <div className="mb-6 px-6 lg:px-12">
+            <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-start sm:gap-4 md:flex-row md:items-center md:justify-between gap-4">
+              <div className="flex flex-1 sm:flex-none sm:w-64 gap-2">
+                <input
+                  type="text"
+                  placeholder="Search courses…"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full px-4 py-2.5 rounded-xl border border-white/10 bg-white/[0.04] text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#00CBB8] backdrop-blur-sm"
+                />
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <select
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value)}
+                  className="px-4 py-2.5 rounded-xl border border-white/10 bg-white/[0.04] text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#00CBB8] backdrop-blur-sm"
+                >
+                  <option value="all">All Status</option>
+                  <option value="published">Published</option>
+                  <option value="draft">Draft</option>
+                </select>
+                <select
+                  value={levelFilter}
+                  onChange={(e) => setLevelFilter(e.target.value)}
+                  className="px-4 py-2.5 rounded-xl border border-white/10 bg-white/[0.04] text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#00CBB8] backdrop-blur-sm"
+                >
+                  <option value="all">All Levels</option>
+                  <option value="beginner">Beginner</option>
+                  <option value="intermediate">Intermediate</option>
+                  <option value="advanced">Advanced</option>
+                </select>
+                <select
+                  value={priceFilter}
+                  onChange={(e) => setPriceFilter(e.target.value)}
+                  className="px-4 py-2.5 rounded-xl border border-white/10 bg-white/[0.04] text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#00CBB8] backdrop-blur-sm"
+                >
+                  <option value="all">All Prices</option>
+                  <option value="free">Free</option>
+                  <option value="paid">Paid</option>
+                </select>
+                <select
+                  value={categoryFilter}
+                  onChange={(e) => setCategoryFilter(e.target.value)}
+                  className="px-4 py-2.5 rounded-xl border border-white/10 bg-white/[0.04] text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#00CBB8] backdrop-blur-sm"
+                >
+                  <option value="all">All Categories</option>
+                  {categories.map((category) => (
+                    <option key={category.id} value={category.id}>
+                      {category.name}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  onClick={() => {
+                    setSearchQuery('');
+                    setStatusFilter('all');
+                    setCategoryFilter('all');
+                    setPriceFilter('all');
+                    setLevelFilter('all');
+                    setCurrentPage(1);
+                  }}
+                  className="px-4 py-2.5 rounded-xl border border-white/10 bg-white/[0.04] text-white text-sm font-medium hover:bg-white/[0.08] transition-all active:scale-95"
+                >
+                  Reset
+                </button>
+              </div>
+            </div>
+            {filteredCourses.length === 0 && courses.length > 0 && (
+              <div className="mt-4 text-center py-8 text-slate-400">
+                No courses match your filters.
+              </div>
+            )}
           </div>
           {showForm && (
             <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
@@ -845,7 +1154,64 @@ function AdminCourseManagement() {
                 </button>
               </div>
             ) : (
-              <CourseList courses={courses} onEdit={handleEdit} onDelete={handleDelete} />
+              <CourseList
+                courses={paginatedCourses}
+                onEdit={handleEdit}
+                onDelete={handleDelete}
+              />
+            )}
+            {filteredCourses.length > 0 && (
+              <div className="mt-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div className="text-sm text-slate-400">
+                  Showing{' '}
+                  <span className="text-white font-semibold">
+                    {Math.min((currentPage - 1) * pageSize + 1, filteredCourses.length)}
+                  </span>{' - '}
+                  <span className="text-white font-semibold">
+                    {Math.min(currentPage * pageSize, filteredCourses.length)}
+                  </span>{' of '}
+                  <span className="text-white font-semibold">{filteredCourses.length}</span>{' '}
+                  courses
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs text-slate-400">Per page:</span>
+                  <select
+                    value={pageSize}
+                    onChange={(e) => {
+                      setPageSize(Number(e.target.value));
+                      setCurrentPage(1);
+                    }}
+                    className="bg-white/[0.05] border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#00CBB8]"
+                  >
+                    <option value={5}>5 per page</option>
+                    <option value={8}>8 per page</option>
+                    <option value={15}>15 per page</option>
+                  </select>
+                </div>
+                <div className="flex items-center gap-1">
+                  <button
+                    onClick={() =>
+                      setCurrentPage((p) => Math.max(p - 1, 1))
+                    }
+                    disabled={currentPage === 1}
+                    className="px-4 py-2 rounded-lg border border-white/10 bg-white/5 text-white text-sm font-medium disabled:opacity-40 disabled:cursor-not-allowed hover:bg-white/10 transition-all active:scale-95"
+                  >
+                    Prev
+                  </button>
+                  <span className="text-xs text-slate-400">
+                    Page {currentPage} of {totalPages}
+                  </span>
+                  <button
+                    onClick={() =>
+                      setCurrentPage((p) => Math.min(p + 1, totalPages))
+                    }
+                    disabled={currentPage === totalPages}
+                    className="px-4 py-2 rounded-lg border border-white/10 bg-white/5 text-white text-sm font-medium disabled:opacity-40 disabled:cursor-not-allowed hover:bg-white/10 transition-all active:scale-95"
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
             )}
           </div>
         </div>

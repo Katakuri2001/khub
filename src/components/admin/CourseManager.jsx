@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { listCourses, createCourse, updateCourse, deleteCourse, seedDemoCourses } from '../../api/coursesApi';
+import { listCourses, createCourse, updateCourse, deleteCourse } from '../../api/coursesApi';
 import CourseList from './CourseList';
 import CourseForm from './CourseForm';
 
@@ -19,9 +19,6 @@ export default function CourseManager() {
     <div className="bg-white/5 p-4 rounded border border-white/10">
       <div className="flex justify-between items-center">
         <div className="text-white font-semibold">Course Manager</div>
-        <div className="space-x-2">
-          <button onClick={() => seedDemoCourses().then(()=>load())} className="px-2 py-1 bg-blue-600 rounded">Seed demo</button>
-        </div>
       </div>
 
       <div className="mt-3">

@@ -46,13 +46,3 @@ export async function deleteTeacher(id) {
   if (!res.ok) throw new Error('Failed to delete teacher');
   return res.json();
 }
-
-export async function seedDemoTeachers() {
-  const res = await fetchWithTimeout(`${getApiBase()}/teachers/seed-demo`, {
-    method: 'POST',
-    headers: authHeaders(true),
-    credentials: 'include',
-  });
-  if (!res.ok) throw new Error('Failed to seed demo teachers');
-  return res.json();
-}

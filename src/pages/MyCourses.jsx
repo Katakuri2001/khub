@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { fetchCourses } from '../api/coursesApi';
 import { fetchSubscriptions, payInstallment } from '../api/subscriptionsApi';
 import { fetchMyProgress } from '../api/progressApi';
 import { uploadFile } from '../api/request';
 import { getStoredUser } from '../utils/auth';
+import { getRecentCompletions, getResumeCourse, getVisibleParts } from '../utils/learnerProgress';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { IconPlay, IconCheck, IconLock, IconClock, IconUpload } from '../components/Icons';
@@ -12,10 +13,27 @@ import { IconPlay, IconCheck, IconLock, IconClock, IconUpload } from '../compone
 function statusOf(sub) {
   if (!sub) return { key: 'none', label: 'Not subscribed' };
   const payments = Array.isArray(sub.payments) ? sub.payments : [];
-  const paidCount = payments.filter((p) => p.paid).length;
-  if (sub.active) return { key: 'active', label: sub.paymentPlan === 'half' ? 'Fully Paid — Full Access' : 'Active — Full Access' };
-  if (sub.paymentPlan === 'half' && paidCount >= 2) return { key: 'pending', label: 'Final Payment Under Review' };
-  if (sub.paymentPlan === 'half') return { key: 'installment', label: `Installment ${paidCount}/2 Paid — Partial Access` };
+  const pending = payments.some((payment) => payment.status === 'pending');
+  const rejected = payments.findLast
+    ? payments.findLast((payment) => payment.status === 'rejected')
+    : [...payments].reverse().find((payment) => payment.status === 'rejected');
+  const approvedCount = payments.filter((payment) =>
+    payment.paid && (payment.status === 'approved' || (!payment.status && sub.active)),
+  ).length;
+  if (rejected) return { key: 'rejected', label: 'Payment proof rejected — resubmit required', note: rejected.reviewNote || '' };
+  if (pending) {
+    return {
+      key: 'pending',
+      label: sub.active && sub.paymentPlan === 'half'
+        ? 'Final installment under review — partial access'
+        : 'Payment under review',
+    };
+  }
+  if (sub.paymentPlan === 'half' && approvedCount >= 2) return { key: 'active', label: 'Fully Paid — Full Access' };
+  if (sub.active && sub.paymentPlan !== 'half') return { key: 'active', label: 'Active — Full Access' };
+  if (sub.paymentPlan === 'half' && (approvedCount >= 1 || (sub.active && payments.length === 0))) {
+    return { key: 'installment', label: 'First installment approved — partial access' };
+  }
   return { key: 'pending', label: 'Payment Under Review' };
 }
 
@@ -50,15 +68,10 @@ function CourseCard({ course, subscription, progressPercent, onPay }) {
   const navigate = useNavigate();
   const status = statusOf(subscription);
   const parts = course.parts || 4;
-  const visible = !subscription
-    ? 0
-    : subscription.active
-      ? parts
-      : subscription.paymentPlan === 'half'
-        ? Math.ceil(parts / 2)
-        : 0;
   const payments = Array.isArray(subscription?.payments) ? subscription.payments : [];
-  const unpaidRemains = subscription && !subscription.active && payments.some((p) => !p.paid);
+  const visible = getVisibleParts(subscription, parts);
+  const unpaidRemains = status.key === 'installment' && payments.some((payment) => !payment.paid);
+  const rejected = status.key === 'rejected';
 
   return (
     <div className="group relative rounded-2xl overflow-hidden bg-gradient-to-br from-white/5 to-white/[0.02] border border-white/10 hover:border-cyan-400/40 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_50px_rgba(6,182,212,0.15)] backdrop-blur-md flex flex-col">
@@ -77,7 +90,9 @@ function CourseCard({ course, subscription, progressPercent, onPay }) {
               ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30'
               : status.key === 'installment'
                 ? 'bg-purple-500/20 text-purple-300 border-purple-400/30'
-                : 'bg-yellow-500/20 text-yellow-300 border-yellow-400/30'
+                : status.key === 'rejected'
+                  ? 'bg-red-500/20 text-red-200 border-red-400/30'
+                  : 'bg-yellow-500/20 text-yellow-300 border-yellow-400/30'
           }`}
         >
           {status.label}
@@ -86,6 +101,7 @@ function CourseCard({ course, subscription, progressPercent, onPay }) {
       <div className="p-5 flex flex-col gap-3 flex-1">
         <h3 className="text-lg font-bold text-white line-clamp-1">{course.title}</h3>
         <p className="text-sm text-slate-400 line-clamp-2">{course.description}</p>
+        {status.note && <p className="rounded-lg border border-red-400/20 bg-red-500/10 p-3 text-xs text-red-100">Review note: {status.note}</p>}
         <div className="flex items-center gap-4 mt-auto pt-2">
           <ProgressRing percent={progressPercent} />
           <div className="text-sm space-y-1.5">
@@ -107,8 +123,16 @@ function CourseCard({ course, subscription, progressPercent, onPay }) {
                 : 'btn-neon transform hover:scale-[1.03]'
             }`}
           >
-            {visible === 0 ? 'Awaiting Approval' : 'Continue Learning'}
+            {visible === 0 ? 'Awaiting Approval' : progressPercent > 0 ? 'Continue Learning' : 'Start Learning'}
           </button>
+          {rejected && (
+            <button
+              onClick={() => navigate(`/checkout?id=${encodeURIComponent(course.id)}`)}
+              className="flex-1 rounded-xl border border-red-400/30 bg-red-500/10 px-3 py-2.5 text-sm font-semibold text-red-100 hover:bg-red-500/20"
+            >
+              Resubmit proof
+            </button>
+          )}
           {unpaidRemains && (
             <button
               onClick={() => onPay(subscription)}
@@ -157,8 +181,8 @@ function PayModal({ subscription, course, onClose, onPaid }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 fade-in-up">
-      <div className="glass-morphism rounded-3xl p-8 max-w-md w-full border border-purple-400/30 shadow-[0_0_60px_rgba(147,51,234,0.2)]">
+    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 fade-in-up m-sheet-backdrop">
+      <div className="glass-morphism rounded-3xl p-8 max-w-md w-full border border-purple-400/30 shadow-[0_0_60px_rgba(147,51,234,0.2)] m-sheet-on-mobile">
         <h3 className="text-2xl font-bold gradient-text mb-2">Final Installment</h3>
         <p className="text-slate-400 text-sm mb-6">
           Unlock the remaining half of <span className="text-white font-medium">{course?.title}</span>.
@@ -202,7 +226,7 @@ export default function MyCourses() {
   const location = useLocation();
   const [courses, setCourses] = useState([]);
   const [subscriptions, setSubscriptions] = useState([]);
-  const [progress, setProgress] = useState({});
+  const [progressRows, setProgressRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [payTarget, setPayTarget] = useState(null);
   const [user] = useState(() => getStoredUser());
@@ -221,12 +245,7 @@ export default function MyCourses() {
         if (!alive) return;
         setCourses(Array.isArray(courseData) ? courseData : []);
         setSubscriptions(Array.isArray(subData) ? subData : []);
-        const map = {};
-        (Array.isArray(progData) ? progData : []).forEach((row) => {
-          map[row.courseId] = map[row.courseId] || [];
-          map[row.courseId].push(row.lessonId);
-        });
-        setProgress(map);
+        setProgressRows(Array.isArray(progData) ? progData : []);
       } finally {
         if (alive) setLoading(false);
       }
@@ -247,20 +266,28 @@ export default function MyCourses() {
       ]);
       setCourses(Array.isArray(courseData) ? courseData : []);
       setSubscriptions(Array.isArray(subData) ? subData : []);
-      const map = {};
-      (Array.isArray(progData) ? progData : []).forEach((row) => {
-        map[row.courseId] = map[row.courseId] || [];
-        map[row.courseId].push(row.lessonId);
-      });
-      setProgress(map);
+      setProgressRows(Array.isArray(progData) ? progData : []);
     } finally {
       setLoading(false);
     }
   };
 
-  const entries = subscriptions
+  const entries = useMemo(() => subscriptions
     .map((sub) => ({ sub, course: courses.find((c) => String(c.id) === String(sub.courseId)) }))
-    .filter((e) => e.course);
+    .filter((e) => e.course), [courses, subscriptions]);
+  const progress = useMemo(() => progressRows.reduce((byCourse, row) => {
+    const courseId = String(row.courseId);
+    byCourse[courseId] = byCourse[courseId] || [];
+    byCourse[courseId].push(row.lessonId);
+    return byCourse;
+  }, {}), [progressRows]);
+  const resumeEntry = getResumeCourse(entries, progressRows);
+  const recentCompletions = getRecentCompletions(
+    progressRows.filter((row) => entries.some((entry) => String(entry.course.id) === String(row.courseId))),
+  );
+  const resumeHasProgress = resumeEntry
+    ? progressRows.some((row) => String(row.courseId) === String(resumeEntry.course.id))
+    : false;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#030417] via-[#061032] to-[#081225] text-white">
@@ -291,17 +318,72 @@ export default function MyCourses() {
             </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-            {entries.map(({ sub, course }, i) => {
-              const lessonsDone = (progress[course.id] || []).length;
-              const totalLessons = course.parts || 4;
-              const percent = Math.min(100, Math.round((lessonsDone / totalLessons) * 100));
-              return (
-                <div key={sub.id} className="fade-in-up" style={{ animationDelay: `${i * 0.08}s` }}>
-                  <CourseCard course={course} subscription={sub} progressPercent={percent} onPay={setPayTarget} />
+          <div className="space-y-10">
+            {resumeEntry && (
+              <section
+                aria-labelledby="continue-learning-heading"
+                className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5 rounded-3xl border border-[#00CBB8]/25 bg-gradient-to-r from-[#00CBB8]/10 via-[#5B72EE]/10 to-transparent p-6 sm:p-8 shadow-[var(--khub-shadow-md)]"
+              >
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold uppercase tracking-wider text-[#5eead4]">
+                    {resumeHasProgress ? 'Pick up where you left off' : 'Ready when you are'}
+                  </p>
+                  <h2 id="continue-learning-heading" className="mt-2 text-2xl font-bold text-white font-Lexend">
+                    {resumeHasProgress ? 'Continue learning' : 'Start your first lesson'}
+                  </h2>
+                  <p className="mt-2 text-slate-300">{resumeEntry.course.title}</p>
                 </div>
-              );
-            })}
+                <Link
+                  to={`/course-access/${resumeEntry.course.id}?resume=1`}
+                  className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#00CBB8] px-6 py-3 font-semibold text-slate-950 transition-colors hover:bg-[#5eead4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5eead4]"
+                >
+                  <IconPlay aria-hidden="true" />
+                  {resumeHasProgress ? 'Continue course' : 'Start learning'}
+                </Link>
+              </section>
+            )}
+
+            {recentCompletions.length > 0 && (
+              <section aria-labelledby="recent-completions-heading">
+                <div className="mb-4 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+                  <div>
+                    <h2 id="recent-completions-heading" className="text-xl font-bold text-white font-Lexend">
+                      Recently completed
+                    </h2>
+                    <p className="mt-1 text-sm text-slate-400">Revisit a lesson you have finished.</p>
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                  {recentCompletions.map((row) => (
+                    <Link
+                      key={`${row.courseId}-${row.lessonId}`}
+                      to={`/course-access/${row.courseId}?lessonId=${encodeURIComponent(row.lessonId)}`}
+                      aria-label={`Review ${row.lessonTitle} in ${row.courseTitle}`}
+                      className="group min-h-28 rounded-2xl border border-white/10 bg-white/[0.04] p-5 transition-colors hover:border-[#00CBB8]/40 hover:bg-[#00CBB8]/[0.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5eead4]"
+                    >
+                      <p className="truncate text-xs font-medium uppercase tracking-wide text-[#5eead4]">{row.courseTitle}</p>
+                      <h3 className="mt-2 line-clamp-2 font-semibold text-white group-hover:text-[#5eead4]">{row.lessonTitle}</h3>
+                      <p className="mt-3 text-xs text-slate-400">
+                        Completed {new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(new Date(row.completedAt))}
+                      </p>
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            <section aria-label="Enrolled courses" className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+              {entries.map(({ sub, course }, i) => {
+                const lessonsDone = (progress[String(course.id)] || []).length;
+                const totalLessons = Number(course.lessonCount || course.lesson_count) || course.parts || 4;
+                const percent = Math.min(100, Math.round((lessonsDone / totalLessons) * 100));
+                return (
+                  <div key={sub.id} className="fade-in-up" style={{ animationDelay: `${i * 0.08}s` }}>
+                    <CourseCard course={course} subscription={sub} progressPercent={percent} onPay={setPayTarget} />
+                  </div>
+                );
+              })}
+            </section>
           </div>
         )}
       </div>
