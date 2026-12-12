@@ -39,7 +39,7 @@ export default function Login() {
       navigate('/teacher', { replace: true });
       return;
     }
-    navigate('/', { replace: true });
+    navigate('/user-dashboard', { replace: true });
   }, [navigate]);
 
   async function handleSubmit(e) {
@@ -63,7 +63,7 @@ export default function Login() {
         navigate('/teacher', { replace: true });
         return;
       }
-      navigate('/', { replace: true });
+      navigate('/user-dashboard', { replace: true });
     } catch (err) {
       const msg = err?.message || 'Sign-in failed';
       if (
