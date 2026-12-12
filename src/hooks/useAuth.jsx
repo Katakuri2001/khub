@@ -39,8 +39,12 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
-  const logout = useCallback(() => {
-    apiLogout().catch(() => {});
+  const logout = useCallback(async () => {
+    try {
+      await apiLogout();
+    } catch {
+      /* best effort: still clear the local session */
+    }
     clearAuthStorage();
     setUser(null);
     window.location.href = '/';

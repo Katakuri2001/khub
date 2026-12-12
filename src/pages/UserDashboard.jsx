@@ -4,7 +4,8 @@ import { fetchCourses } from '../api/coursesApi';
 import { fetchSubscriptions } from '../api/subscriptionsApi';
 import { fetchReviews, createReview, updateReview, deleteReview } from '../api/reviewsApi';
 import { listNotifications } from '../api/notificationsApi';
-import { getStoredUser, clearAuthStorage } from '../utils/auth';
+import { getStoredUser } from '../utils/auth';
+import { useAuth } from '../hooks/useAuth';
 import { IconStar, IconEdit, IconTrash, IconBookOpen, IconBell, IconCalendar, IconCheck, IconLock } from '../components/Icons';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
@@ -284,6 +285,7 @@ function MeetingInbox({ notifications, user }) {
 }
 
 export default function UserDashboard() {
+  const { logout } = useAuth();
   const navigate = useNavigate();
   const [courses, setCourses] = useState([]);
   const [subscriptions, setSubscriptions] = useState([]);
@@ -357,8 +359,7 @@ export default function UserDashboard() {
   };
 
   const handleLogout = () => {
-    clearAuthStorage();
-    navigate('/');
+    logout();
   };
 
   const entries = subscriptions
