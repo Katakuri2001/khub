@@ -249,6 +249,13 @@ function validateConfig(config) {
   }
 }
 
+function getCorsOrigins(env) {
+  return String(env.CORS_ORIGINS || env.FRONTEND_URL || '')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+}
+
 function getConfig(env) {
   const config = {
     accessTokenExpiresIn: env.JWT_EXPIRES_IN || DEFAULT_ACCESS_EXPIRES_IN,
@@ -256,7 +263,7 @@ function getConfig(env) {
     jwtSecret: env.JWT_SECRET,
     jwtRefreshSecret: env.JWT_REFRESH_SECRET,
     frontendUrl: env.FRONTEND_URL || '',
-    corsOrigins: String(env.CORS_ORIGINS || env.FRONTEND_URL || '').split(',').map((origin) => origin.trim()).filter(Boolean),
+    corsOrigins: getCorsOrigins(env),
     cookiePath: env.AUTH_COOKIE_PATH || DEFAULT_COOKIE_PATH,
     cookieSameSite: env.AUTH_COOKIE_SAME_SITE || DEFAULT_COOKIE_SAME_SITE,
     cookieSecure: env.AUTH_COOKIE_SECURE === 'false' ? false : true,
@@ -299,6 +306,7 @@ function buildJwtPayload(user, tokenUse, expiresIn) {
     email: user.email,
     role: user.role,
     tokenUse,
+    jti: crypto.randomUUID(),
     iat: now,
     exp
   };
@@ -935,13 +943,13 @@ async function insertCategory(db, category) {
 }
 
 async function listBundles(db) {
-  const rows = await db.prepare('SELECT * FROM course_bundles ORDER BY created_at DESC').all();
+  const rows = await db.prepare('SELECT * FROM bundles ORDER BY createdAt DESC').all();
   return rows.results.map(normalizeBundle);
 }
 
 async function insertBundle(db, bundle) {
-  await db.prepare('INSERT INTO course_bundles (id, title, description, discount_percent, course_ids, is_active, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
-    .bind(bundle.id, bundle.title, bundle.description || null, bundle.discountPercent || 0, JSON.stringify(bundle.courseIds || []), bundle.isActive !== false ? 1 : 0, bundle.createdAt)
+  await db.prepare('INSERT INTO bundles (id, title, courseIds, discountPercent, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?)')
+    .bind(bundle.id, bundle.title, JSON.stringify(bundle.courseIds || []), bundle.discountPercent || 0, bundle.createdAt, bundle.updatedAt || bundle.createdAt)
     .run();
 }
 
@@ -2353,12 +2361,18 @@ async function handleApiNotificationsSeed(request, env, origin, user) {
 }
 
 async function handleRequest(request, env) {
+  // Preflight must not depend on auth secrets: a missing JWT secret would
+  // otherwise turn every credentialed login into a 500 before the browser
+  // can even send the POST.
+  if (request.method === 'OPTIONS') {
+    const requestOrigin = request.headers.get('Origin');
+    const origins = getCorsOrigins(env);
+    const allowed = requestOrigin && (!origins.length || origins.includes(requestOrigin));
+    return new Response(null, { status: 204, headers: createHeaders(allowed ? requestOrigin : null) });
+  }
+
   const config = getConfig(env);
   const origin = getAllowedOrigin(request, config);
-
-  if (request.method === 'OPTIONS') {
-    return new Response(null, { status: 204, headers: createHeaders(origin) });
-  }
 
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/$/, '');

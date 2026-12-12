@@ -34,7 +34,7 @@ export default function Bundle() {
           setBundle(found);
           setCourses(courseList.filter((c) => ids.includes(String(c.id))));
         }
-      } catch (err) {
+      } catch {
         setError('Failed to load bundle');
       } finally {
         if (alive) setLoading(false);

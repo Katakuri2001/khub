@@ -1,6 +1,6 @@
 const API_CONFIG = {
-  development: { API_URL: 'https://api.knowledgehubmm.com' },
-  production: { API_URL: 'https://api.knowledgehubmm.com' },
+  development: { API_URL: 'https://khub-api.kaungsethmue2001.workers.dev' },
+  production: { API_URL: 'https://khub-api.kaungsethmue2001.workers.dev' },
 };
 
 const MODE = import.meta.env?.MODE || 'development';
