@@ -263,6 +263,13 @@ function validateConfig(config) {
   }
 }
 
+function getCorsOrigins(env) {
+  return String(env.CORS_ORIGINS || env.FRONTEND_URL || '')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+}
+
 function getConfig(env) {
   const config = {
     accessTokenExpiresIn: env.JWT_EXPIRES_IN || DEFAULT_ACCESS_EXPIRES_IN,
@@ -270,7 +277,7 @@ function getConfig(env) {
     jwtSecret: env.JWT_SECRET,
     jwtRefreshSecret: env.JWT_REFRESH_SECRET,
     frontendUrl: env.FRONTEND_URL || '',
-    corsOrigins: String(env.CORS_ORIGINS || env.FRONTEND_URL || '').split(',').map((origin) => origin.trim()).filter(Boolean),
+    corsOrigins: getCorsOrigins(env),
     cookiePath: env.AUTH_COOKIE_PATH || DEFAULT_COOKIE_PATH,
     cookieSameSite: env.AUTH_COOKIE_SAME_SITE || DEFAULT_COOKIE_SAME_SITE,
     cookieSecure: env.AUTH_COOKIE_SECURE === 'false' ? false : true,
@@ -303,6 +310,20 @@ function buildCookieConfig(config) {
     sameSite: config.cookieSameSite,
     domain: config.cookieDomain,
     secure: config.cookieSecure
+  };
+}
+
+function buildJwtPayload(user, tokenUse, expiresIn) {
+  const now = Math.floor(Date.now() / 1000);
+  const exp = now + Math.floor(parseExpiresIn(expiresIn) / 1000);
+  return {
+    sub: user.id,
+    email: user.email,
+    role: user.role,
+    tokenUse,
+    jti: crypto.randomUUID(),
+    iat: now,
+    exp
   };
 }
 
@@ -3749,7 +3770,7 @@ async function handlePasswordResetConfirm(request, env, origin) {
 
 async function handleChangePassword(request, env, origin) {
   const config = getConfig(env);
-  if (await isRateLimited(env.KHUB_DB, request, config, 'AUTH_PASSWORD_RESET_CONFIRM_RATE_LIMIT')) {
+  if (isRateLimited(request, config, 'AUTH_PASSWORD_RESET_CONFIRM_RATE_LIMIT')) {
     return buildResponse({ message: 'Too many requests. Please try again later.' }, 429, createHeaders(origin));
   }
   const currentUser = await authenticateAccessToken(request, env);
@@ -3886,12 +3907,18 @@ async function handleApiBlog(request, env, origin) {
 }
 
 async function handleRequest(request, env) {
+  // Preflight must not depend on auth secrets: a missing JWT secret would
+  // otherwise turn every credentialed login into a 500 before the browser
+  // can even send the POST.
+  if (request.method === 'OPTIONS') {
+    const requestOrigin = request.headers.get('Origin');
+    const origins = getCorsOrigins(env);
+    const allowed = requestOrigin && (!origins.length || origins.includes(requestOrigin));
+    return new Response(null, { status: 204, headers: createHeaders(allowed ? requestOrigin : null) });
+  }
+
   const config = getConfig(env);
   const origin = getAllowedOrigin(request, config);
-
-  if (request.method === 'OPTIONS') {
-    return new Response(null, { status: 204, headers: createHeaders(origin) });
-  }
 
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/$/, '');

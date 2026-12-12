@@ -436,7 +436,7 @@ export default function UserDashboard() {
                   }}
                   title={!navOpen ? t.label : undefined}
                   className={`relative w-full flex items-center gap-3 px-3 py-3 rounded-lg transition-all ${
-                    navOpen ? '' : 'justify-center'
+                    navOpen ? '' : 'justify-start'
                   } ${
                     activeTab === t.id
                       ? 'bg-[#00CBB8]/10 border border-[#00CBB8]/50 text-white font-medium'
@@ -462,7 +462,7 @@ export default function UserDashboard() {
             <button
               onClick={handleLogout}
               title={!navOpen ? 'Logout' : undefined}
-              className={`w-full flex items-center gap-3 px-3 py-2 bg-red-500/10 text-red-500 hover:bg-red-500/20 rounded-lg text-sm transition-colors ${navOpen ? 'mt-2' : 'mt-2 justify-center'}`}
+              className={`w-full flex items-center gap-3 px-3 py-2 bg-red-500/10 text-red-500 hover:bg-red-500/20 rounded-lg text-sm transition-colors ${navOpen ? 'mt-2' : 'mt-2 justify-start'}`}
             >
               <IconLogout className="w-5 h-5 shrink-0" />
               {navOpen && <span>Logout</span>}

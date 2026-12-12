@@ -41,8 +41,16 @@ async function preflight(origin) {
 
 before(async () => {
   worker = spawn(
-    join(root, 'node_modules/.bin/wrangler'),
-    ['dev', '--local', '--port', '8799', '--compatibility-date', '2026-05-03'],
+    process.execPath,
+    [
+      join(root, 'node_modules/wrangler/bin/wrangler.js'),
+      'dev',
+      '--local',
+      '--port',
+      '8799',
+      '--compatibility-date',
+      '2026-05-03',
+    ],
     {
       cwd: root,
       env: { ...process.env, CLOUDFLARE_CF_FETCH_ENABLED: 'false' },
@@ -69,10 +77,19 @@ test('allows credentialed preflight from the canonical production origin', async
   assert.equal(response.headers.get('Access-Control-Allow-Credentials'), 'true');
 });
 
-test('continues to allow the active Pages origin', async () => {
-  const response = await preflight('https://khub-ef0.pages.dev');
+test('allows the active Pages origins', async () => {
+  for (const origin of ['https://khub.pages.dev', 'https://khub-ef0.pages.dev']) {
+    const response = await preflight(origin);
+    assert.equal(response.status, 204);
+    assert.equal(response.headers.get('Access-Control-Allow-Origin'), origin);
+    assert.equal(response.headers.get('Access-Control-Allow-Credentials'), 'true');
+  }
+});
+
+test('allows the Vite development origin on port 5173', async () => {
+  const response = await preflight('http://localhost:5173');
   assert.equal(response.status, 204);
-  assert.equal(response.headers.get('Access-Control-Allow-Origin'), 'https://khub-ef0.pages.dev');
+  assert.equal(response.headers.get('Access-Control-Allow-Origin'), 'http://localhost:5173');
   assert.equal(response.headers.get('Access-Control-Allow-Credentials'), 'true');
 });
 

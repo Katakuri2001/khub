@@ -1073,7 +1073,7 @@ function TeacherPortal({ user }) {
             <button
               onClick={() => setShowPwd(true)}
               title={!navOpen ? 'Change Password' : undefined}
-              className={`w-full flex items-center gap-3 px-3 py-2 bg-white/[0.06] hover:bg-white/10 border border-white/15 rounded-lg text-sm transition-colors ${navOpen ? '' : 'justify-center'}`}
+              className={`w-full flex items-center gap-3 px-3 py-2 bg-white/[0.06] hover:bg-white/10 border border-white/15 rounded-lg text-sm transition-colors ${navOpen ? '' : 'justify-start'}`}
             >
               <IconSettings className="w-5 h-5 shrink-0" />
               {navOpen && <span>Change Password</span>}

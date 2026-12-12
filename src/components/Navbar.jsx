@@ -107,7 +107,7 @@ export default function Navbar() {
   );
 
   return (
-    <nav className="sticky top-0 z-40 w-full border-b border-white/10 bg-[#0d1423]">
+    <nav className="sticky top-0 z-40 w-full border-b border-white/10 bg-white/[0.04] backdrop-blur-xl shadow-[0_4px_30px_rgba(0,0,0,0.35)]">
       <div className="max-w-[1400px] mx-auto w-full h-[64px] lg:h-[76px] flex items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         {/* Brand */}
         {!hideBack && <BackButton />}
