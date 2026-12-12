@@ -38,11 +38,6 @@ export default function CourseDetail() {
     setVideoUrl(url);
     setShowPlayer(true);
   };
-  const playUpload = (upload) => {
-    setVideoUrl(null);
-    setUploadId(upload);
-    setShowPlayer(true);
-  };
   const closePlayer = () => {
     setShowPlayer(false);
     setVideoUrl(null);

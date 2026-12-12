@@ -943,13 +943,13 @@ async function insertCategory(db, category) {
 }
 
 async function listBundles(db) {
-  const rows = await db.prepare('SELECT * FROM course_bundles ORDER BY created_at DESC').all();
+  const rows = await db.prepare('SELECT * FROM bundles ORDER BY createdAt DESC').all();
   return rows.results.map(normalizeBundle);
 }
 
 async function insertBundle(db, bundle) {
-  await db.prepare('INSERT INTO course_bundles (id, title, description, discount_percent, course_ids, is_active, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
-    .bind(bundle.id, bundle.title, bundle.description || null, bundle.discountPercent || 0, JSON.stringify(bundle.courseIds || []), bundle.isActive !== false ? 1 : 0, bundle.createdAt)
+  await db.prepare('INSERT INTO bundles (id, title, courseIds, discountPercent, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?)')
+    .bind(bundle.id, bundle.title, JSON.stringify(bundle.courseIds || []), bundle.discountPercent || 0, bundle.createdAt, bundle.updatedAt || bundle.createdAt)
     .run();
 }
 

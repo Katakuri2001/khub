@@ -32,6 +32,17 @@ bucket_name = "khubvideos"
 name = "khub-api-local"
 compatibility_date = "2026-05-03"
 
+[env.local.vars]
+FRONTEND_URL = "http://localhost:5173"
+CORS_ORIGINS = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000,http://127.0.0.1:3000"
+JWT_EXPIRES_IN = "15m"
+JWT_REFRESH_EXPIRES_IN = "7d"
+BCRYPT_ROUNDS = "4"
+AUTH_COOKIE_SECURE = "false"
+AUTH_COOKIE_SAME_SITE = "Lax"
+AUTH_COOKIE_PATH = "/"
+LEGACY_BACKEND_URL = ""
+
 [[env.local.d1_databases]]
 binding = "KHUB_DB"
 database_name = "khub"
