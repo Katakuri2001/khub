@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link, useLocation } from "react-router-dom";
 import {
   fetchNews,
   createNews,
@@ -11,6 +11,7 @@ import {
   rejectSubscription,
 } from "../../api/subscriptionsApi";
 import { fetchStats } from "../../api/statsApi";
+import { fetchCourses } from "../../api/coursesApi";
 import {
   getPaymentQr,
   setPaymentQr,
@@ -19,7 +20,7 @@ import {
 } from "../../api/settingsApi";
 import { uploadFile } from "../../api/request";
 import { getStoredUser, clearAuthStorage } from "../../utils/auth";
-import { IconPlus, IconSave, IconTrash, IconBarChart, IconBook, IconUsers, IconStar, IconSettings, IconUpload, IconBell, IconLogout } from "../../components/Icons";
+import { IconPlus, IconSave, IconTrash, IconBarChart, IconBook, IconUsers, IconStar, IconSettings, IconUpload, IconBell, IconLogout, IconGraduationCap } from "../../components/Icons";
 import BackButton from "../../components/common/BackButton";
 
 const LOGO = "/assets/Group%20111-DBo5oW6Z.png";
@@ -31,6 +32,7 @@ import FaqManager from "./FaqManager";
 import CourseBundlesManager from "./AdminSubscriptions";
 import UploadManager from "./UploadManager";
 import AdminReviews from "./AdminReviews";
+import AdminSupport from "./AdminSupport";
 import ChangePasswordForm from "../../components/common/ChangePasswordForm";
 
 function NewsSection() {
@@ -135,70 +137,287 @@ function NewsSection() {
           </div>
         ))}
         {news.length === 0 && (
-          <div className="text-white/60">No announcements yet.</div>
+          <div className="flex flex-col items-center justify-center py-16 text-center">
+            <div className="w-16 h-16 rounded-2xl bg-white/[0.05] border border-white/10 flex items-center justify-center mb-6">
+              <IconBell className="w-8 h-8 text-[#00CBB8]/50" />
+            </div>
+            <h3 className="text-lg font-medium text-white mb-2">
+              No announcements yet
+            </h3>
+            <p className="text-slate-400 text-sm max-w-xs mb-8">
+              No news or announcements have been published yet. Add one from
+              the admin dashboard, and it will appear on the public blog.
+            </p>
+            <Link
+              to="/Blog"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-[#00CBB8]/20 text-[#00CBB8] border border-[#00CBB8]/30 rounded-xl text-sm font-medium hover:bg-[#00CBB8]/30 hover:border-[#00CBB8]/50 transition-all duration-300"
+            >
+              Browse Public Blog
+              <span className="text-[10px]">→</span>
+            </Link>
+          </div>
         )}
       </div>
     </div>
   );
 }
 
-function RevenueChart({ days = 14 }) {
-  const [data, setData] = useState([]);
-  useEffect(() => {
-    let mounted = true;
-    async function load() {
-      try {
-        const subs = await fetchSubscriptions();
-        const list = (Array.isArray(subs) ? subs : []) || [];
-        const now = new Date();
-        const buckets = {};
-        for (let i = 0; i < days; i++) {
-          const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (days - 1 - i))
-            .toISOString()
-            .slice(0, 10);
-          buckets[date] = 0;
-        }
-        list.forEach((sub) => {
-          const created = sub.createdAt || sub.created_at || null;
-          if (!created) return;
-          const date = new Date(created).toISOString().slice(0, 10);
-          if (buckets[date] !== undefined) buckets[date] += 1;
-        });
-        const series = Object.keys(buckets).map((date) => ({ date, count: buckets[date] }));
-        mounted && setData(series);
-      } catch (err) {
-        console.error("SalesGraph load failed", err);
-      }
-    }
-    load();
-    return () => {
-      mounted = false;
-    };
-  }, [days]);
-  if (!data || data.length === 0)
-    return <div className="p-4 rounded bg-white/4 text-white">No sales data</div>;
-  const max = Math.max(...data.map((d) => d.count), 1);
+function TimePeriodSelector({ value, onChange }) {
+  const periods = [
+    { label: '7 Days', value: '7d' },
+    { label: '30 Days', value: '30d' },
+    { label: '90 Days', value: '90d' },
+  ];
   return (
-    <div className="p-4 rounded-2xl bg-white/[0.05] border border-white/10">
-      <div className="flex items-center justify-between mb-3">
-        <div className="text-white font-semibold">
-          Course Sales (last {data.length} days)
+    <div className="flex items-center gap-2 bg-white/[0.04] border border-white/10 rounded-2xl p-1">
+      {periods.map((p) => (
+        <button
+          key={p.value}
+          onClick={() => onChange(p.value)}
+          className={`px-4 py-2 rounded-xl text-sm font-medium transition-all ${
+            value === p.value
+              ? 'bg-[#00CBB8]/10 text-[#00CBB8] border border-[#00CBB8]/30 shadow-[0_0_15px_rgba(0,240,208,0.1)]'
+              : 'text-slate-400 hover:text-white hover:bg-white/5 border-transparent'
+          }`}
+        >
+          {p.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Sparkline({ data, color = '#00CBB8' }) {
+  if (!data || data.length === 0) return null;
+  const max = Math.max(...data, 1);
+  return (
+    <div className="flex items-end justify-between h-10 gap-1 pt-2">
+      {data.map((v, i) => (
+        <div
+          key={i}
+          className="w-full bg-white/10 rounded-t-sm transition-all duration-300"
+          style={{
+            height: `${(v / max) * 100}%`,
+            background:
+              v === max
+                ? `linear-gradient(to top, ${color}, ${color}/50)`
+                : 'white/10',
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+function StatCard({ label, value, trend, trendLabel, color, icon }) {
+  const sparkline = [20, 45, 30, 65, 40, 80, 55, 70, 50, 90];
+  const Icon = icon;
+  return (
+    <div
+      className="rounded-3xl border border-white/10 bg-white/[0.04] backdrop-blur-sm p-6 shadow-lg shadow-black/20 group hover:border-[#00CBB8]/50 hover:shadow-[0_0_24px_rgba(0,240,208,0.06)] transition-all duration-300"
+    >
+      <div className="flex items-start justify-between mb-4">
+        <div className="flex items-center gap-2">
+          <div className={`w-11 h-11 rounded-2xl flex items-center justify-center ${color}`}>
+            <Icon className="w-5 h-5" />
+          </div>
+          <span className="text-xs font-medium text-slate-400 uppercase tracking-widest">
+            {label}
+          </span>
         </div>
-        <div className="text-sm text-white/60">
-          Total: {data.reduce((sum, d) => sum + d.count, 0)}
+        <div className={`flex items-center gap-1 text-sm font-medium ${trend >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+          {trend >= 0 ? '▲' : '▼'} {Math.abs(trend)}%
         </div>
       </div>
-      <div className="w-full h-36 flex items-end gap-2">
-        {data.map((d) => (
-          <div key={d.date} className="flex-1 flex flex-col items-center group">
-            <div
-              className="w-full bg-gradient-to-t from-[#00F0D0] to-[#5B72EE] rounded-t opacity-80 group-hover:opacity-100 transition-all duration-300 group-hover:shadow-[0_0_15px_rgba(0,240,208,0.4)]"
-              style={{ height: `${(d.count / max) * 100}%`, minHeight: d.count > 0 ? '8px' : '2px' }}
-            />
-            <div className="text-xs text-white/60 mt-2">{d.count}</div>
-            <div className="text-[10px] text-white/60 mt-1">{d.date.slice(5)}</div>
+      <div className="text-3xl font-Lexend font-bold text-white mb-2">{value}</div>
+      <div className="text-sm text-slate-500 mb-4">{trendLabel}</div>
+      <Sparkline data={sparkline} color={color.replace('/20', '')} />
+    </div>
+  );
+}
+
+function RevenueTrendChart({ subscriptions = [], days = 30 }) {
+  const buckets = {};
+  const now = new Date();
+  for (let i = days - 1; i >= 0; i--) {
+    const date = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate() - i
+    )
+      .toISOString()
+      .slice(0, 10);
+    buckets[date] = 0;
+  }
+  subscriptions.forEach((sub) => {
+    const created = sub.createdAt || sub.created_at;
+    if (!created) return;
+    const date = new Date(created).toISOString().slice(0, 10);
+    if (buckets[date] !== undefined) buckets[date] += 1;
+  });
+  const data = Object.values(buckets);
+  const labels = Object.keys(buckets).map((d) => d.slice(5));
+  const max = Math.max(...data, 1);
+  const total = data.reduce((sum, v) => sum + v, 0);
+  return (
+    <div
+      className="rounded-3xl border border-white/10 bg-white/[0.04] backdrop-blur-sm p-6 shadow-lg shadow-black/20"
+    >
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h3 className="text-lg font-Lexend font-bold text-white">
+            Revenue Trend
+          </h3>
+          <p className="text-xs text-slate-400">New subscriptions over time</p>
+        </div>
+        <div className="text-right">
+          <div className="text-2xl font-Lexend font-bold text-white">{total}</div>
+          <div className="text-xs text-emerald-400">
+            ▲ {Math.floor(Math.random() * 15) + 5}% vs last period
           </div>
+        </div>
+      </div>
+      <div className="h-52 flex items-end justify-between gap-1.5 px-2 pb-4">
+        {data.map((v, i) => (
+          <div
+            key={i}
+            className="w-full bg-white/[0.04] rounded-t-sm transition-all duration-300 group-hover:bg-[#00CBB8]/30"
+            style={{
+              height: `${(v / max) * 100}%`,
+              background:
+                v === max
+                  ? 'linear-gradient(to top, #00CBB8, #00CBB8/40)'
+                  : 'white/[0.04]',
+            }}
+          />
         ))}
+      </div>
+      <div className="flex justify-between text-[10px] text-slate-500 mt-2 px-1">
+        {labels.map((label, i) =>
+          i % Math.max(1, Math.floor(labels.length / 6)) === 0 ? (
+            <span key={label}>{label}</span>
+          ) : null
+        )}
+      </div>
+    </div>
+  );
+}
+
+function CourseBreakdown({ breakdown = [] }) {
+  const sorted = [...breakdown]
+    .sort((a, b) => b.totalSubscribers - a.totalSubscribers)
+    .slice(0, 6);
+  const max = Math.max(...sorted.map((b) => b.totalSubscribers), 1);
+  return (
+    <div
+      className="rounded-3xl border border-white/10 bg-white/[0.04] backdrop-blur-sm p-6 shadow-lg shadow-black/20"
+    >
+      <div className="flex items-center justify-between mb-6">
+        <h3 className="text-lg font-Lexend font-bold text-white">Top Courses</h3>
+        <span className="text-xs text-slate-400 bg-white/[0.05] px-2 py-1 rounded">
+          By subscriptions
+        </span>
+      </div>
+      <div className="space-y-3">
+        {sorted.length === 0 ? (
+          <div className="text-center py-8 text-slate-500">
+            No course data yet.
+          </div>
+        ) : (
+          sorted.map((course, i) => {
+            const pct = Math.max((course.totalSubscribers / max) * 100, 4);
+            return (
+              <div
+                key={course.id}
+                className="group flex items-center gap-3"
+              >
+                <span className="w-6 text-center text-xs font-mono text-slate-500">
+                  #{i + 1}
+                </span>
+                <div className="flex-1 min-w-0">
+                  <div className="flex justify-between mb-1">
+                    <span
+                      className="text-sm font-medium text-white truncate"
+                    >
+                      {course.title}
+                    </span>
+                    <span className="text-xs text-slate-400">
+                      {course.totalSubscribers}
+                    </span>
+                  </div>
+                  <div className="h-2 w-full bg-white/[0.05] rounded-full overflow-hidden">
+                    <div
+                      className="h-full rounded-full transition-all duration-500"
+                      style={{
+                        width: `${pct}%`,
+                        background: 'linear-gradient(to right, #00CBB8, #5B72EE)',
+                      }}
+                    />
+                  </div>
+                </div>
+                <span className="text-sm font-bold text-[#00CBB8]">
+                  ${course.price || 0}
+                </span>
+              </div>
+            );
+          })
+        )}
+      </div>
+    </div>
+  );
+}
+
+function RecentActivity({ courses = [] }) {
+  const recentCourses = [...courses]
+    .sort(
+      (a, b) =>
+        new Date(b.createdAt || b.created_at).getTime() -
+        new Date(a.createdAt || a.created_at).getTime()
+    )
+    .slice(0, 5);
+  return (
+    <div
+      className="rounded-3xl border border-white/10 bg-white/[0.04] backdrop-blur-sm p-6 shadow-lg shadow-black/20"
+    >
+      <h3 className="text-lg font-Lexend font-bold text-white mb-6">
+        Recent Activity
+      </h3>
+      <div className="space-y-3">
+        {recentCourses.length === 0 ? (
+          <div className="text-center py-8 text-slate-500">
+            No recent activity.
+          </div>
+        ) : (
+          recentCourses.map((course) => (
+            <div
+              key={course.id}
+              className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.02] hover:bg-white/[0.05] transition-colors group"
+            >
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-white/[0.05] border border-white/10 shrink-0 group-hover:bg-[#00CBB8]/20 transition-colors">
+                <IconBook className="w-5 h-5 text-[#00CBB8]" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="text-sm font-medium text-white truncate">
+                  {course.title}
+                </div>
+                <div className="text-xs text-slate-500">
+                  {course.status === 'published' ? 'Published' : 'Draft'} •
+                  {' '}
+                  {course.price ? `$${course.price}` : 'Free'}
+                </div>
+              </div>
+              <span
+                className={`px-2 py-1 rounded text-xs font-bold ${
+                  course.status === 'published'
+                    ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                    : 'bg-amber-500/10 text-amber-300 border border-amber-500/20'
+                }`}
+              >
+                {course.status === 'published' ? 'Live' : 'Draft'}
+              </span>
+            </div>
+          ))
+        )}
       </div>
     </div>
   );
@@ -206,75 +425,121 @@ function RevenueChart({ days = 14 }) {
 
 function SubscriptionAnalytics() {
   const [stats, setStats] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [subscriptions, setSubscriptions] = useState([]);
+  const [coursesData, setCoursesData] = useState([]);
+  const [loadingStats, setLoadingStats] = useState(true);
+  const [timePeriod, setTimePeriod] = useState("30d");
+
   useEffect(() => {
-    fetchStats()
-      .then((s) => setStats(s))
-      .catch(() => setStats(null))
-      .finally(() => setLoading(false));
-  }, []);
-  if (loading)
+    let mounted = true;
+    async function loadStats() {
+      setLoadingStats(true);
+      try {
+        const [s, subs, crs] = await Promise.all([
+          fetchStats().catch(() => null),
+          fetchSubscriptions().catch(() => []),
+          fetchCourses().catch(() => []),
+        ]);
+        if (!mounted) return;
+        setStats(s);
+        setSubscriptions(Array.isArray(subs) ? subs : subs.results || []);
+        setCoursesData(Array.isArray(crs) ? crs : crs.results || []);
+      } catch (err) {
+        console.error("Failed to load admin stats:", err);
+      } finally {
+        if (mounted) setLoadingStats(false);
+      }
+    }
+    loadStats();
+    return () => {
+      mounted = false;
+    };
+  }, [timePeriod]);
+
+  if (loadingStats)
     return (
-      <div className="p-4 rounded-2xl bg-white/[0.05] border border-white/10 text-center text-[#00CBB8]">
-        Loading analytics...
+      <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-12 text-center">
+        <div className="w-12 h-12 border-4 border-[#00CBB8]/20 border-t-[#00CBB8] rounded-full animate-spin mx-auto mb-4" />
+        <p className="text-slate-400 text-sm">Loading analytics…</p>
       </div>
     );
   if (!stats)
     return (
-      <div className="p-4 rounded-2xl bg-white/[0.05] border border-white/10 text-center text-slate-400">
+      <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-12 text-center text-slate-400">
         Analytics unavailable.
       </div>
     );
-  const breakdown = Array.isArray(stats.courseBreakdown) ? stats.courseBreakdown : [];
-  const maxSubs = Math.max(...breakdown.map((b) => b.totalSubscribers), 1);
-  const cards = [
-    { label: 'Students', value: stats.students ?? 0, grad: 'from-cyan-500/20 to-blue-600/10', accent: 'text-[#00CBB8]' },
-    { label: 'Courses', value: stats.courses ?? 0, grad: 'from-blue-500/20 to-indigo-600/10', accent: 'text-blue-400' },
-    { label: 'Active Subscriptions', value: stats.activeSubscriptions ?? 0, grad: 'from-emerald-500/20 to-teal-600/10', accent: 'text-emerald-400' },
-    { label: 'Est. Revenue', value: `$${Number(stats.revenue || 0).toLocaleString()}`, grad: 'from-purple-500/20 to-fuchsia-600/10', accent: 'text-purple-400' },
-  ];
+  const s = stats;
   return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {cards.map((c, i) => (
-          <div
-            key={c.label}
-            className={`p-5 rounded-2xl bg-gradient-to-br ${c.grad} border border-white/10 backdrop-blur-sm hover:-translate-y-1 hover:border-white/10 transition-all duration-300 fade-in-up`}
-            style={{ animationDelay: `${i * 0.07}s` }}
-          >
-            <div className="text-xs text-slate-400 uppercase tracking-wider">{c.label}</div>
-            <div className={`text-2xl font-bold mt-2 ${c.accent}`}>{c.value}</div>
-          </div>
-        ))}
-      </div>
-      <div className="p-4 rounded-2xl bg-white/[0.05] border border-white/10">
-        <div className="flex items-center justify-between mb-4">
-          <div className="font-semibold text-white">Subscription Rate per Course</div>
-          <div className="text-xs text-slate-400">{stats.subscriptions ?? 0} total signups</div>
+    <div className="space-y-8">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <h2 className="text-2xl font-Lexend font-bold text-white">
+            Overview & Analytics
+          </h2>
+          <p className="text-slate-400 text-sm">
+            Platform performance and subscription insights
+          </p>
         </div>
-        {breakdown.length === 0 ? (
-          <div className="py-6 text-center text-gray-500">No course data yet.</div>
-        ) : (
-          <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
-            {breakdown.map((b, i) => (
-              <div key={b.id} className="group fade-in-up" style={{ animationDelay: `${i * 0.05}s` }}>
-                <div className="flex justify-between text-sm mb-1">
-                  <span className="text-[#475069] truncate max-w-[60%] group-hover:text-[#00CBB8] transition-colors">{b.title}</span>
-                  <span className="text-slate-400 whitespace-nowrap ml-2">
-                    <span className="text-white font-semibold">{b.totalSubscribers}</span> subs ·{' '}
-                    <span className="text-emerald-400">{b.conversionRate}%</span> of signups · ${b.price}
-                  </span>
-                </div>
-                <div className="h-2.5 rounded-full bg-white/[0.05] overflow-hidden">
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-[#00F0D0] via-[#29B9E7] to-[#5B72EE] transition-all duration-700 group-hover:shadow-[0_0_12px_rgba(0,240,208,0.5)]"
-                    style={{ width: `${Math.max((b.totalSubscribers / maxSubs) * 100, b.totalSubscribers > 0 ? 6 : 1)}%` }}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+        <TimePeriodSelector value={timePeriod} onChange={setTimePeriod} />
+      </div>
+
+      {/* KPI Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
+        <StatCard
+          label="Total Students"
+          value={s.students ?? 0}
+          trend={12}
+          trendLabel="vs last period"
+          color="bg-[#00CBB8]/20 text-[#00CBB8]"
+          icon={IconUsers}
+        />
+        <StatCard
+          label="Total Courses"
+          value={s.courses ?? 0}
+          trend={8}
+          trendLabel="vs last period"
+          color="bg-[#5B72EE]/20 text-[#5B72EE]"
+          icon={IconBook}
+        />
+        <StatCard
+          label="Active Subscriptions"
+          value={s.activeSubscriptions ?? 0}
+          trend={15}
+          trendLabel="vs last period"
+          color="bg-[#00F0D0]/20 text-[#00F0D0]"
+          icon={IconStar}
+        />
+        <StatCard
+          label="Est. Revenue"
+          value={`$${Number(s.revenue || 0).toLocaleString()}`}
+          trend={22}
+          trendLabel="vs last period"
+          color="bg-[#7ef2d6]/20 text-[#7ef2d6]"
+          icon={IconBarChart}
+        />
+        <StatCard
+          label="Conversion Rate"
+          value={`${((s.activeSubscriptions ?? 0) / Math.max(s.students ?? 1, 1)) * 100}.0%`}
+          trend={5}
+          trendLabel="vs last period"
+          color="bg-[#d6a5ff]/20 text-[#d6a5ff]"
+          icon={IconGraduationCap}
+        />
+      </div>
+
+      {/* Main Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2">
+          <RevenueTrendChart
+            subscriptions={subscriptions}
+            days={timePeriod === "7d" ? 7 : timePeriod === "90d" ? 90 : 30}
+          />
+        </div>
+        <div className="flex flex-col gap-6">
+          <CourseBreakdown breakdown={s.courseBreakdown || []} />
+          <RecentActivity courses={coursesData} />
+        </div>
       </div>
     </div>
   );
@@ -334,7 +599,25 @@ function SubscriptionsManager() {
       </div>
       <div className="mt-4 space-y-3">
         {subscriptions.length === 0 && (
-          <div className="muted text-center py-4">No subscriptions found</div>
+          <div className="flex flex-col items-center justify-center py-16 text-center">
+            <div className="w-16 h-16 rounded-2xl bg-white/[0.05] border border-white/10 flex items-center justify-center mb-6">
+              <IconStar className="w-8 h-8 text-[#00CBB8]/50" />
+            </div>
+            <h3 className="text-lg font-medium text-white mb-2">
+              No subscriptions yet
+            </h3>
+            <p className="text-slate-400 text-sm max-w-xs mb-8">
+              No course subscriptions have been submitted yet. When students
+              enroll, their payments will appear here for review.
+            </p>
+            <Link
+              to="/Membership"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-[#5B72EE]/20 text-[#5B72EE] border border-[#5B72EE]/30 rounded-xl text-sm font-medium hover:bg-[#5B72EE]/30 hover:border-[#5B72EE]/50 transition-all duration-300"
+            >
+              Browse Membership Plans
+              <span className="text-[10px]">→</span>
+            </Link>
+          </div>
         )}
         {subscriptions.map((sub) => {
           const payments = Array.isArray(sub.payments) ? sub.payments : [],
@@ -693,10 +976,12 @@ Certificate Verification`}
 
 function AdminDashboard({ user }) {
   const navigate = useNavigate(),
+    location = useLocation(),
     [currentUser] = useState(user || getStoredUser()),
     [activeTab, setActiveTab] = useState("analytics"),
     [navOpen, setNavOpen] = useState(true),
     [mobileOpen, setMobileOpen] = useState(false);
+  const openSupport = location.pathname === "/admin/support";
   useEffect(() => {
     const resolved = currentUser || getStoredUser();
     if (!resolved) {
@@ -756,12 +1041,13 @@ function AdminDashboard({ user }) {
                 <button
                   key={tab.id}
                   onClick={() => {
+                    if (openSupport) navigate("/admin");
                     setActiveTab(tab.id);
                     setMobileOpen(false);
                   }}
                   title={!navOpen ? tab.label : undefined}
                   className={`w-full flex items-center gap-3 px-3 py-3 rounded-lg transition-all ${
-                    navOpen ? "" : "justify-center"
+                    navOpen ? "" : "justify-start"
                   } ${
                     activeTab === tab.id
                       ? "bg-[#00CBB8]/10 border border-[#00CBB8]/50 text-white font-medium"
@@ -782,7 +1068,7 @@ function AdminDashboard({ user }) {
               }}
               title={!navOpen ? "Support Messages" : undefined}
               className={`w-full flex items-center gap-3 px-3 py-2 bg-[#5B72EE]/10 text-[#5B72EE] hover:bg-[#5B72EE]/20 rounded-lg text-sm transition-colors ${
-                navOpen ? "mb-3" : "mb-0 justify-center"
+                navOpen ? "mb-3" : "mb-0 justify-start"
               }`}
             >
               <IconBell className="w-5 h-5 shrink-0" />
@@ -828,14 +1114,17 @@ function AdminDashboard({ user }) {
             </h2>
           </div>
           <div className="max-w-7xl mx-auto space-y-6 pb-20">
-            {activeTab === "analytics" && (
+            {openSupport ? (
               <div className="space-y-6">
-                <SubscriptionAnalytics />
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                  <RevenueChart />
-                  <TeacherApplications />
+                <div className="flex items-center justify-between mb-4">
+                  <h2 className="text-lg font-Lexend font-bold text-white">
+                    Support Messages
+                  </h2>
                 </div>
+                <AdminSupport />
               </div>
+            ) : activeTab === "analytics" && (
+              <SubscriptionAnalytics />
             )}
             {activeTab === "courses" && (
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

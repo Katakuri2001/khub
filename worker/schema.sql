@@ -52,7 +52,8 @@ CREATE TABLE IF NOT EXISTS courses (
   cover TEXT,
   deletedAt TEXT,
   createdAt TEXT NOT NULL,
-  updatedAt TEXT NOT NULL
+  updatedAt TEXT NOT NULL,
+  lastContentUploaded TEXT
 );
 
 CREATE TABLE IF NOT EXISTS notifications (

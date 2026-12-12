@@ -81,6 +81,9 @@ export const IconYoutube = make(<path d="M22.1 7.1s-.2-1.5-.8-2.1c-.8-.8-1.7-.8-
 export const IconFilter = make(<><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" /></>);
 export const IconTrendingUp = make(<><polyline points="23 6 13.5 15.5 8.5 10.5 1 18" /><polyline points="17 6 23 6 23 12" /></>);
 export const IconBookOpen = make(<><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" /><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" /></>);
+export const IconGraduationCap = make(<><path d="M13 2l4 4v1h-1v11l-7-1V7h-1V6l4-4z" /><path d="M19 13l-2 2M19 13l2 2M19 13l-1-1" /></>);
+export const IconClipboard = make(<><rect x="8" y="2" width="8" height="4" rx="1" ry="1" /><path d="M8 6v12a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V6z" /><path d="M9 3h6v2H9z" /></>);
+export const IconActivity = make(<><polyline points="22 12 18 12 15 21 9 3 6 12 2 12" /></>);
 
 export default {
   user: IconUser,
@@ -129,4 +132,7 @@ export default {
   filter: IconFilter,
   trendingUp: IconTrendingUp,
   bookOpen: IconBookOpen,
+  graduationCap: IconGraduationCap,
+  clipboard: IconClipboard,
+  activity: IconActivity,
 };

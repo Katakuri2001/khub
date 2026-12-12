@@ -18,7 +18,6 @@ import Signup from './pages/Signup'
 import TeacherApplication from './pages/TeacherApplication'
 import AdminSetup from './pages/adminsetup/AdminSetup'
 import AdminDashboard from './pages/admin/AdminDashboard'
-import AdminSupport from './pages/admin/AdminSupport'
 import Teacher from './pages/Teacher'
 import Support from './pages/Support'
 import Help from './pages/Help'
@@ -69,7 +68,7 @@ function App() {
           path="/admin/support"
           element={
             <RequireRoles allowedRoles={['admin', 'subadmin']}>
-              <AdminSupport />
+              <AdminDashboard />
             </RequireRoles>
           }
         />

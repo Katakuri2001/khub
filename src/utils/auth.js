@@ -85,4 +85,5 @@ export function getToken() {
 export const getUser = getStoredUser;
 export const setUser = setStoredUser;
 export const clearAuth = clearAuthStorage;
+export const clearUser = clearAuthStorage;
 export const setAuth = setAuthStorage;

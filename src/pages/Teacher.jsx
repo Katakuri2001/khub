@@ -8,7 +8,17 @@ import { createNotification, updateNotification } from '../api/notificationsApi'
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import ChangePasswordForm from '../components/common/ChangePasswordForm';
-import { IconBook, IconUsers, IconMessage, IconCalendar, IconSettings, IconLogout } from '../components/Icons';
+import { IconBook, IconUsers, IconMessage, IconCalendar, IconSettings, IconLogout, IconBarChart, IconStar, IconGraduationCap, IconClipboard, IconActivity } from '../components/Icons';
+import TeacherDashboard from '../components/teacher/TeacherDashboard';
+import TeacherAnalytics from '../components/teacher/TeacherAnalytics';
+import StudentRoster from '../components/teacher/StudentRoster';
+import StudentProgress from '../components/teacher/StudentProgress';
+import AssignmentBuilder from '../components/teacher/AssignmentBuilder';
+import AssignmentSubmissions from '../components/teacher/AssignmentSubmissions';
+import QuizBuilder from '../components/teacher/QuizBuilder';
+import QuizAttempt from '../components/teacher/QuizAttempt';
+import CourseAnnouncements from '../components/teacher/CourseAnnouncements';
+import TeachingCalendar from '../components/teacher/TeachingCalendar';
 
 const LOGO = '/assets/Group%20111-DBo5oW6Z.png';
 
@@ -132,7 +142,14 @@ export function LessonManager({ courseId }) {
   async function loadLessons() {
     try {
       const data = await fetchLessons(selectedId);
-      setLessons(Array.isArray(data) ? data : data && Array.isArray(data.results) ? data.results : []);
+      const lessonsList = Array.isArray(data)
+        ? data
+        : data && Array.isArray(data.lessons)
+          ? data.lessons
+          : data && Array.isArray(data.results)
+            ? data.results
+            : [];
+      setLessons(lessonsList);
     } catch {
       setError('Failed to load lessons');
       setLessons([]);
@@ -195,8 +212,7 @@ export function LessonManager({ courseId }) {
   return (
     <div
       style={{
-        background:
-          'linear-gradient(135deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.01) 100%)',
+        background: 'linear-gradient(135deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.01) 100%)',
         borderRadius: '1rem',
         border: '1px solid rgba(255,255,255,0.08)',
         backdropFilter: 'blur(12px)',
@@ -207,8 +223,7 @@ export function LessonManager({ courseId }) {
         style={{
           padding: '1.5rem',
           borderBottom: '1px solid rgba(255,255,255,0.06)',
-          background:
-            'linear-gradient(135deg, rgba(14,165,163,0.08) 0%, rgba(107,107,255,0.08) 100%)',
+          background: 'linear-gradient(135deg, rgba(14,165,163,0.08) 0%, rgba(107,107,255,0.08) 100%)',
         }}
       >
         <div
@@ -540,8 +555,7 @@ export function LessonManager({ courseId }) {
             <div
               style={{
                 height: '1px',
-                background:
-                  'linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent)',
+                background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent)',
                 margin: '1.5rem 0',
               }}
             />
@@ -760,7 +774,6 @@ function TeacherPortal({ user }) {
   const saveProfile = () => {
     setStoredUser(userData);
     alert('Account updated');
-    setMenuOpen(false);
   };
 
   const handleLogout = () => {
@@ -933,25 +946,25 @@ function TeacherPortal({ user }) {
             ))}
           </div>
         )}
-      </div>
-      {handledMeetings.length > 0 && (
-        <div className="bg-white/[0.05] rounded-2xl border border-white/10 p-6 backdrop-blur-md">
-          <h3 className="text-xl font-bold text-white mb-4">Recent History</h3>
-          <div className="space-y-3">
-            {handledMeetings.map((note) => (
-              <div key={note.id} className="p-3.5 rounded-xl bg-black/30 border border-white/10 flex items-start justify-between gap-4 opacity-80">
-                <div>
-                  <div className="text-sm font-medium text-white">{note.type === 'meeting_reply' ? `You → ${note.toEmail}` : note.fromEmail}</div>
-                  <div className="text-xs text-slate-400 mt-1 line-clamp-2">{note.message}</div>
+        {handledMeetings.length > 0 && (
+          <div className="bg-white/[0.05] rounded-2xl border border-white/10 p-6 backdrop-blur-md">
+            <h3 className="text-xl font-bold text-white mb-4">Recent History</h3>
+            <div className="space-y-3">
+              {handledMeetings.map((note) => (
+                <div key={note.id} className="p-3.5 rounded-xl bg-black/30 border border-white/10 flex items-start justify-between gap-4 opacity-80">
+                  <div>
+                    <div className="text-sm font-medium text-white">{note.type === 'meeting_reply' ? `You → ${note.toEmail}` : note.fromEmail}</div>
+                    <div className="text-xs text-slate-400 mt-1 line-clamp-2">{note.message}</div>
+                  </div>
+                  <span className={`flex-shrink-0 text-xs px-2 py-1 rounded-full ${note.type === 'meeting_reply' ? 'bg-indigo-500/20 text-indigo-300' : 'bg-emerald-500/20 text-emerald-400'}`}>
+                    {note.type === 'meeting_reply' ? 'Replied' : 'Handled'}
+                  </span>
                 </div>
-                <span className={`flex-shrink-0 text-xs px-2 py-1 rounded-full ${note.type === 'meeting_reply' ? 'bg-indigo-500/20 text-indigo-300' : 'bg-emerald-500/20 text-emerald-400'}`}>
-                  {note.type === 'meeting_reply' ? 'Replied' : 'Handled'}
-                </span>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 
@@ -960,6 +973,15 @@ function TeacherPortal({ user }) {
     { id: 'subscribers', label: 'Subscribers', icon: IconUsers },
     { id: 'comments', label: 'Comments', icon: IconMessage },
     { id: 'appointments', label: 'Appointments', icon: IconCalendar },
+    { id: 'analytics', label: 'Analytics', icon: IconBarChart },
+    { id: 'students', label: 'Students', icon: IconStar },
+    { id: 'progress', label: 'Progress', icon: IconGraduationCap },
+    { id: 'assignments', label: 'Assignments', icon: IconClipboard },
+    { id: 'submissions', label: 'Submissions', icon: IconClipboard },
+    { id: 'quizzes', label: 'Quizzes', icon: IconGraduationCap },
+    { id: 'quiz-attempts', label: 'Quiz Attempts', icon: IconGraduationCap },
+    { id: 'announcements', label: 'Announcements', icon: IconClipboard },
+    { id: 'calendar', label: 'Calendar', icon: IconCalendar },
   ];
 
   return (
@@ -1006,7 +1028,7 @@ function TeacherPortal({ user }) {
                   }}
                   title={!navOpen ? t.label : undefined}
                   className={`relative w-full flex items-center gap-3 px-3 py-3 rounded-lg transition-all ${
-                    navOpen ? '' : 'justify-center'
+                    navOpen ? '' : 'justify-start'
                   } ${
                     tab === t.id
                       ? 'bg-[#00CBB8]/10 border border-[#00CBB8]/50 text-white font-medium'
@@ -1059,7 +1081,7 @@ function TeacherPortal({ user }) {
             <button
               onClick={handleLogout}
               title={!navOpen ? 'Logout' : undefined}
-              className={`w-full flex items-center gap-3 px-3 py-2 bg-red-500/10 text-red-500 hover:bg-red-500/20 rounded-lg text-sm transition-colors ${navOpen ? 'mt-2' : 'mt-2 justify-center'}`}
+              className={`w-full flex items-center gap-3 px-3 py-2 bg-red-500/10 text-red-500 hover:bg-red-500/20 rounded-lg text-sm transition-colors ${navOpen ? 'mt-2' : 'mt-2 justify-start'}`}
             >
               <IconLogout className="w-5 h-5 shrink-0" />
               {navOpen && <span>Logout</span>}
@@ -1074,68 +1096,76 @@ function TeacherPortal({ user }) {
           />
         )}
         <div className="flex-1 min-w-0">
-      <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-12 py-8">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-12">
-          <div>
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => setMobileOpen(true)}
-                aria-label="Open navigation"
-                className="tap shrink-0 flex items-center rounded-xl border border-white/10 bg-white/5 px-2 py-1.5 lg:hidden"
-              >
-                <img src={LOGO} alt="K-Hub" className="w-7 h-7 rounded-full ring-1 ring-white/15" />
-              </button>
-              <h1 className="text-4xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-[#7ef2d6] via-[#d6a5ff] to-[#8fd8ff]">
-                Teacher Portal
-              </h1>
-            </div>
-            <p className="text-slate-400 mt-2 text-lg">
-              Manage your assigned courses, engage with students, and track your performance.
-            </p>
-          </div>
-          <div className="relative z-50 self-start lg:self-auto">
-
-            {showPwd && (
-              <div
-                className="fixed inset-0 z-[70] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
-                onClick={() => setShowPwd(false)}
-              >
-                <div
-                  className="w-full max-w-md"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <ChangePasswordForm />
+          <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-12 py-8">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-12">
+              <div>
+                <div className="flex items-center gap-3">
                   <button
-                    onClick={() => setShowPwd(false)}
-                    className="mt-4 w-full py-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-sm transition"
+                    type="button"
+                    onClick={() => setMobileOpen(true)}
+                    aria-label="Open navigation"
+                    className="tap shrink-0 flex items-center rounded-xl border border-white/10 bg-white/5 px-2 py-1.5 lg:hidden"
                   >
-                    Close
+                    <img src={LOGO} alt="K-Hub" className="w-7 h-7 rounded-full ring-1 ring-white/15" />
                   </button>
+                  <h1 className="text-4xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-[#7ef2d6] via-[#d6a5ff] to-[#8fd8ff]">
+                    Teacher Portal
+                  </h1>
                 </div>
+                <p className="text-slate-400 mt-2 text-lg">
+                  Manage your assigned courses, engage with students, and track your performance.
+                </p>
               </div>
-            )}
+              <div className="relative z-50 self-start lg:self-auto">
+                {showPwd && (
+                  <div
+                    className="fixed inset-0 z-[70] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+                    onClick={() => setShowPwd(false)}
+                  >
+                    <div
+                      className="w-full max-w-md"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <ChangePasswordForm />
+                      <button
+                        onClick={() => setShowPwd(false)}
+                        className="mt-4 w-full py-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-sm transition"
+                      >
+                        Close
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+            <div className="min-h-[400px]">
+              {loading ? (
+                <div className="flex items-center justify-center h-64">
+                  <div className="w-12 h-12 border-4 border-[#00CBB8]/20 border-t-[#00CBB8] rounded-full animate-spin" />
+                </div>
+              ) : (
+                <div className="animate-in fade-in duration-500">
+                  {tab === 'courses' && renderCourses()}
+                  {tab === 'subscribers' && renderSubscribers()}
+                  {tab === 'comments' && renderComments()}
+                  {tab === 'appointments' && renderAppointments()}
+                  {tab === 'analytics' && <TeacherAnalytics user={userData} />}
+                  {tab === 'students' && <StudentRoster user={userData} />}
+                  {tab === 'progress' && <StudentProgress user={userData} />}
+                  {tab === 'assignments' && <AssignmentBuilder user={userData} />}
+                  {tab === 'submissions' && <AssignmentSubmissions user={userData} />}
+                  {tab === 'quizzes' && <QuizBuilder user={userData} />}
+                  {tab === 'quiz-attempts' && <QuizAttempt user={userData} />}
+                  {tab === 'announcements' && <CourseAnnouncements user={userData} />}
+                  {tab === 'calendar' && <TeachingCalendar user={userData} />}
+                </div>
+              )}
+            </div>
           </div>
         </div>
-        <div className="min-h-[400px]">
-          {loading ? (
-            <div className="flex items-center justify-center h-64">
-              <div className="w-12 h-12 border-4 border-[#00CBB8]/20 border-t-[#00CBB8] rounded-full animate-spin" />
-            </div>
-          ) : (
-            <div className="animate-in fade-in duration-500">
-              {tab === 'courses' && renderCourses()}
-              {tab === 'subscribers' && renderSubscribers()}
-              {tab === 'comments' && renderComments()}
-              {tab === 'appointments' && renderAppointments()}
-            </div>
-          )}
-        </div>
-      </div>
       </div>
     </div>
-  </div>
-);
+  );
 }
 
 export default function Teacher() {

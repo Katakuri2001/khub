@@ -1723,20 +1723,29 @@ async function handleApiLessons(request, env, origin, user) {
       updatedAt: now
     };
     await insertLesson(env.KHUB_DB, lesson);
+    await db.prepare('UPDATE courses SET lastContentUploaded = ? WHERE id = ?').bind(now, lesson.courseId).run();
     return buildResponse(lesson, 201, createHeaders(origin));
   }
   if (request.method === 'DELETE' && segments.length === 3 && segments[1] === 'lessons') {
     if (!isAuthorized(user, ['admin', 'subadmin', 'teacher'])) {
       return buildResponse({ message: 'Forbidden' }, 403, createHeaders(origin));
     }
+    const lessonRow = await db_findLesson(env.KHUB_DB, segments[2]);
+    if (!lessonRow) {
+      return buildResponse({ message: 'Lesson not found' }, 404, createHeaders(origin));
+    }
     if (normalizeRole(user.role) === 'teacher') {
-      const lessonRow = await db_findLesson(env.KHUB_DB, segments[2]);
       const parentCourse = lessonRow ? await queryCourseById(env.KHUB_DB, lessonRow.courseId ?? lessonRow.course_id) : null;
       if (!parentCourse || String(parentCourse.author).toLowerCase() !== String(user.email).toLowerCase()) {
         return buildResponse({ message: 'You can only delete lessons in your own courses' }, 403, createHeaders(origin));
       }
     }
     await deleteLessonById(env.KHUB_DB, segments[2]);
+    try {
+      await db.prepare('UPDATE courses SET lastContentUploaded = ? WHERE id = ?').bind(now, lessonRow.courseId ?? lessonRow.course_id).run();
+    } catch {
+      /* best-effort: do not fail deletion if course update fails */
+    }
     return buildResponse({ ok: true }, 200, createHeaders(origin));
   }
   return buildResponse({ message: 'Not found' }, 404, createHeaders(origin));
@@ -3941,7 +3950,7 @@ async function handleRequest(request, env) {
     }
     if (path === '/api/courses' || path.startsWith('/api/courses/')) {
       if (path.includes('/lessons') || path.includes('/videos')) {
-        return handleApiCourses(request, env, origin, user);
+        return handleApiLessons(request, env, origin, user);
       }
       if (path.match(/\/api\/courses\/[^/]+\/questions$/)) {
         return handleApiCourseQA(request, env, origin, user);
