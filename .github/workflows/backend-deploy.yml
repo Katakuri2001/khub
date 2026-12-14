@@ -2,7 +2,7 @@ name: Deploy Cloudflare Worker
 
 on:
   push:
-    branches: [ main, K-Hub-2.0-mobile-view ]
+    branches: [ main ]
   workflow_dispatch: {}
 
 jobs:
@@ -37,8 +37,8 @@ jobs:
           JWT_SECRET: ${{ secrets.JWT_SECRET }}
           JWT_REFRESH_SECRET: ${{ secrets.JWT_REFRESH_SECRET }}
         run: |
-          echo "$JWT_SECRET" | npx wrangler@4.86.0 secret put JWT_SECRET || true
-          echo "$JWT_REFRESH_SECRET" | npx wrangler@4.86.0 secret put JWT_REFRESH_SECRET || true
+          echo "$JWT_SECRET" | npx wrangler@4.86.0 secret put JWT_SECRET
+          echo "$JWT_REFRESH_SECRET" | npx wrangler@4.86.0 secret put JWT_REFRESH_SECRET
 
       - name: Publish khub-api worker
         env:

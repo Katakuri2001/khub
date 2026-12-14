@@ -28,7 +28,7 @@ const FEATURES = [
     icon: <IconBook className="text-white text-[24px]" />,
     iconBg: '#0B245C',
     title: 'Wide Variety of Classes to choose',
-    text: 'Over 20+ courses related to Engineering softwares and Languages.',
+    text: 'Courses across engineering software and languages.',
   },
   {
     icon: <IconAward className="text-white text-[24px]" />,

@@ -1,6 +1,6 @@
 import { getApiBase, fetchWithTimeout, authHeaders } from './request';
 
-export async function fetchTeachingCalendar(teacherId) {
+export async function fetchTeachingCalendar() {
   const res = await fetchWithTimeout(`${getApiBase()}/teacher/calendar`, {
     headers: authHeaders(),
     credentials: 'include',

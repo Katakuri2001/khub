@@ -2,7 +2,7 @@ name: Build and Deploy Frontend to Cloudflare Pages
 
 on:
   push:
-    branches: [ K-Hub-2.0-mobile-view ]
+    branches: [ main ]
   workflow_dispatch: {}
 
 jobs:
@@ -29,4 +29,4 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: e86299bf709f164c49c7743f56829687
-        run: npx wrangler@4.86.0 pages deploy dist --project-name khub --branch K-Hub-2.0-mobile-view
+        run: npx wrangler@4.86.0 pages deploy dist --project-name khub --branch main

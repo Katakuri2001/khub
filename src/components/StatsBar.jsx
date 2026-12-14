@@ -64,17 +64,19 @@ export default function StatsBar() {
     });
   }, []);
 
+  if (!stats) return null;
+
   const items = [
-    { value: stats?.students ?? 0, suffix: '+', label: 'Students', icon: '\u{1F393}' },
-    { value: stats?.courses ?? 0, suffix: '+', label: 'Courses', icon: '\u{1F4DA}' },
-    { value: stats?.teachers ?? 0, suffix: '', label: 'Expert Teachers', icon: '\u{1F468}\u200D\u{1F3EB}' },
+    { value: stats.students ?? 0, suffix: '+', label: 'Students', icon: '\u{1F393}' },
+    { value: stats.courses ?? 0, suffix: '+', label: 'Courses', icon: '\u{1F4DA}' },
+    { value: stats.teachers ?? 0, suffix: '', label: 'Expert Teachers', icon: '\u{1F468}\u200D\u{1F3EB}' },
     {
-      value: stats?.activeSubscriptions ?? 0,
+      value: stats.activeSubscriptions ?? 0,
       suffix: '',
       label: 'Active Learners',
       icon: '\u{1F680}',
     },
-  ];
+  ].filter((item) => item.value > 0);
 
   return (
     <section className="container mx-auto px-6 lg:px-12 mt-10">
