@@ -31,18 +31,6 @@ export default function CourseDetail() {
 
   const courseId = id || new URLSearchParams(location.search).get('id');
 
-  const playUrl = (url) => {
-    setUploadId(null);
-    setVideoUrl(url);
-    setShowPlayer(true);
-  };
-  const closePlayer = () => {
-    setShowPlayer(false);
-    setVideoUrl(null);
-    setUploadId(null);
-    setLoading(false);
-  };
-
   useEffect(() => {
     let cancelled = false;
     async function load() {

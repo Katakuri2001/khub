@@ -7,15 +7,19 @@ export default function Intro({ onComplete }) {
   const [phase, setPhase] = useState('enter');
 
   useEffect(() => {
-    const t1 = setTimeout(() => setPhase('hold'), 300);
-    const t2 = setTimeout(() => setPhase('exit'), 2600);
-    const t3 = setTimeout(() => onComplete(), 3400);
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      onComplete();
+      return undefined;
+    }
+    const t1 = setTimeout(() => setPhase('hold'), 120);
+    const t2 = setTimeout(() => setPhase('exit'), 520);
+    const t3 = setTimeout(() => onComplete(), 700);
     return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
   }, [onComplete]);
 
   return (
     <div
-      className={`fixed inset-0 z-[9999] flex min-h-screen flex-col items-center justify-center overflow-hidden p-4 font-sans text-center transition-opacity duration-700 ${
+      className={`fixed inset-0 z-[9999] flex min-h-screen flex-col items-center justify-center overflow-hidden p-4 font-sans text-center transition-opacity duration-300 ${
         phase === 'exit' ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
       style={{ background: '#050505' }}
@@ -52,7 +56,7 @@ export default function Intro({ onComplete }) {
 
       <div className="relative z-10 flex flex-col items-center justify-center w-full max-w-4xl">
         {/* K-Hub logo card */}
-        <div className={`khub-intro-float relative mb-10 transition-all duration-700 ${phase === 'enter' ? 'opacity-0 scale-90' : 'opacity-100 scale-100'}`}>
+        <div className={`khub-intro-float relative mb-10 transition-all duration-300 ${phase === 'enter' ? 'opacity-0 scale-90' : 'opacity-100 scale-100'}`}>
           <div className="relative w-48 h-48 md:w-64 md:h-64 flex items-center justify-center rounded-[2.5rem] bg-black shadow-2xl overflow-hidden ring-1 ring-white/5">
             <img
               src={KHUB_LOGO}
@@ -64,7 +68,7 @@ export default function Intro({ onComplete }) {
         </div>
 
         {/* Powered by Takumi Vertex */}
-        <div className={`w-full transition-all duration-700 delay-200 ${phase === 'enter' ? 'opacity-0 translate-y-4' : 'opacity-100 translate-y-0'}`}>
+        <div className={`w-full transition-all duration-300 delay-200 ${phase === 'enter' ? 'opacity-0 translate-y-4' : 'opacity-100 translate-y-0'}`}>
           <p className="mb-3 text-[9px] md:text-[10px] font-semibold uppercase tracking-[0.6em] text-white/70">
             Powered by
           </p>

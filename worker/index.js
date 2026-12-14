@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs';
 import * as auth from './src/auth.js';
 import { normalizeCourseMetadata, validateCourseMetadata } from './courseMetadata.js';
+import { filterPublicReviews } from './src/reviews.js';
 
 // Constants still referenced by local functions in this module
 // (auth helpers were extracted to worker/src/auth.js but local copies remain).
@@ -1054,7 +1055,7 @@ async function listReviews(db, courseId = null) {
   const rows = courseId != null
     ? await db.prepare('SELECT * FROM reviews WHERE deletedAt IS NULL AND courseId = ? ORDER BY createdAt DESC').bind(String(courseId)).all()
     : await db.prepare('SELECT * FROM reviews WHERE deletedAt IS NULL ORDER BY createdAt DESC').all();
-  return rows.results.map(normalizeReview);
+  return filterPublicReviews(rows.results.map(normalizeReview));
 }
 
 async function queryReviewById(db, id) {
