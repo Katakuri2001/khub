@@ -10,16 +10,17 @@ let accessToken = null;
 export function normalizeUser(s) {
   if (!s) return null;
   const t = s.email || s.username || '';
-  const r =
+  const rawRole =
     s.role ||
     s.roleName ||
     (Array.isArray(s.roles) && s.roles[0]) ||
     (s.isAdmin ? 'admin' : undefined) ||
     null;
+  const role = String(rawRole || '').toLowerCase() === 'sub-admin' ? 'subadmin' : rawRole;
   return {
     id: s.id || t || (typeof t === 'string' ? t.toLowerCase() : null),
     email: t,
-    role: r,
+    role,
   };
 }
 

@@ -61,6 +61,14 @@ test('protected route accepts an allowed role case-insensitively', () => {
   assert.equal(getProtectedRouteState({ role: 'Teacher' }, false, ['teacher']), 'authorized');
 });
 
+test('stored sub-admin role is normalized for admin-role routes', () => {
+  clearAuthStorage();
+  setAuthStorage('token', { id: 'u1', email: 'a@b.c', role: 'sub-admin' });
+  assert.equal(getStoredUser().role, 'subadmin');
+  assert.equal(getProtectedRouteState(getStoredUser(), false, ['admin', 'subadmin']), 'authorized');
+  clearAuthStorage();
+});
+
 test('protected route accepts any authenticated user without role restrictions', () => {
   assert.equal(getProtectedRouteState({ role: 'teacher' }, false, null), 'authorized');
 });
