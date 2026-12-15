@@ -68,6 +68,14 @@ function App() {
           path="/admin/support"
           element={
             <RequireRoles allowedRoles={['admin', 'subadmin']}>
+              <AdminSupport />
+            </RequireRoles>
+          }
+        />
+        <Route
+          path="/sub-admin"
+          element={
+            <RequireRoles allowedRoles={['admin', 'subadmin']}>
               <AdminDashboard />
             </RequireRoles>
           }
@@ -95,6 +103,14 @@ function App() {
         />
         <Route
           path="/user-dashboard"
+          element={
+            <RequireRoles allowedRoles={['user']}>
+              <UserDashboard />
+            </RequireRoles>
+          }
+        />
+        <Route
+          path="/user"
           element={
             <RequireRoles allowedRoles={['user']}>
               <UserDashboard />
