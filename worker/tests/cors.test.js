@@ -71,14 +71,14 @@ after(() => {
 });
 
 test('allows credentialed preflight from the canonical production origin', async () => {
-  const response = await preflight('https://knowledgehubmm.com');
+  const response = await preflight('https://khub-kaungsethmue2001.pages.dev');
   assert.equal(response.status, 204);
-  assert.equal(response.headers.get('Access-Control-Allow-Origin'), 'https://knowledgehubmm.com');
+  assert.equal(response.headers.get('Access-Control-Allow-Origin'), 'https://khub-kaungsethmue2001.pages.dev');
   assert.equal(response.headers.get('Access-Control-Allow-Credentials'), 'true');
 });
 
 test('allows the active Pages origins', async () => {
-  for (const origin of ['https://khub.pages.dev', 'https://khub-ef0.pages.dev']) {
+  for (const origin of ['https://khub-kaungsethmue2001.pages.dev', 'https://khub-api.kaungsethmue2001.workers.dev']) {
     const response = await preflight(origin);
     assert.equal(response.status, 204);
     assert.equal(response.headers.get('Access-Control-Allow-Origin'), origin);
@@ -94,7 +94,7 @@ test('allows the Vite development origin on port 5173', async () => {
 });
 
 test('does not allow a lookalike unlisted origin', async () => {
-  const response = await preflight('https://knowledgehubmm.com.attacker.test');
+  const response = await preflight('https://khub-kaungsethmue2001.pages.dev.attacker.test');
   assert.equal(response.status, 204);
   assert.equal(response.headers.get('Access-Control-Allow-Origin'), null);
 });
