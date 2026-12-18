@@ -2944,15 +2944,16 @@ async function handleApiSubscriptions(request, env, origin, user) {
     if (!['full', 'half'].includes(plan)) {
       return buildResponse({ message: 'paymentPlan must be full or half' }, 400, createHeaders(origin));
     }
-    if (!isStaff && !screenshotUrl) {
-      return buildResponse({ message: 'Payment proof is required' }, 400, createHeaders(origin));
-    }
     if (!isStaff && targetEmail !== String(user.email).toLowerCase()) {
       return buildResponse({ message: 'You can only subscribe with your own account' }, 403, createHeaders(origin));
     }
     const course = await queryCourseById(env.KHUB_DB, courseId);
     if (!course || (!course.published && !canPreviewCourse(user, course))) {
       return buildResponse({ message: 'Course not found' }, 404, createHeaders(origin));
+    }
+    const isFreeCourse = (Number(course.price) || 0) <= 0;
+    if (!isStaff && !isFreeCourse && !screenshotUrl) {
+      return buildResponse({ message: 'Payment proof is required' }, 400, createHeaders(origin));
     }
     const existingRows = await env.KHUB_DB.prepare('SELECT * FROM subscriptions WHERE userEmail = ? AND courseId = ? ORDER BY createdAt DESC LIMIT 1')
       .bind(targetEmail, courseId)
@@ -2982,21 +2983,32 @@ async function handleApiSubscriptions(request, env, origin, user) {
         const updatedExisting = await updateSubscription(env.KHUB_DB, existing.id, { payments });
         return buildResponse(normalizeSubscription(updatedExisting), 200, createHeaders(origin));
       }
+      if (isFreeCourse && !existing.active) {
+        const updatedExisting = await updateSubscription(env.KHUB_DB, existing.id, {
+          active: true,
+          paymentPlan: 'full',
+          payments: [{ amount: 'full', paid: true, status: 'approved', at: new Date().toISOString() }]
+        });
+        return buildResponse({ ...normalizeSubscription(updatedExisting), message: 'Enrolled in free course.' }, 200, createHeaders(origin));
+      }
       return buildResponse(existing, 200, createHeaders(origin));
     }
     const now = new Date().toISOString();
-    const firstPayment = { amount: plan === 'half' ? 'half' : 'full', paid: true, status: 'pending', at: now };
+    const freeEnrollment = isFreeCourse;
+    const firstPayment = freeEnrollment
+      ? { amount: 'full', paid: true, status: 'approved', at: now }
+      : { amount: plan === 'half' ? 'half' : 'full', paid: true, status: 'pending', at: now };
     if (screenshotUrl) firstPayment.screenshotUrl = screenshotUrl;
-    const payments = plan === 'half'
+    const payments = (!freeEnrollment && plan === 'half')
       ? [firstPayment, { amount: 'half', paid: false, status: 'unpaid' }]
       : [firstPayment];
     const subscription = {
       id: crypto.randomUUID(),
       courseId,
       userEmail: targetEmail,
-      paymentPlan: plan,
+      paymentPlan: freeEnrollment ? 'full' : plan,
       payments,
-      active: false,
+      active: freeEnrollment,
       expiresAt: null,
       createdAt: now,
       updatedAt: now
@@ -3005,9 +3017,13 @@ async function handleApiSubscriptions(request, env, origin, user) {
     await auditLog(env, user, 'subscription.create', 'subscription', subscription.id, {
       courseId,
       userEmail: targetEmail,
-      paymentPlan: plan,
+      paymentPlan: subscription.paymentPlan,
+      freeEnrollment
     }, request);
-    return buildResponse({ ...normalizeSubscription(subscription), message: 'Subscription created. Awaiting admin approval.' }, 201, createHeaders(origin));
+    return buildResponse({
+      ...normalizeSubscription(subscription),
+      message: freeEnrollment ? 'Enrolled in free course.' : 'Subscription created. Awaiting admin approval.'
+    }, 201, createHeaders(origin));
   }
   if (request.method === 'POST' && url.pathname.endsWith('/pay')) {
     const subscription = await querySubscriptionById(env.KHUB_DB, subscriptionId);

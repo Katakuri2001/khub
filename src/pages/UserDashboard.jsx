@@ -1,34 +1,37 @@
-import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { fetchCourses } from '../api/coursesApi';
-import { fetchSubscriptions } from '../api/subscriptionsApi';
+import { fetchSubscriptions, createSubscription } from '../api/subscriptionsApi';
 import { fetchReviews, createReview, updateReview, deleteReview } from '../api/reviewsApi';
 import { listNotifications } from '../api/notificationsApi';
+import { fetchBundles } from '../api/bundlesApi';
+import { resolveMediaUrl } from '../api/request';
 import { getStoredUser, clearAuthStorage } from '../utils/auth';
 import { IconStar, IconEdit, IconTrash, IconBookOpen, IconBell, IconCalendar, IconCheck, IconLock, IconLogout } from '../components/Icons';
-import Footer from '../components/Footer';
 import ChangePasswordForm from '../components/common/ChangePasswordForm';
+import CourseAccess from './CourseAccess';
+import Checkout from './Checkout';
+import Support from './Support';
+import Help from './Help';
 
 const LOGO = '/assets/Group%20111-DBo5oW6Z.png';
 
-function CourseCard({ course, subscription, onReview, userReview }) {
+function CourseCard({ course, subscription, onReview, userReview, onLearn }) {
   const progress = subscription?.progress || 0;
-  const access = subscription?.active ? 'Full access' : subscription?.paymentPlan === 'two' ? 'Partial access' : 'Full access';
-  const parts = course.parts || 1;
-  const visible = subscription ? (subscription.active ? parts : Math.ceil(parts / 2)) : 0;
+  const approved = subscription?.status === 'active' || subscription?.status === 'partial_access' || subscription?.active;
+  const pending = subscription?.status === 'payment_pending';
+  const access = approved ? (subscription?.status === 'partial_access' ? 'Partial access' : 'Full access') : 'Locked (awaiting approval)';
+  const parts = course.parts || course.lessonCount || 1;
+  const visible = subscription ? (approved ? parts : 0) : 0;
   const hasReviewed = !!userReview;
 
   return (
     <div className="p-5 rounded-2xl bg-gradient-to-br from-white/5 to-white/3 border border-white/10 backdrop-blur-md hover:border-[#00CBB8]/50 transition-all group relative overflow-hidden">
       <div className="absolute inset-0 bg-gradient-to-br from-[#00CBB8]/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
       <div className="relative z-10">
-        <div className="flex justify-between items-start mb-3">
+        <div className="flex justify-between items-start mb-3 gap-2">
           <h3 className="text-xl font-bold text-white">{course.title}</h3>
-          {hasReviewed && (
-            <span className="px-2 py-1 bg-green-500/20 text-green-400 rounded-full text-xs font-medium">
-              Reviewed
-            </span>
-          )}
+          <StatusBadge subscription={subscription} />
         </div>
         <p className="text-sm text-slate-400 line-clamp-2 mb-4">{course.description}</p>
         
@@ -59,13 +62,28 @@ function CourseCard({ course, subscription, onReview, userReview }) {
             </div>
           )}
         </div>
-        
-        <button
-          onClick={() => onReview(course)}
-          className="w-full py-2 bg-gradient-to-r from-[#00CBB8] to-[#5B72EE] text-black font-semibold rounded-lg hover:shadow-[0_0_15px_rgba(0,240,208,0.4)] transition-all"
-        >
-          {hasReviewed ? 'Edit Review' : 'Write Review'}
-        </button>
+
+        {pending ? (
+          <p className="text-xs text-yellow-300 mb-3">Pending admin/sub-admin approval. Lessons unlock after approval.</p>
+        ) : null}
+
+        <div className="flex gap-2">
+          {approved ? (
+            <button type="button" onClick={() => onLearn(course.id)} className="flex-1 py-2 text-center bg-gradient-to-r from-[#00CBB8] to-[#5B72EE] text-black font-semibold rounded-lg hover:shadow-[0_0_15px_rgba(0,240,208,0.4)] transition-all">
+              Learn
+            </button>
+          ) : (
+            <Link to={`/course/${course.id}`} className="flex-1 py-2 text-center bg-white/10 text-white font-semibold rounded-lg hover:bg-white/15 transition-all">
+              View course
+            </Link>
+          )}
+          <button
+            onClick={() => onReview(course)}
+            className="px-4 py-2 bg-white/10 text-white font-semibold rounded-lg hover:bg-white/15 transition-all"
+          >
+            {hasReviewed ? 'Edit review' : 'Review'}
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -219,6 +237,337 @@ function MyReviews({ reviews, onDelete }) {
   );
 }
 
+function statusLabel(sub) {
+  if (!sub) return { label: 'Not enrolled', tone: 'slate' };
+  const status = String(sub.status || '').toLowerCase();
+  if (status === 'active') return { label: 'Approved', tone: 'green' };
+  if (status === 'partial_access') return { label: 'Approved (Partial)', tone: 'green' };
+  if (status === 'payment_rejected') return { label: 'Rejected', tone: 'red' };
+  if (status === 'payment_pending') return { label: 'Pending approval', tone: 'yellow' };
+  return sub.active ? { label: 'Approved', tone: 'green' } : { label: 'Pending approval', tone: 'yellow' };
+}
+
+function StatusBadge({ subscription }) {
+  const s = statusLabel(subscription);
+  const tone = {
+    green: 'bg-green-500/20 text-green-400 border-green-500/30',
+    yellow: 'bg-yellow-500/20 text-yellow-300 border-yellow-500/30',
+    red: 'bg-red-500/20 text-red-300 border-red-500/30',
+    slate: 'bg-white/10 text-slate-300 border-white/10',
+  }[s.tone];
+  return <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border ${tone}`}>{s.label}</span>;
+}
+
+function BrowseCourses({ courses, bundles, subscriptions, user, onEnrolled, onLearn, onCheckout }) {
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState('all');
+  const [busyId, setBusyId] = useState(null);
+  const [msg, setMsg] = useState('');
+  const [selected, setSelected] = useState(null);
+  const [selectedBundle, setSelectedBundle] = useState(null);
+
+  const byCourse = useMemo(() => {
+    const map = new Map();
+    for (const sub of subscriptions || []) {
+      if (String(sub.userEmail || '').toLowerCase() !== String(user?.email || '').toLowerCase()) continue;
+      map.set(String(sub.courseId), sub);
+    }
+    return map;
+  }, [subscriptions, user]);
+
+  const q = query.trim().toLowerCase();
+  const filtered = (courses || []).filter((c) => {
+    if (!q) return true;
+    const hay = `${c.title || ''} ${c.description || ''} ${c.category?.name || c.category_name || ''}`.toLowerCase();
+    return hay.includes(q);
+  });
+
+  const isFree = (c) => (Number(c.price) || 0) <= 0;
+  const free = filtered.filter(isFree);
+  const recommended = filtered.filter((c) => c.is_featured || c.isFeatured);
+  const others = filtered.filter((c) => !isFree(c));
+
+  const enrollFree = async (course) => {
+    if (!user?.email) return;
+    setBusyId(course.id);
+    setMsg('');
+    try {
+      await createSubscription({ course_id: course.id, user_email: user.email, payment_plan: 'full' });
+      setMsg(`Enrolled in "${course.title}". You can start learning now.`);
+      await onEnrolled();
+    } catch (e) {
+      setMsg(e.message || 'Could not enroll.');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const CourseRow = ({ course }) => {
+    const sub = byCourse.get(String(course.id));
+    const freeCourse = isFree(course);
+    const approved = sub && (sub.status === 'active' || sub.status === 'partial_access' || sub.active);
+    const pending = sub && (sub.status === 'payment_pending' || (!sub.active && sub.status !== 'payment_rejected'));
+    const rejected = sub && sub.status === 'payment_rejected';
+    const thumb = resolveMediaUrl(course.thumbnail || course.cover) || course.thumbnail || course.cover;
+    return (
+      <div className="rounded-3xl bg-white/[0.04] border border-white/10 hover:border-[#00CBB8]/40 hover:bg-white/[0.06] transition-all overflow-hidden flex flex-col">
+        <div className="h-44 bg-gradient-to-br from-[#0f2742] to-[#13213a] relative overflow-hidden">
+          {thumb ? (
+            <img src={thumb} alt="" className="w-full h-full object-cover" />
+          ) : (
+            <div className="absolute inset-0 flex items-center justify-center text-slate-500">
+              <IconBookOpen className="w-10 h-10" />
+            </div>
+          )}
+          <div className="absolute top-4 left-4 flex gap-2">
+            <span className={`px-3 py-1 rounded-full text-xs font-semibold backdrop-blur ${freeCourse ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-black/40 text-white border border-white/15'}`}>
+              {freeCourse ? 'Free' : `$${Number(course.price || 0).toLocaleString()}`}
+            </span>
+          </div>
+        </div>
+
+        <div className="p-6 flex flex-col flex-1">
+          <div className="flex items-start justify-between gap-4 mb-3">
+            <div className="min-w-0">
+              <h4 className="text-xl font-semibold text-white leading-snug">{course.title}</h4>
+              <p className="text-sm text-slate-400 mt-2 line-clamp-2 leading-relaxed">{course.description || 'No description available for this course yet.'}</p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-300 mb-5">
+            {course.level ? <span className="px-2.5 py-1 rounded-full bg-white/5 border border-white/10">{course.level}</span> : null}
+            {course.lessonCount ? <span className="px-2.5 py-1 rounded-full bg-white/5 border border-white/10">{course.lessonCount} lessons</span> : null}
+            <StatusBadge subscription={sub} />
+          </div>
+
+          <div className="mt-auto flex flex-wrap gap-3">
+            <button type="button" onClick={() => { setSelectedBundle(null); setSelected(course); }} className="px-4 py-2.5 rounded-xl bg-white/10 text-white text-sm font-medium hover:bg-white/15 transition-colors">
+              View details
+            </button>
+            {approved ? (
+              <button type="button" onClick={() => onLearn(course.id)} className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#00CBB8] to-[#5B72EE] text-black text-sm font-semibold hover:shadow-[0_0_18px_rgba(0,240,208,0.25)] transition-all">
+                Learn now
+              </button>
+            ) : freeCourse ? (
+              <button type="button" disabled={busyId === course.id} onClick={() => enrollFree(course)} className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#00CBB8] to-[#5B72EE] text-black text-sm font-semibold disabled:opacity-50 hover:shadow-[0_0_18px_rgba(0,240,208,0.25)] transition-all">
+                {busyId === course.id ? 'Enrolling…' : (rejected ? 'Enroll again (free)' : 'Enroll for free')}
+              </button>
+            ) : pending ? (
+              <span className="px-4 py-2.5 rounded-xl bg-yellow-500/10 text-yellow-300 text-sm border border-yellow-500/20">
+                Waiting for admin approval
+              </span>
+            ) : (
+              <button type="button" onClick={() => onCheckout(course)} className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#00CBB8] to-[#5B72EE] text-black text-sm font-semibold hover:shadow-[0_0_18px_rgba(0,240,208,0.25)] transition-all">
+                {rejected ? 'Resubmit payment' : 'Subscribe / Pay'}
+              </button>
+            )}
+          </div>
+
+          {pending ? <p className="text-sm text-slate-400 mt-4 leading-relaxed">Payment submitted. An admin or sub-admin needs to approve it before lessons unlock.</p> : null}
+          {rejected ? <p className="text-sm text-red-300 mt-4 leading-relaxed">Payment was rejected. Open details or resubmit your payment proof.</p> : null}
+        </div>
+      </div>
+    );
+  };
+
+  const Section = ({ title, subtitle, items, empty }) => (
+    <section className="space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 border-b border-white/10 pb-4">
+        <div>
+          <h3 className="text-2xl font-bold text-white">{title}</h3>
+          {subtitle ? <p className="text-sm text-slate-400 mt-1">{subtitle}</p> : null}
+        </div>
+        <span className="text-sm text-slate-400">{items.length} course{items.length === 1 ? '' : 's'}</span>
+      </div>
+      {items.length === 0 ? (
+        <div className="p-8 rounded-2xl bg-white/[0.03] border border-dashed border-white/10 text-slate-400">
+          {empty}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-6">
+          {items.map((c) => <CourseRow key={c.id} course={c} />)}
+        </div>
+      )}
+    </section>
+  );
+
+  const bundleList = (bundles || []).filter((b) => {
+    if (!q) return true;
+    return String(b.title || '').toLowerCase().includes(q);
+  });
+
+  if (selectedBundle) {
+    const ids = (selectedBundle.courseIds || selectedBundle.course_ids || []).map(String);
+    const included = (courses || []).filter((c) => ids.includes(String(c.id)));
+    return (
+      <div className="space-y-6">
+        <button type="button" onClick={() => setSelectedBundle(null)} className="text-sm text-[#00CBB8] hover:text-[#7ef2d6]">← Back to courses</button>
+        <div className="rounded-3xl bg-white/[0.04] border border-white/10 p-6 sm:p-8">
+          <p className="text-sm font-semibold text-[#00CBB8] uppercase tracking-[0.18em] mb-2">Course Bundle</p>
+          <h3 className="text-3xl font-bold text-white">{selectedBundle.title || 'Bundle'}</h3>
+          <p className="text-slate-400 mt-3">{included.length} included course{included.length === 1 ? '' : 's'}{Number(selectedBundle.discountPercent || selectedBundle.discount_percent) > 0 ? ` • ${Number(selectedBundle.discountPercent || selectedBundle.discount_percent)}% discount` : ''}</p>
+        </div>
+        {included.length === 0 ? (
+          <div className="p-8 rounded-2xl bg-white/[0.03] border border-dashed border-white/10 text-slate-400">No course details available for this bundle yet.</div>
+        ) : (
+          <div className="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-6">
+            {included.map((c) => <CourseRow key={c.id} course={c} />)}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  if (selected) {
+    const course = selected;
+    const sub = byCourse.get(String(course.id));
+    const freeCourse = isFree(course);
+    const approved = sub && (sub.status === 'active' || sub.status === 'partial_access' || sub.active);
+    const pending = sub && (sub.status === 'payment_pending' || (!sub.active && sub.status !== 'payment_rejected'));
+    const rejected = sub && sub.status === 'payment_rejected';
+    const thumb = resolveMediaUrl(course.thumbnail || course.cover) || course.thumbnail || course.cover;
+    return (
+      <div className="space-y-6">
+        <button type="button" onClick={() => setSelected(null)} className="text-sm text-[#00CBB8] hover:text-[#7ef2d6]">← Back to courses</button>
+        <div className="rounded-3xl bg-white/[0.04] border border-white/10 overflow-hidden">
+          <div className="h-56 sm:h-72 bg-gradient-to-br from-[#0f2742] to-[#13213a]">
+            {thumb ? <img src={thumb} alt="" className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center text-slate-500"><IconBookOpen className="w-12 h-12" /></div>}
+          </div>
+          <div className="p-6 sm:p-8 space-y-5">
+            <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
+              <div>
+                <div className="flex flex-wrap items-center gap-2 mb-3">
+                  <span className={`px-3 py-1 rounded-full text-xs font-semibold ${freeCourse ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-white/10 text-white border border-white/15'}`}>{freeCourse ? 'Free' : `$${Number(course.price || 0).toLocaleString()}`}</span>
+                  {course.level ? <span className="px-3 py-1 rounded-full text-xs bg-white/5 border border-white/10 text-slate-300">{course.level}</span> : null}
+                  <StatusBadge subscription={sub} />
+                </div>
+                <h3 className="text-3xl font-bold text-white">{course.title}</h3>
+                <p className="text-slate-400 mt-3 leading-relaxed max-w-3xl">{course.description || 'No description available for this course yet.'}</p>
+              </div>
+              <div className="flex flex-wrap gap-3 shrink-0">
+                {approved ? (
+                  <button type="button" onClick={() => onLearn(course.id)} className="px-5 py-3 rounded-xl bg-gradient-to-r from-[#00CBB8] to-[#5B72EE] text-black font-semibold">Learn now</button>
+                ) : freeCourse ? (
+                  <button type="button" disabled={busyId === course.id} onClick={() => enrollFree(course)} className="px-5 py-3 rounded-xl bg-gradient-to-r from-[#00CBB8] to-[#5B72EE] text-black font-semibold disabled:opacity-50">
+                    {busyId === course.id ? 'Enrolling…' : (rejected ? 'Enroll again (free)' : 'Enroll for free')}
+                  </button>
+                ) : pending ? (
+                  <span className="px-5 py-3 rounded-xl bg-yellow-500/10 text-yellow-300 border border-yellow-500/20">Waiting for admin approval</span>
+                ) : (
+                  <button type="button" onClick={() => onCheckout(course)} className="px-5 py-3 rounded-xl bg-gradient-to-r from-[#00CBB8] to-[#5B72EE] text-black font-semibold">
+                    {rejected ? 'Resubmit payment' : 'Subscribe / Pay'}
+                  </button>
+                )}
+              </div>
+            </div>
+            {pending ? <p className="text-sm text-yellow-200/90 bg-yellow-500/10 border border-yellow-500/20 rounded-xl p-4">Payment submitted. Admin/sub-admin must approve before you can see lessons. You can track status in <button type="button" onClick={() => { setSelected(null); }} className="underline">My Courses</button>.</p> : null}
+            {rejected ? <p className="text-sm text-red-200/90 bg-red-500/10 border border-red-500/20 rounded-xl p-4">Payment was rejected. Please resubmit payment proof from checkout.</p> : null}
+            {msg ? <div className="p-4 rounded-xl bg-[#00CBB8]/10 border border-[#00CBB8]/30 text-[#9ff3e8] text-sm">{msg}</div> : null}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+              <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-4"><div className="text-sm text-slate-400">Price</div><div className="text-white font-semibold mt-1">{freeCourse ? 'Free' : `$${Number(course.price || 0).toLocaleString()}`}</div></div>
+              <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-4"><div className="text-sm text-slate-400">Level</div><div className="text-white font-semibold mt-1">{course.level || 'All levels'}</div></div>
+              <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-4"><div className="text-sm text-slate-400">Lessons</div><div className="text-white font-semibold mt-1">{course.lessonCount || '—'}</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-10">
+      <div className="rounded-3xl bg-white/[0.04] border border-white/10 p-6 sm:p-8">
+        <div className="flex flex-col lg:flex-row gap-6 lg:items-end lg:justify-between">
+          <div className="max-w-2xl">
+            <p className="text-sm font-semibold text-[#00CBB8] uppercase tracking-[0.18em] mb-2">Course Catalog</p>
+            <h3 className="text-3xl font-bold text-white">Browse Courses</h3>
+            <p className="text-slate-400 mt-3 leading-relaxed">
+              Find free courses, recommended picks, bundles, and all courses from teachers and admins. Free courses start immediately. Paid courses unlock after admin/sub-admin approves your payment.
+            </p>
+          </div>
+          <div className="w-full lg:w-[420px]">
+            <label className="block text-sm text-slate-300 mb-2" htmlFor="course-search">Search courses</label>
+            <input
+              id="course-search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search by title, description, or category..."
+              className="w-full px-4 py-3.5 bg-[#0b1222] border border-white/10 rounded-xl text-white placeholder-gray-500 focus:border-[#00CBB8] focus:outline-none focus:ring-2 focus:ring-[#00CBB8]/20"
+            />
+          </div>
+        </div>
+
+        <div className="flex flex-wrap gap-2 mt-6">
+          {[
+            { id: 'all', label: 'All', count: filtered.length },
+            { id: 'free', label: 'Free', count: free.length },
+            { id: 'recommended', label: 'Recommended', count: recommended.length },
+            { id: 'bundles', label: 'Bundles', count: bundleList.length },
+            { id: 'paid', label: 'Paid', count: others.length },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setFilter(tab.id)}
+              className={`px-4 py-2.5 rounded-xl text-sm font-medium border transition-colors ${
+                filter === tab.id
+                  ? 'bg-[#00CBB8]/15 border-[#00CBB8]/50 text-[#7ef2d6]'
+                  : 'bg-white/[0.03] border-white/10 text-slate-300 hover:text-white hover:bg-white/[0.06]'
+              }`}
+            >
+              {tab.label} <span className="ml-1 text-xs opacity-80">{tab.count}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {msg ? <div className="p-4 rounded-xl bg-[#00CBB8]/10 border border-[#00CBB8]/30 text-[#9ff3e8] text-sm">{msg}</div> : null}
+
+      {(filter === 'all' || filter === 'free') && (
+        <Section title="Free Courses" subtitle="Start learning right away — no payment needed." items={free} empty="No free courses available right now." />
+      )}
+      {(filter === 'all' || filter === 'recommended') && (
+        <Section title="Recommended Courses" subtitle="Featured picks selected for students." items={recommended} empty="No recommended courses yet." />
+      )}
+
+      {(filter === 'all' || filter === 'bundles') && (
+        <section className="space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 border-b border-white/10 pb-4">
+            <div>
+              <h3 className="text-2xl font-bold text-white">Course Bundles</h3>
+              <p className="text-sm text-slate-400 mt-1">Grouped course packages with bundle pricing.</p>
+            </div>
+            <span className="text-sm text-slate-400">{bundleList.length} bundle{bundleList.length === 1 ? '' : 's'}</span>
+          </div>
+          {bundleList.length === 0 ? (
+            <div className="p-8 rounded-2xl bg-white/[0.03] border border-dashed border-white/10 text-slate-400">No bundles available.</div>
+          ) : (
+            <div className="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-6">
+              {bundleList.map((b) => (
+                <button type="button" key={b.id} onClick={() => setSelectedBundle(b)} className="text-left p-6 rounded-3xl bg-white/[0.04] border border-white/10 hover:border-[#00CBB8]/40 hover:bg-white/[0.06] transition-all">
+                  <div className="w-12 h-12 rounded-2xl bg-[#00CBB8]/10 border border-[#00CBB8]/20 flex items-center justify-center text-[#00CBB8] mb-4">
+                    <IconBookOpen className="w-6 h-6" />
+                  </div>
+                  <h4 className="text-xl font-semibold text-white">{b.title || 'Bundle'}</h4>
+                  <p className="text-sm text-slate-400 mt-2">{(b.courseIds || b.course_ids || []).length} included courses</p>
+                  {Number(b.discountPercent || b.discount_percent) > 0 ? (
+                    <p className="text-sm text-[#00CBB8] mt-3 font-medium">{Number(b.discountPercent || b.discount_percent)}% discount</p>
+                  ) : null}
+                  <p className="text-sm text-slate-400 mt-4 leading-relaxed">Click to view included courses.</p>
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      {(filter === 'all' || filter === 'paid') && (
+        <Section title="All Courses" subtitle="Every paid course available to subscribe to." items={others} empty="No paid courses found." />
+      )}
+    </div>
+  );
+}
+
 function MeetingInbox({ notifications, user }) {
   const myEmail = String(user?.email || '').toLowerCase();
   const myRequests = notifications
@@ -287,6 +636,7 @@ function MeetingInbox({ notifications, user }) {
 export default function UserDashboard() {
   const navigate = useNavigate();
   const [courses, setCourses] = useState([]);
+  const [bundles, setBundles] = useState([]);
   const [subscriptions, setSubscriptions] = useState([]);
   const [reviews, setReviews] = useState([]);
   const [notifications, setNotifications] = useState([]);
@@ -294,6 +644,8 @@ export default function UserDashboard() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('courses');
+  const [learningCourseId, setLearningCourseId] = useState(null);
+  const [checkoutCourse, setCheckoutCourse] = useState(null);
   const [user] = useState(() => getStoredUser());
   const [navOpen, setNavOpen] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -309,17 +661,19 @@ export default function UserDashboard() {
   const loadData = async () => {
     setLoading(true);
     try {
-      const [courseData, subData, reviewData, noteData] = await Promise.all([
+      const [courseData, subData, reviewData, noteData, bundleData] = await Promise.all([
         fetchCourses().catch(() => []),
         fetchSubscriptions().catch(() => []),
         fetchReviews().catch(() => []),
         listNotifications().catch(() => []),
+        fetchBundles().catch(() => []),
       ]);
 
       setCourses(Array.isArray(courseData) ? courseData : courseData.results || []);
       setSubscriptions(Array.isArray(subData) ? subData : subData.results || []);
       setReviews(Array.isArray(reviewData) ? reviewData : reviewData.results || []);
       setNotifications(Array.isArray(noteData) ? noteData : []);
+      setBundles(Array.isArray(bundleData) ? bundleData : bundleData.results || []);
     } catch (err) {
       console.error('Failed to load dashboard data:', err);
     } finally {
@@ -388,8 +742,11 @@ export default function UserDashboard() {
 
   const userTabs = [
     { id: 'courses', label: 'My Courses', icon: IconBookOpen },
+    { id: 'browse', label: 'Courses', icon: IconBookOpen },
     { id: 'reviews', label: 'My Reviews', icon: IconStar },
     { id: 'meetings', label: 'Meetings', icon: IconBell },
+    { id: 'support', label: 'Contact Support', icon: IconEdit },
+    { id: 'help', label: 'Help Center', icon: IconCalendar },
     { id: 'settings', label: 'Settings', icon: IconLock },
   ];
 
@@ -432,6 +789,8 @@ export default function UserDashboard() {
                   key={t.id}
                   onClick={() => {
                     setActiveTab(t.id);
+                    setLearningCourseId(null);
+                    setCheckoutCourse(null);
                     setMobileOpen(false);
                   }}
                   title={!navOpen ? t.label : undefined}
@@ -456,6 +815,14 @@ export default function UserDashboard() {
                   )}
                 </button>
               ))}
+              <Link
+                to="/"
+                title={!navOpen ? 'Public site' : undefined}
+                className={`w-full flex items-center gap-3 px-3 py-3 rounded-lg transition-all text-slate-400 hover:text-white hover:bg-white/5 ${navOpen ? '' : 'justify-start'}`}
+              >
+                <IconBookOpen className="w-5 h-5 shrink-0" />
+                {navOpen && <span className="truncate">Public Site</span>}
+              </Link>
             </nav>
           </div>
           <div className={`p-4 border-t border-white/10 ${navOpen ? '' : 'flex flex-col items-center gap-3'}`}>
@@ -501,11 +868,26 @@ export default function UserDashboard() {
             <div className="min-h-[400px]">
               {activeTab === 'courses' && (
                 <div className="space-y-6">
-                  {entries.length === 0 ? (
+                  {checkoutCourse ? (
+                    <div className="space-y-4">
+                      <button type="button" onClick={() => setCheckoutCourse(null)} className="text-sm text-[#00CBB8] hover:text-[#7ef2d6]">← Back to My Courses</button>
+                      <Checkout
+                        course={checkoutCourse}
+                        embedded
+                        onDone={async () => { setCheckoutCourse(null); await loadData(); setActiveTab('courses'); }}
+                      />
+                    </div>
+                  ) : learningCourseId ? (
+                    <CourseAccess
+                      courseId={learningCourseId}
+                      embedded
+                      onBack={() => setLearningCourseId(null)}
+                    />
+                  ) : entries.length === 0 ? (
                     <div className="py-16 text-center text-gray-500 bg-white/[0.05] rounded-2xl border border-dashed border-white/10">
                       <IconBookOpen className="text-4xl mx-auto mb-4 text-gray-600" />
                       <p className="text-lg">No enrolled courses yet.</p>
-                      <p className="text-sm mt-2">Browse our course catalog to get started!</p>
+                      <p className="text-sm mt-2">Open the <button type="button" onClick={() => setActiveTab('browse')} className="text-[#00CBB8] underline underline-offset-2">Courses</button> tab to browse and subscribe.</p>
                     </div>
                   ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -516,11 +898,24 @@ export default function UserDashboard() {
                           subscription={subscription}
                           userReview={getUserReviewForCourse(course.id)}
                           onReview={handleReviewClick}
+                          onLearn={(id) => { setCheckoutCourse(null); setLearningCourseId(String(id)); }}
                         />
                       ))}
                     </div>
                   )}
                 </div>
+              )}
+
+              {activeTab === 'browse' && (
+                <BrowseCourses
+                  courses={courses}
+                  bundles={bundles}
+                  subscriptions={subscriptions}
+                  user={user}
+                  onEnrolled={loadData}
+                  onLearn={(id) => { setCheckoutCourse(null); setLearningCourseId(String(id)); setActiveTab('courses'); }}
+                  onCheckout={(course) => { setLearningCourseId(null); setCheckoutCourse(course); setActiveTab('courses'); }}
+                />
               )}
 
               {activeTab === 'reviews' && (
@@ -529,6 +924,18 @@ export default function UserDashboard() {
 
               {activeTab === 'meetings' && (
                 <MeetingInbox notifications={notifications} user={user} />
+              )}
+
+              {activeTab === 'support' && (
+                <div className="max-w-4xl">
+                  <Support embedded />
+                </div>
+              )}
+
+              {activeTab === 'help' && (
+                <div className="max-w-5xl">
+                  <Help embedded />
+                </div>
               )}
 
               {activeTab === 'settings' && (
@@ -553,7 +960,6 @@ export default function UserDashboard() {
         />
       )}
 
-      <Footer />
     </div>
   );
 }

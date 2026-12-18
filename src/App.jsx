@@ -85,6 +85,7 @@ function App() {
         <Route path="/bundle/:id" element={<Bundle />} />
         <Route path="/course-access" element={<CourseAccess />} />
         <Route path="/course-access/:id" element={<CourseAccess />} />
+        <Route path="/courses/:id/access" element={<CourseAccess />} />
         <Route
           path="/my-courses"
           element={

@@ -101,8 +101,9 @@ function throttle(fn, limit) {
   };
 }
 
-export default function CourseAccess() {
-  const { id } = useParams();
+export default function CourseAccess({ courseId: courseIdProp, embedded = false, onBack }) {
+  const params = useParams();
+  const id = courseIdProp || params.id;
   const [searchParams] = useSearchParams();
   const requestedLessonId = searchParams.get('lessonId');
   const resumeRequested = searchParams.get('resume') === '1';
@@ -248,36 +249,44 @@ export default function CourseAccess() {
 
   if (!id) {
     return (
-      <div className="min-h-screen bg-animated flex flex-col">
-        <Navbar />
-        <div className="flex-1 flex flex-col items-center justify-center text-center px-6">
+      <div className={embedded ? "" : "min-h-screen bg-animated flex flex-col"}>
+        {!embedded && <Navbar />}
+        <div className="flex-1 flex flex-col items-center justify-center text-center px-6 py-12">
           <h1 className="text-2xl font-bold text-white mb-3 font-Lexend">No course selected</h1>
           <p className="text-slate-300 mb-8 font-Poppins">Pick a course from My Courses to open the learning view.</p>
-          <Link to="/my-courses" className="btn-neon px-6 py-3 rounded-full font-semibold transform hover:scale-105 transition-transform">
-            Go to My Courses
-          </Link>
+          {embedded ? (
+            <button type="button" onClick={onBack} className="btn-neon px-6 py-3 rounded-full font-semibold">Back to My Courses</button>
+          ) : (
+            <Link to="/my-courses" className="btn-neon px-6 py-3 rounded-full font-semibold transform hover:scale-105 transition-transform">Go to My Courses</Link>
+          )}
         </div>
-        <Footer />
+        {!embedded && <Footer />}
       </div>
     );
   }
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-animated flex items-center justify-center">
-        <Navbar />
-        <div className="w-12 h-12 border-4 border-[#00CBB8]/20 border-t-[#00CBB8] rounded-full animate-spin mt-16" />
+      <div className={embedded ? "py-16 flex items-center justify-center" : "min-h-screen bg-animated flex items-center justify-center"}>
+        {!embedded && <Navbar />}
+        <div className="w-12 h-12 border-4 border-[#00CBB8]/20 border-t-[#00CBB8] rounded-full animate-spin mt-4" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-animated">
-      <Navbar />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-10">
-        <Link to="/my-courses" className="inline-flex items-center gap-2 text-slate-300 hover:text-[#00CBB8] transition-colors mb-6 group font-Poppins">
-          <IconArrowLeft className="group-hover:-translate-x-1 transition-transform" /> Back to My Courses
-        </Link>
+    <div className={embedded ? "" : "min-h-screen bg-animated"}>
+      {!embedded && <Navbar />}
+      <div className={embedded ? "" : "max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-10"}>
+        {embedded ? (
+          <button type="button" onClick={onBack} className="inline-flex items-center gap-2 text-slate-300 hover:text-[#00CBB8] transition-colors mb-6 group font-Poppins">
+            <IconArrowLeft className="group-hover:-translate-x-1 transition-transform" /> Back to My Courses
+          </button>
+        ) : (
+          <Link to="/my-courses" className="inline-flex items-center gap-2 text-slate-300 hover:text-[#00CBB8] transition-colors mb-6 group font-Poppins">
+            <IconArrowLeft className="group-hover:-translate-x-1 transition-transform" /> Back to My Courses
+          </Link>
+        )}
 
         <div className="bg-white/[0.06] rounded-3xl p-6 sm:p-8 mb-8 relative overflow-hidden fade-in-up border border-white/10 shadow-[var(--khub-shadow-md)]">
           <div className="absolute -top-20 -right-20 w-64 h-64 bg-[#00CBB8]/10 blur-[80px] rounded-full pointer-events-none" />
@@ -457,7 +466,7 @@ export default function CourseAccess() {
           />
         </div>
       )}
-      <Footer />
+      {!embedded && <Footer />}
     </div>
   );
 }

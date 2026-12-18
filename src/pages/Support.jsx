@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { submitSupport } from '../api/supportApi';
 import BackButton from '../components/common/BackButton';
 
-export default function Support() {
+export default function Support({ embedded = false }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
@@ -28,14 +28,9 @@ export default function Support() {
     }
   };
 
-  return (
-    <div className="min-h-screen bg-gradient-to-b from-[#0f172a] via-[#071033] to-[#061426] py-16">
-      <div className="max-w-4xl mx-auto px-6 lg:px-12">
-        <div className="mb-4">
-          <BackButton />
-        </div>
-        <div className="bg-white/[0.05] backdrop-blur-md border border-white/10 rounded-2xl p-10 shadow-lg">
-          <h1 className="text-4xl font-extrabold text-white mb-3">Contact Support</h1>
+  const content = (
+        <div className="bg-white/[0.05] backdrop-blur-md border border-white/10 rounded-2xl p-6 sm:p-10 shadow-lg">
+          <h1 className={`${embedded ? 'text-2xl' : 'text-4xl'} font-extrabold text-white mb-3`}>Contact Support</h1>
           <p className="text-slate-300 mb-6">
             Fill the form below and our support team will get back to you shortly.
           </p>
@@ -97,6 +92,17 @@ export default function Support() {
             </div>
           </form>
         </div>
+  );
+
+  if (embedded) return content;
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-[#0f172a] via-[#071033] to-[#061426] py-16">
+      <div className="max-w-4xl mx-auto px-6 lg:px-12">
+        <div className="mb-4">
+          <BackButton />
+        </div>
+        {content}
       </div>
     </div>
   );

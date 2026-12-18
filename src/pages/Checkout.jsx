@@ -7,14 +7,13 @@ import { uploadFile } from '../api/request';
 import { getStoredUser } from '../utils/auth';
 import { calculateCoursePricing } from '../utils/coursePricing';
 import Navbar from '../components/Navbar';
-import Footer from '../components/Footer';
 import { IconLock, IconExternalLink, IconUpload, IconCheck, IconCart } from '../components/Icons';
 
-export default function Checkout() {
+export default function Checkout({ course: courseProp = null, embedded = false, onDone }) {
   const location = useLocation();
   const navigate = useNavigate();
   const [user] = useState(() => getStoredUser());
-  const [course, setCourse] = useState(location?.state?.course || null);
+  const [course, setCourse] = useState(courseProp || location?.state?.course || null);
   const [plan, setPlan] = useState('full');
   const [qr, setQr] = useState(null);
   const [screenshot, setScreenshot] = useState('');
@@ -45,7 +44,7 @@ export default function Checkout() {
     };
   }, [location.search, course]);
 
-  const { tax, total, firstPayment, secondPayment } = calculateCoursePricing(course?.price);
+  const { price, tax, total, firstPayment, secondPayment } = calculateCoursePricing(course?.price);
 
   useEffect(() => {
     let alive = true;
@@ -102,7 +101,8 @@ export default function Checkout() {
         screenshotUrl: screenshot,
         screenshot_url: screenshot,
       });
-      navigate('/my-courses', { state: { justSubscribed: true, plan } });
+      if (embedded && onDone) onDone({ justSubscribed: true, plan });
+      else navigate('/my-courses', { state: { justSubscribed: true, plan } });
     } catch (err) {
       setError(err?.message || 'Transaction failed. Please contact support.');
     } finally {
@@ -111,9 +111,9 @@ export default function Checkout() {
   };
 
   return (
-    <div className="min-h-screen bg-animated text-white flex flex-col font-sans">
-      <Navbar />
-      <div className="flex-grow container mx-auto px-4 py-12 flex items-center justify-center">
+    <div className={embedded ? "text-white font-sans" : "min-h-screen bg-animated text-white flex flex-col font-sans"}>
+      {!embedded && <Navbar />}
+      <div className={embedded ? "" : "flex-grow container mx-auto px-4 py-12 flex items-center justify-center"}>
         <div className="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-8">
           <div className="lg:col-span-7 flex flex-col gap-6">
             <div className="bg-white/[0.05] border border-white/10 p-4 sm:p-6 lg:p-8 rounded-3xl backdrop-blur-md relative overflow-hidden group">
@@ -256,7 +256,11 @@ export default function Checkout() {
               </div>
               <div className={`mb-6 p-4 rounded-xl border transition-colors ${plan === 'full' ? 'border-cyan-500/30 bg-cyan-500/5' : 'border-purple-500/30 bg-purple-500/5'}`}>
                 <div className="flex justify-between items-center text-slate-300 mb-2">
-                  <span>{plan === 'full' ? 'Full payment' : 'First installment (50%)'}</span>
+                  <span>Course price</span>
+                  <span className="font-medium text-white">${price.toFixed(2)}</span>
+                </div>
+                <div className="flex justify-between items-center text-slate-300 mb-2">
+                  <span>{plan === 'full' ? 'Full payment (incl. tax)' : 'First installment (50%)'}</span>
                   <span className="font-medium text-white">${(plan === 'half' ? firstPayment : total).toFixed(2)}</span>
                 </div>
                 {plan === 'half' && (
@@ -307,7 +311,6 @@ export default function Checkout() {
           </div>
         </div>
       </div>
-      <Footer />
     </div>
   );
 }
