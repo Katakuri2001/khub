@@ -6,7 +6,8 @@ import { fetchReviews, createReview, updateReview, deleteReview } from '../api/r
 import { listNotifications } from '../api/notificationsApi';
 import { fetchBundles } from '../api/bundlesApi';
 import { resolveMediaUrl } from '../api/request';
-import { getStoredUser, clearAuthStorage } from '../utils/auth';
+import { getStoredUser } from '../utils/auth';
+import { useAuth } from '../hooks/useAuth';
 import { IconStar, IconEdit, IconTrash, IconBookOpen, IconBell, IconCalendar, IconCheck, IconLock, IconLogout } from '../components/Icons';
 import ChangePasswordForm from '../components/common/ChangePasswordForm';
 import CourseAccess from './CourseAccess';
@@ -635,6 +636,7 @@ function MeetingInbox({ notifications, user }) {
 
 export default function UserDashboard() {
   const navigate = useNavigate();
+  const { logout } = useAuth();
   const [courses, setCourses] = useState([]);
   const [bundles, setBundles] = useState([]);
   const [subscriptions, setSubscriptions] = useState([]);
@@ -713,9 +715,8 @@ export default function UserDashboard() {
     }
   };
 
-  const handleLogout = () => {
-    clearAuthStorage();
-    navigate('/');
+  const handleLogout = async () => {
+    await logout();
   };
 
   const entries = subscriptions

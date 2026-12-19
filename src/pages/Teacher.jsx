@@ -2,7 +2,8 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { fetchCourses } from '../api/coursesApi';
 import { fetchSubscriptions } from '../api/subscriptionsApi';
-import { getStoredUser, setStoredUser, clearAuthStorage } from '../utils/auth';
+import { getStoredUser, setStoredUser } from '../utils/auth';
+import { useAuth } from '../hooks/useAuth';
 import { getApiBase, fetchWithTimeout, authHeaders, normalizeList } from '../api/request';
 import { createNotification, updateNotification } from '../api/notificationsApi';
 import Navbar from '../components/Navbar';
@@ -701,6 +702,7 @@ export function LessonManager({ courseId }) {
 
 function TeacherPortal({ user }) {
   const navigate = useNavigate();
+  const { logout } = useAuth();
   const [tab, setTab] = useState('courses');
   const [navOpen, setNavOpen] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -776,9 +778,8 @@ function TeacherPortal({ user }) {
     alert('Account updated');
   };
 
-  const handleLogout = () => {
-    clearAuthStorage();
-    navigate('/');
+  const handleLogout = async () => {
+    await logout();
   };
 
   const renderCourses = () => (

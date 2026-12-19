@@ -19,7 +19,8 @@ import {
   setSetting,
 } from "../../api/settingsApi";
 import { uploadFile } from "../../api/request";
-import { getStoredUser, clearAuthStorage } from "../../utils/auth";
+import { getStoredUser } from "../../utils/auth";
+import { useAuth } from "../../hooks/useAuth";
 import { IconPlus, IconSave, IconTrash, IconBarChart, IconBook, IconUsers, IconStar, IconSettings, IconUpload, IconBell, IconLogout, IconGraduationCap } from "../../components/Icons";
 import BackButton from "../../components/common/BackButton";
 
@@ -975,12 +976,13 @@ Certificate Verification`}
 }
 
 function AdminDashboard({ user }) {
-  const navigate = useNavigate(),
-    location = useLocation(),
-    [currentUser] = useState(user || getStoredUser()),
-    [activeTab, setActiveTab] = useState("analytics"),
-    [navOpen, setNavOpen] = useState(true),
-    [mobileOpen, setMobileOpen] = useState(false);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { logout } = useAuth();
+  const [currentUser] = useState(user || getStoredUser());
+  const [activeTab, setActiveTab] = useState("analytics");
+  const [navOpen, setNavOpen] = useState(true);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const openSupport = location.pathname === "/admin/support";
   useEffect(() => {
     const resolved = currentUser || getStoredUser();
@@ -991,11 +993,7 @@ function AdminDashboard({ user }) {
     const role = String(resolved.role).toLowerCase();
     role !== "admin" && role !== "subadmin" && navigate("/");
   }, [currentUser, navigate]);
-  const logout = () => {
-      clearAuthStorage();
-      navigate("/");
-    },
-    tabs = [
+  const tabs = [
       { id: "analytics", label: "Overview & Analytics", icon: IconBarChart },
       { id: "courses", label: "Course Management", icon: IconBook },
       { id: "users", label: "Users & Subscriptions", icon: IconUsers },
